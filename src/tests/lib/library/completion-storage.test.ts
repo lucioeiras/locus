@@ -1,9 +1,11 @@
 import {
+  addTextItemToLibrary,
   addTvShowItemToLibrary,
   updateItemInLibrary,
   updateItemsInLibrary,
 } from '@/lib/library/storage';
 import { parseItem } from '@/lib/library/parse';
+import type { ArticleItem } from '@/lib/library/types';
 const mockFiles = new Map<string, string>();
 let mockWriteFailure: ((name: string, text: string) => boolean) | undefined;
 
@@ -69,6 +71,19 @@ beforeEach(() => {
   jest.useFakeTimers().setSystemTime(new Date('2026-02-01T12:00:00.000Z'));
 });
 afterEach(() => jest.useRealTimers());
+
+it('saves selected article text as a note with its source, including quoted passages', async () => {
+  const text = '“First paragraph\n\nSecond paragraph”';
+  const note = await addTextItemToLibrary(source, text, undefined, {
+    linkedItemId: 'article',
+    forceNote: true,
+  });
+  expect(note).toEqual(expect.objectContaining({ type: 'note', text, linkedItemId: 'article' }));
+  expect(note).not.toHaveProperty('title');
+  expect(note).not.toHaveProperty('tags');
+  expect(JSON.parse(mockFiles.get(`${note.id}.json`)!)).toEqual(note);
+  expect(mockFiles.get(`${note.id}.md`)).toBe(text);
+});
 it('persists completion, keeps it across edits, clears it when reopened, and timestamps recompletion', async () => {
   await updateItemInLibrary(source, 'book', { progressStatus: 'completed' });
   expect(read().completedAt).toBe('2026-02-01T12:00:00.000Z');
@@ -89,6 +104,32 @@ it('records automatic reading-log completion in the same update', async () => {
   });
   expect(read().completedAt).toBe('2026-02-01T12:00:00.000Z');
   expect(read().readingLogs).toHaveLength(1);
+});
+it('preserves the current reading content version when saving extracted article content', async () => {
+  mockFiles.set(
+    'article.json',
+    JSON.stringify({
+      id: 'article',
+      type: 'article',
+      title: 'Article',
+      url: 'https://example.com/article',
+      origin: 'example.com',
+      thumbnail: '',
+      version: 1,
+      createdAt: '2026-01-01T12:00:00.000Z',
+      updatedAt: '2026-01-01T12:00:00.000Z',
+    })
+  );
+
+  await updateItemInLibrary(source, 'article', {
+    readingContent: [{ type: 'paragraph', children: [{ type: 'text', text: 'Article body' }] }],
+    readingContentVersion: 5,
+  } as Partial<ArticleItem>);
+
+  const savedArticle = JSON.parse(mockFiles.get('article.json')!);
+  expect(savedArticle.readingContentVersion).toBe(5);
+  expect(savedArticle.readingContent).toBeUndefined();
+  expect(savedArticle.readingContentFile).toBe('article.md');
 });
 it('creates TV shows with independent want-to-watch statuses for every season', async () => {
   mockFiles.clear();

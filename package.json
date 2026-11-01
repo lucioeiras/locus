@@ -10,6 +10,7 @@
     "@expo-google-fonts/instrument-serif": "^0.4.1",
     "@milkdown/crepe": "7.23.0",
     "@milkdown/kit": "7.23.0",
+    "@mozilla/readability": "^0.6.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-masked-view/masked-view": "0.3.2",
     "@shopify/flash-list": "2.0.2",

@@ -3,12 +3,13 @@ import { router } from 'expo-router';
 import { RelatedCardsPicker } from '@/components/card/RelatedCardsPicker';
 import { RelatedCardsSection } from '@/components/card/RelatedCardsSection';
 import type { LibraryItem } from '@/lib/library/types';
+import { ItemCard } from '@/components/cards/ItemCard';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
 }));
-jest.mock('@/components/cards/ItemCard', () => ({ ItemCard: () => null }));
+jest.mock('@/components/cards/ItemCard', () => ({ ItemCard: jest.fn(() => null) }));
 jest.mock('@shopify/flash-list', () => ({
   FlashList: ({ data, renderItem, ListEmptyComponent }: any) => {
     const { View } = jest.requireActual('react-native');
@@ -32,6 +33,17 @@ const a: LibraryItem = {
 const b: LibraryItem = { ...a, id: 'b', text: 'Beta' };
 const c: LibraryItem = { ...a, id: 'c', text: 'Gamma' };
 const items = [a, b, c];
+const article: LibraryItem = {
+  id: 'article',
+  type: 'article',
+  title: 'Article',
+  url: 'https://example.com',
+  origin: 'example.com',
+  thumbnail: '',
+  version: 1,
+  createdAt: '',
+  updatedAt: '',
+};
 const props = () => ({
   itemId: 'a',
   items,
@@ -134,6 +146,70 @@ it('shows incoming relationships and navigates to related details', async () => 
   expect(screen.getByText('Related cards (1)')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Beta'));
   expect(router.push).toHaveBeenCalledWith({ pathname: '/card/[id]', params: { id: 'b' } });
+});
+
+it('renders linked notes and quotes as related card tiles alongside manual relationships', async () => {
+  const note = { ...a, linkedItemId: article.id };
+  const quote: LibraryItem = { ...b, type: 'quote', linkedItemId: article.id };
+  const screen = await render(
+    <RelatedCardsSection
+      item={{ ...article, relatedItemIds: ['a', 'c'] }}
+      items={[article, note, quote, c, { ...a, id: 'unrelated', text: 'Unrelated' }]}
+    />
+  );
+  expect(screen.getByText('Related cards (3)')).toBeTruthy();
+  expect(screen.getAllByRole('button', { name: 'Alpha' })).toHaveLength(1);
+  expect(screen.getByRole('button', { name: 'Beta' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Gamma' })).toBeTruthy();
+  expect(screen.queryByLabelText('Unrelated')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Alpha' }));
+  expect(router.push).toHaveBeenCalledWith({ pathname: '/card/[id]', params: { id: note.id } });
+});
+
+it('updates the related section when a source link changes', async () => {
+  const screen = await render(
+    <RelatedCardsSection item={article} items={[article, { ...a, linkedItemId: article.id }]} />
+  );
+  expect(screen.getByText('Related cards (1)')).toBeTruthy();
+  await screen.rerender(<RelatedCardsSection item={article} items={[article, a]} />);
+  expect(screen.queryByTestId('related-cards-section')).toBeNull();
+});
+
+it('passes the actual source to related note and quote cards just like the board', async () => {
+  jest.mocked(ItemCard).mockClear();
+  const otherArticle = { ...article, id: 'other-article', title: 'Other article' };
+  const note = { ...a, linkedItemId: article.id };
+  const quote: LibraryItem = { ...b, type: 'quote', linkedItemId: otherArticle.id };
+  await render(
+    <RelatedCardsSection
+      item={{ ...article, relatedItemIds: [quote.id] }}
+      items={[article, otherArticle, note, quote]}
+    />
+  );
+  expect(jest.mocked(ItemCard).mock.calls.map(([props]) => props)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ item: note, linkedItem: article }),
+      expect.objectContaining({ item: quote, linkedItem: otherArticle }),
+    ])
+  );
+});
+
+it('renders related notes without a source footer when the source is missing or invalid', async () => {
+  jest.mocked(ItemCard).mockClear();
+  const note = { ...a, linkedItemId: 'missing' };
+  const otherNote = { ...b, linkedItemId: c.id };
+  await render(
+    <RelatedCardsSection
+      item={{ ...article, relatedItemIds: [note.id, otherNote.id] }}
+      items={[article, note, otherNote, c]}
+    />
+  );
+  expect(jest.mocked(ItemCard).mock.calls.map(([props]) => props)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ item: note, linkedItem: undefined }),
+      expect.objectContaining({ item: otherNote, linkedItem: undefined }),
+    ])
+  );
 });
 
 it('allows retry after a selected card disappears from the reloaded library', async () => {

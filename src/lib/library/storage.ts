@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 
 import { parseItem } from './parse';
+import { parseArticleMarkdown, serializeArticleMarkdown } from './articleMarkdown';
 import { TRACKABLE_TYPES } from './activity';
 import { normalizeRelatedIds } from './related';
 import { parseAudioWaveform } from './audioWaveform';
@@ -397,8 +398,7 @@ export async function loadLibrary(source: LibrarySource): Promise<LoadResult> {
     const readResults = await Promise.allSettled(
       filesToRead.map(async ({ file, id, mtime }) => {
         const rawJson = await file.text();
-        const parsed = parseItem(JSON.parse(rawJson));
-        return { id, mtime, rawJson, item: parsed };
+        return { id, mtime, rawJson, item: parseItem(JSON.parse(rawJson)) };
       })
     );
 
@@ -432,7 +432,53 @@ export async function loadLibrary(source: LibrarySource): Promise<LoadResult> {
   }
 
   // Resolve image references relative to this library's root
-  const items = cachedItems.map((item) => resolveImages(item, root));
+  const articleMigrations: { id: string; mtime: number; rawJson: string; item: LibraryItem }[] = [];
+  const items = await Promise.all(
+    cachedItems.map(async (item) => {
+      if (item.type === 'article' && item.readingContent?.length && !item.readingContentFile) {
+        try {
+          const jsonFile = new File(root, `${item.id}.json`);
+          if (jsonFile.exists) {
+            const raw = JSON.parse(await jsonFile.text());
+            const markdownFile = new File(root, `${item.id}.md`);
+            markdownFile.create({ intermediates: true, overwrite: true });
+            markdownFile.write(serializeArticleMarkdown(item.readingContent));
+            const migratedRaw = {
+              ...raw,
+              readingContentFile: `${item.id}.md`,
+              readingContentVersion: 2,
+            };
+            delete migratedRaw.readingContent;
+            const rawJson = JSON.stringify(migratedRaw, null, 2);
+            jsonFile.write(rawJson);
+            item.readingContentFile = `${item.id}.md`;
+            item.readingContentVersion = 2;
+            articleMigrations.push({
+              id: item.id,
+              mtime: jsonFile.lastModified ?? Date.now(),
+              rawJson,
+              item,
+            });
+          }
+        } catch {
+          // Keep the cached extracted content usable if companion-file migration fails.
+        }
+      }
+      if (item.type === 'article' && item.readingContentFile) {
+        try {
+          const markdownFile = new File(root, item.readingContentFile);
+          if (markdownFile.exists) {
+            item.readingContent = parseArticleMarkdown(await markdownFile.text());
+            item.readingContentVersion ??= 2;
+          }
+        } catch {
+          // Leave the item usable; the reader can retry fetching the article if needed.
+        }
+      }
+      return resolveImages(item, root);
+    })
+  );
+  upsertCachedItems(sourceId, articleMigrations);
 
   return { items, issues, pendingDownloads };
 }
@@ -1459,6 +1505,7 @@ export type DeletedItemBackup = {
   pdfs?: DeletedPdfBackup[];
   videos?: { fileName: string; bytes: Uint8Array }[];
   audios?: { fileName: string; bytes: Uint8Array }[];
+  readingMarkdown?: string;
 };
 
 function extractImageRefsFromItem(item: unknown): string[] {
@@ -1749,6 +1796,21 @@ export async function deleteItemsFromLibrary(
   const processedAudios = new Set<string>();
 
   for (const item of toDelete) {
+    let readingMarkdown: string | undefined;
+    if (
+      item.parsed.type === 'article' &&
+      item.parsed.readingContentFile === `${String(item.parsed.id)}.md`
+    ) {
+      const markdownFile = new File(root, item.parsed.readingContentFile);
+      if (markdownFile.exists) {
+        try {
+          readingMarkdown = await markdownFile.text();
+          markdownFile.delete();
+        } catch (error) {
+          console.warn(`Failed to back up article Markdown ${markdownFile.name}:`, error);
+        }
+      }
+    }
     const itemImageFileNames = getItemImageFileNames(
       item.parsed,
       availableImageFiles,
@@ -1884,6 +1946,7 @@ export async function deleteItemsFromLibrary(
       ...(itemPdfBackups.length > 0 ? { pdfs: itemPdfBackups } : {}),
       ...(videoBackups.length > 0 ? { videos: videoBackups } : {}),
       ...(audioBackups.length > 0 ? { audios: audioBackups } : {}),
+      ...(readingMarkdown !== undefined ? { readingMarkdown } : {}),
     });
   }
 
@@ -1918,12 +1981,36 @@ export async function restoreItemsToLibrary(
       if (!jsonFile.exists) {
         jsonFile.create({ intermediates: true, overwrite: true });
       }
-      const jsonText = backup.jsonText;
+      const raw = JSON.parse(backup.jsonText);
+      const parsed = parseItem(raw);
+      let readingMarkdown = backup.readingMarkdown;
+      if (
+        parsed.type === 'article' &&
+        readingMarkdown === undefined &&
+        parsed.readingContent?.length
+      ) {
+        readingMarkdown = serializeArticleMarkdown(parsed.readingContent);
+      }
+      let jsonText = backup.jsonText;
+      if (parsed.type === 'article' && readingMarkdown !== undefined) {
+        const markdownFile = new File(root, `${backup.id}.md`);
+        markdownFile.create({ intermediates: true, overwrite: true });
+        markdownFile.write(readingMarkdown);
+        const restoredRaw = {
+          ...raw,
+          readingContentFile: `${backup.id}.md`,
+          readingContentVersion: 2,
+        };
+        delete restoredRaw.readingContent;
+        jsonText = JSON.stringify(restoredRaw, null, 2);
+        parsed.readingContentFile = `${backup.id}.md`;
+        parsed.readingContent = parseArticleMarkdown(readingMarkdown);
+        parsed.readingContentVersion = 2;
+      }
       jsonFile.write(jsonText);
 
       // Restore to SQLite cache
       try {
-        const parsed = parseItem(JSON.parse(jsonText));
         const mtime =
           jsonFile.lastModified ??
           (jsonFile as unknown as { modificationTime?: number }).modificationTime ??
@@ -2040,6 +2127,23 @@ export async function updateItemInLibrary(
     markdownFile.write(updatedRaw.text);
   }
 
+  if (rawItem.type === 'article') {
+    const articleUpdates = updates as Partial<ArticleItem>;
+    const readingContent = Array.isArray(articleUpdates.readingContent)
+      ? articleUpdates.readingContent
+      : Array.isArray(updatedRaw.readingContent)
+        ? updatedRaw.readingContent
+        : undefined;
+    if (readingContent?.length) {
+      const markdownFile = new File(root, `${itemId}.md`);
+      markdownFile.create({ intermediates: true, overwrite: true });
+      markdownFile.write(serializeArticleMarkdown(readingContent));
+      updatedRaw.readingContentFile = `${itemId}.md`;
+      updatedRaw.readingContentVersion = articleUpdates.readingContentVersion === 5 ? 5 : 4;
+      delete updatedRaw.readingContent;
+    }
+  }
+
   if (
     rawItem.image &&
     typeof rawItem.image === 'string' &&
@@ -2105,9 +2209,17 @@ export async function updateItemInLibrary(
     jsonFile.lastModified ??
     (jsonFile as unknown as { modificationTime?: number }).modificationTime ??
     Date.now();
-  const resolvedItem = resolveImages(parseItem(updatedRaw), root);
+  const parsedItem = parseItem(updatedRaw);
+  if (parsedItem.type === 'article' && parsedItem.readingContentFile) {
+    const markdownFile = new File(root, parsedItem.readingContentFile);
+    if (markdownFile.exists) {
+      parsedItem.readingContent = parseArticleMarkdown(await markdownFile.text());
+      parsedItem.readingContentVersion ??= 2;
+    }
+  }
+  const resolvedItem = resolveImages(parsedItem, root);
   upsertCachedItems(getSourceId(source), [
-    { id: itemId, mtime, rawJson: jsonText, item: parseItem(updatedRaw) },
+    { id: itemId, mtime, rawJson: jsonText, item: parsedItem },
   ]);
 
   return resolvedItem;
@@ -2141,6 +2253,20 @@ export function updateItemsInLibrary(
         seen.add(jsonFile.name);
       }
       if (raw.type === 'note' && 'text' in itemUpdates && typeof itemUpdates.text === 'string') {
+        const markdownFile = new File(root, `${itemId}.md`);
+        if (!seen.has(markdownFile.name)) {
+          snapshots.push({
+            file: markdownFile,
+            existed: markdownFile.exists,
+            text: markdownFile.exists ? await markdownFile.text() : undefined,
+          });
+          seen.add(markdownFile.name);
+        }
+      }
+      if (
+        raw.type === 'article' &&
+        Array.isArray((itemUpdates as Partial<ArticleItem>).readingContent)
+      ) {
         const markdownFile = new File(root, `${itemId}.md`);
         if (!seen.has(markdownFile.name)) {
           snapshots.push({
@@ -2211,6 +2337,13 @@ export function setRelatedItemsInLibrary(
       try {
         raw = JSON.parse(text);
         item = parseItem(raw);
+        if (item.type === 'article' && item.readingContentFile) {
+          const markdownFile = new File(root, item.readingContentFile);
+          if (markdownFile.exists) {
+            item.readingContent = parseArticleMarkdown(await markdownFile.text());
+            item.readingContentVersion ??= 2;
+          }
+        }
       } catch {
         // Unrelated invalid cards must not prevent access to valid local data.
         continue;

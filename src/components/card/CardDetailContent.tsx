@@ -49,6 +49,7 @@ import {
   type MediaProgressStatus,
 } from '@/lib/library/types';
 import { CardActions } from './CardActions';
+import { ArticleReaderModal } from './ArticleReaderModal';
 import { CardInfo } from './CardInfo';
 import { CardMediaDetails } from './CardMediaDetails';
 import { CardPdfReader } from './CardPdfReader';
@@ -167,13 +168,6 @@ export function CardDetailContent({
     item.type === 'note' || item.type === 'quote'
       ? libraryItems.find((candidate) => candidate.id === item.linkedItemId)
       : undefined;
-  const linkedNotes = isLinkableItem(item)
-    ? libraryItems.filter(
-        (candidate): candidate is Extract<LibraryItem, { type: 'note' | 'quote' }> =>
-          (candidate.type === 'note' || candidate.type === 'quote') &&
-          candidate.linkedItemId === item.id
-      )
-    : [];
   const [isRelatedPickerOpen, setIsRelatedPickerOpen] = useState(false);
   const [isLinkPickerOpen, setIsLinkPickerOpen] = useState(false);
   const handleUpdateLinkedItem = (linkedItemId?: string) => {
@@ -239,6 +233,7 @@ export function CardDetailContent({
   const [shakeAnim] = useState(() => new Animated.Value(0));
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [isPdfOpen, setIsPdfOpen] = useState(false);
+  const [isArticleReaderOpen, setIsArticleReaderOpen] = useState(false);
   const [isTranscribingAudio, setIsTranscribingAudio] = useState(false);
   const [transcriptionError, setTranscriptionError] = useState<string | null>(null);
   const transcriptionInFlightRef = useRef(false);
@@ -1136,48 +1131,6 @@ export function CardDetailContent({
               </View>
             )}
 
-            {/* Linked Notes Section */}
-            {isLinkableItem(item) && linkedNotes.length > 0 && (
-              <View className="py-6 px-6 border-b border-theme-raised gap-4">
-                <View className="flex-row items-center gap-2">
-                  <SquarePen size={15} color={themeColors.heading} />
-                  <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
-                    <LocalizedText>Linked notes (</LocalizedText>
-                    {linkedNotes.length}
-                    <LocalizedText>)</LocalizedText>
-                  </Text>
-                </View>
-                {linkedNotes.map((linkedNote) => (
-                  <Pressable
-                    key={linkedNote.id}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/card/[id]',
-                        params: { id: linkedNote.id },
-                      })
-                    }
-                    accessibilityRole="button"
-                    className="rounded-xl bg-theme-surface px-4 py-4"
-                  >
-                    <Text
-                      className="font-sans-medium text-sm text-theme-bright leading-[1.8]"
-                      numberOfLines={3}
-                    >
-                      {linkedNote.title || linkedNote.text}
-                    </Text>
-                    {linkedNote.title && (
-                      <Text
-                        className="font-sans text-xs text-theme-secondary mt-1"
-                        numberOfLines={2}
-                      >
-                        {linkedNote.text}
-                      </Text>
-                    )}
-                  </Pressable>
-                ))}
-              </View>
-            )}
-
             {item.type === 'game' &&
               (progressStatus === 'in-progress' ||
                 (progressStatus === 'completed' && !!item.playLogs?.length)) && (
@@ -1310,6 +1263,7 @@ export function CardDetailContent({
           onCopy={handleCopy}
           onShare={handleShare}
           onOpenLink={handleOpenLink}
+          onOpenReadingMode={() => setIsArticleReaderOpen(true)}
           onOpenPdf={handleOpenPdf}
           onTranscribeAudio={handleTranscribeAudioManually}
           isTranscribingAudio={isTranscribingAudio}
@@ -1320,6 +1274,28 @@ export function CardDetailContent({
           onLogReading={() => setBookLogRequest((request) => request + 1)}
         />
       </KeyboardAvoidingView>
+
+      {item.type === 'article' && (
+        <ArticleReaderModal
+          key={item.id}
+          article={item}
+          visible={isArticleReaderOpen}
+          onClose={() => setIsArticleReaderOpen(false)}
+          onSaveSelection={async (text) => {
+            const selectedText = text.trim();
+            if (!selectedText) throw new Error('Empty selection');
+            await addTextItem(selectedText, undefined, { linkedItemId: item.id, forceNote: true });
+          }}
+          onSaveContent={async (readingContent, metadata) => {
+            await updateItem(item.id, {
+              readingContent,
+              readingContentVersion: 5,
+              author: metadata.author,
+              publishedAt: metadata.publishedAt,
+            });
+          }}
+        />
+      )}
 
       {isRelatedPickerOpen && (
         <RelatedCardsPicker

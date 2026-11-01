@@ -3,16 +3,18 @@ import { Pressable, View } from 'react-native';
 import { ItemCard } from '@/components/cards/ItemCard';
 import { getRelatedCardTitle } from '@/lib/library/related';
 import type { LibraryItem } from '@/lib/library/types';
+import type { LinkableItem } from '@/lib/library/links';
 
 type Props = {
   item: LibraryItem;
+  linkedItem?: LinkableItem;
   selected?: boolean;
   disabled?: boolean;
   onPress: () => void;
 };
 
 /** The entire preview has one action, including cards with interactive media. */
-export function RelatedCardTile({ item, selected, disabled = false, onPress }: Props) {
+export function RelatedCardTile({ item, linkedItem, selected, disabled = false, onPress }: Props) {
   return (
     <Pressable
       onPress={onPress}
@@ -32,6 +34,7 @@ export function RelatedCardTile({ item, selected, disabled = false, onPress }: P
       >
         <ItemCard
           item={item}
+          linkedItem={linkedItem}
           compactAudioWaveform
           isEditing={selected !== undefined}
           isSelected={selected}

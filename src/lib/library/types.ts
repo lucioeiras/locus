@@ -110,6 +110,27 @@ export type ArticleItem = BaseItem & {
   title: string;
   origin: string;
   thumbnail: ImageRef;
+  author?: string;
+  publishedAt?: string;
+  /** Formatted content extracted from the page for offline reading. */
+  readingContent?: ArticleReadingBlock[];
+  /** Relative companion Markdown file in the library folder. */
+  readingContentFile?: string;
+  readingContentVersion?: 1 | 2 | 3 | 4 | 5;
+};
+
+export type ArticleReadingInline =
+  | { type: 'text'; text: string }
+  | { type: 'strong' | 'emphasis' | 'code'; children: ArticleReadingInline[] }
+  | { type: 'link'; href: string; children: ArticleReadingInline[] };
+
+export type ArticleReadingBlock = {
+  type: 'paragraph' | 'heading' | 'listItem' | 'blockquote' | 'code' | 'image';
+  level?: 1 | 2 | 3 | 4;
+  ordered?: boolean;
+  children: ArticleReadingInline[];
+  src?: string;
+  alt?: string;
 };
 
 export type YouTubeItem = BaseItem & {

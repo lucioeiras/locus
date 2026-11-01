@@ -64,20 +64,23 @@ export function decodeHtmlEntities(str: string): string {
 }
 
 function extractMeta(html: string, propertyOrName: string): string | null {
-  const regex = new RegExp(
-    `<meta\\s+[^>]*(?:property|name)=["']${propertyOrName}["'][^>]*content=(["'])([\\s\\S]*?)\\1`,
-    'i'
-  );
-  const match = html.match(regex);
-  if (match) return decodeHtmlEntities(match[2].trim());
-
-  const reverseRegex = new RegExp(
-    `<meta\\s+[^>]*content=(["'])([\\s\\S]*?)\\1[^>]*(?:property|name)=["']${propertyOrName}["']`,
-    'i'
-  );
-  const reverseMatch = html.match(reverseRegex);
-  if (reverseMatch) return decodeHtmlEntities(reverseMatch[2].trim());
-
+  const target = propertyOrName.toLowerCase();
+  for (const metaTag of html.matchAll(/<meta\b[^>]*>/gi)) {
+    let key: string | undefined;
+    let content: string | undefined;
+    const attributes = metaTag[0].slice(5, -1);
+    const attributePattern = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
+    for (const attribute of attributes.matchAll(attributePattern)) {
+      const name = attribute[1].toLowerCase();
+      const value = attribute[2] ?? attribute[3] ?? attribute[4] ?? '';
+      if ((name === 'property' || name === 'name') && value.toLowerCase() === target) {
+        key = value;
+      } else if (name === 'content') {
+        content = value;
+      }
+    }
+    if (key !== undefined && content !== undefined) return decodeHtmlEntities(content.trim());
+  }
   return null;
 }
 
@@ -568,7 +571,9 @@ export async function resolveUrlMetadata(inputUrl: string): Promise<ResolvedMeta
   }
 
   // 3. Twitter / X Detection
-  if (/(?:twitter\.com|x\.com)/i.test(hostname)) {
+  // Match social hosts by hostname boundaries. A substring check also matched
+  // domains such as vox.com because they end in "x.com".
+  if (/(?:^|\.)(?:twitter\.com|x\.com)$/i.test(hostname)) {
     const match = url.match(
       /(?:twitter\.com|x\.com)\/(?:#!\/)?([a-zA-Z0-9_]+)(?:\/status(?:es)?\/(\d+))?/i
     );
@@ -805,7 +810,7 @@ export async function resolveUrlMetadata(inputUrl: string): Promise<ResolvedMeta
     Boolean(extractMeta(html, 'article:author')) ||
     Boolean(extractMeta(html, 'article:section')) ||
     /(\/article|\/post|\/story|\/news|\/blog|\/entry)\b/i.test(pathname) ||
-    /(medium\.com|substack\.com|dev\.to|hashnode\.dev|nytimes\.com|theverge\.com|techcrunch\.com|wired\.com|bbc\.com\/news)/i.test(
+    /(?:^|\.)(?:medium\.com|substack\.com|dev\.to|hashnode\.dev|nytimes\.com|theverge\.com|techcrunch\.com|wired\.com|vox\.com|bbc\.com)$/i.test(
       hostname
     );
 

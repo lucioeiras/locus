@@ -2,7 +2,8 @@ import { useAppTheme } from '@/lib/theme';
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 
-import { getRelatedItems } from '@/lib/library/related';
+import { getRelatedItemsForDisplay } from '@/lib/library/related';
+import { isLinkableItem } from '@/lib/library/links';
 import type { LibraryItem } from '@/lib/library/types';
 import { Share2 } from 'lucide-react-native';
 import { RelatedCardTile } from './RelatedCardTile';
@@ -10,8 +11,9 @@ import { LocalizedText } from '@/components/LocalizedText';
 
 export function RelatedCardsSection({ item, items }: { item: LibraryItem; items: LibraryItem[] }) {
   const { colors: themeColors } = useAppTheme();
-  const related = getRelatedItems(item, items);
+  const related = getRelatedItemsForDisplay(item, items);
   if (!related.length) return null;
+  const sources = new Map(items.filter(isLinkableItem).map((source) => [source.id, source]));
 
   return (
     <View className="py-6 border-t border-theme-raised gap-6" testID="related-cards-section">
@@ -33,6 +35,11 @@ export function RelatedCardsSection({ item, items }: { item: LibraryItem; items:
                 <RelatedCardTile
                   key={card.id}
                   item={card}
+                  linkedItem={
+                    (card.type === 'note' || card.type === 'quote') && card.linkedItemId
+                      ? sources.get(card.linkedItemId)
+                      : undefined
+                  }
                   onPress={() =>
                     router.push({
                       pathname: '/card/[id]',

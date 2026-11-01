@@ -32,6 +32,7 @@ type CardActionsProps = {
   onCopy: () => void;
   onShare: () => void;
   onOpenLink: () => void;
+  onOpenReadingMode?: () => void;
   onOpenPdf: () => void;
   onEditNote: () => void;
   onTranscribeAudio?: () => void;
@@ -54,6 +55,7 @@ export function CardActions({
   onCopy,
   onShare,
   onOpenLink,
+  onOpenReadingMode,
   onOpenPdf,
   onEditNote,
   onTranscribeAudio,
@@ -67,6 +69,7 @@ export function CardActions({
   const { colors: themeColors } = useAppTheme();
   useLocalization();
   const isLink = ['link', 'article', 'youtube', 'tiktok', 'tweet', 'reddit'].includes(item.type);
+  const isArticle = item.type === 'article';
   const isImage = item.type === 'image';
   const isPdf = item.type === 'pdf';
   const isMusic = item.type === 'music';
@@ -154,6 +157,15 @@ export function CardActions({
             accessibilityLabel: 'Share',
             icon: <Upload size={24} color={themeColors.foreground} />,
             onPress: onShare,
+          },
+        ]
+      : []),
+    ...(isArticle && onOpenReadingMode
+      ? [
+          {
+            accessibilityLabel: translate('Reading mode'),
+            icon: <BookOpenText size={24} color={themeColors.foreground} />,
+            onPress: onOpenReadingMode,
           },
         ]
       : []),

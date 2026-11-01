@@ -40,7 +40,7 @@ Os metadados externos dependem da disponibilidade dos serviços e, em alguns cas
 
 ## Armazenamento da biblioteca
 
-Cada item é um arquivo `<id>.json` na raiz da biblioteca. Arquivos de mídia locais ficam em `images/` e `pdfs/`; os itens apontam para eles com caminhos relativos, como `images/capa.jpg`. As pastas personalizadas também são gravadas na biblioteca, em `.locus-folders.json`.
+Cada item é um arquivo `<id>.json` na raiz da biblioteca. Notas e o conteúdo extraído de artigos ficam em arquivos Markdown `<id>.md` ao lado do JSON correspondente; o JSON guarda os metadados e a referência ao conteúdo. Arquivos de mídia locais ficam em `images/` e `pdfs/`; os itens apontam para eles com caminhos relativos, como `images/capa.jpg`. As pastas personalizadas também são gravadas na biblioteca, em `.locus-folders.json`.
 
 No iOS, as opções de armazenamento incluem a biblioteca do app, **iCloud Drive** (se o container estiver configurado) e uma pasta escolhida no app Arquivos. A biblioteca local do app pode ser acessada pelo app Arquivos em “No Meu iPhone”. O acesso persistente a pastas selecionadas usa um módulo nativo do projeto.
 

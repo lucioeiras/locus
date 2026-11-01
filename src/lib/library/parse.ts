@@ -5,6 +5,8 @@ import {
   MEDIA_PROGRESS_STATUSES,
   type LibraryItem,
   type LibraryItemType,
+  type ArticleReadingBlock,
+  type ArticleReadingInline,
 } from './types';
 import { parseAudioWaveform } from './audioWaveform';
 import { normalizeRelatedIds } from './related';
@@ -91,6 +93,35 @@ export function parseItem(raw: unknown): LibraryItem {
   }
   if (item.type === 'tiktok') {
     delete item.progressStatus;
+  }
+  if (item.type === 'article') {
+    if (item.readingContentFile !== `${id}.md`) delete item.readingContentFile;
+    if (typeof item.author === 'string' && item.author.trim()) {
+      item.author = decodeHTML(item.author.trim().slice(0, 500));
+    } else {
+      delete item.author;
+    }
+    if (typeof item.publishedAt === 'string' && item.publishedAt.trim()) {
+      item.publishedAt = item.publishedAt.trim().slice(0, 100);
+    } else {
+      delete item.publishedAt;
+    }
+    const hadLegacyText =
+      Array.isArray(item.readingContent) &&
+      item.readingContent.some((entry) => typeof entry === 'string');
+    const readingContent = parseArticleReadingContent(item.readingContent);
+    if (readingContent) {
+      item.readingContent = readingContent;
+      item.readingContentVersion = hadLegacyText ? 1 : 2;
+    } else {
+      delete item.readingContent;
+      if (
+        item.readingContentFile !== `${id}.md` ||
+        ![2, 3, 4, 5].includes(Number(item.readingContentVersion))
+      ) {
+        delete item.readingContentVersion;
+      }
+    }
   }
   if (item.type === 'image') {
     if (Array.isArray(item.images)) {
@@ -261,6 +292,72 @@ export function parseItem(raw: unknown): LibraryItem {
   }
 
   return item as unknown as LibraryItem;
+}
+
+function parseArticleReadingContent(value: unknown): ArticleReadingBlock[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const blocks: ArticleReadingBlock[] = [];
+  for (const entry of value.slice(0, 5000)) {
+    // Keep compatibility with article text saved by the first Reading Mode version.
+    if (typeof entry === 'string') {
+      if (entry.trim()) {
+        blocks.push({ type: 'paragraph', children: [{ type: 'text', text: entry }] });
+      }
+      continue;
+    }
+    if (!isObject(entry)) continue;
+    const type = entry.type;
+    if (
+      !['paragraph', 'heading', 'listItem', 'blockquote', 'code', 'image'].includes(String(type))
+    ) {
+      continue;
+    }
+    if (type === 'image' && typeof entry.src === 'string' && /^https?:\/\//i.test(entry.src)) {
+      blocks.push({
+        type: 'image',
+        src: entry.src,
+        ...(typeof entry.alt === 'string' ? { alt: entry.alt.slice(0, 2000) } : {}),
+        children: [],
+      });
+      continue;
+    }
+    if (type === 'image') continue;
+    const children = parseArticleReadingInline(entry.children);
+    if (!children.length) continue;
+    const block: ArticleReadingBlock = {
+      type: type as ArticleReadingBlock['type'],
+      children,
+    };
+    if (block.type === 'heading' && [1, 2, 3, 4].includes(Number(entry.level))) {
+      block.level = Number(entry.level) as 1 | 2 | 3 | 4;
+    }
+    if (block.type === 'listItem') block.ordered = entry.ordered === true;
+    blocks.push(block);
+  }
+  return blocks.length ? blocks : undefined;
+}
+
+function parseArticleReadingInline(value: unknown, depth = 0): ArticleReadingInline[] {
+  if (!Array.isArray(value) || depth > 12) return [];
+  return value.slice(0, 10000).flatMap((entry): ArticleReadingInline[] => {
+    if (!isObject(entry)) return [];
+    if (entry.type === 'text' && typeof entry.text === 'string') {
+      return [{ type: 'text', text: entry.text.slice(0, 100000) }];
+    }
+    if (
+      entry.type === 'link' &&
+      typeof entry.href === 'string' &&
+      /^https?:\/\//i.test(entry.href)
+    ) {
+      const children = parseArticleReadingInline(entry.children, depth + 1);
+      return children.length ? [{ type: 'link', href: entry.href, children }] : [];
+    }
+    if (entry.type === 'strong' || entry.type === 'emphasis' || entry.type === 'code') {
+      const children = parseArticleReadingInline(entry.children, depth + 1);
+      return children.length ? [{ type: entry.type, children }] : [];
+    }
+    return [];
+  });
 }
 
 const REQUIRED_FIELDS: Record<LibraryItemType, string[]> = {

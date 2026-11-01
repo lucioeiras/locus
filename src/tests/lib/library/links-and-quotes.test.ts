@@ -33,6 +33,10 @@ describe('link and quote helpers', () => {
   it.each([
     ['"quoted"', true],
     ['  “quoted”  ', true],
+    [
+      '”Se tens um coração de ferro, bom proveito. O meu, fizeram-no de carne, e sangra todo dia”',
+      true,
+    ],
     ['"unclosed', false],
     ['plain text', false],
     ['', false],
