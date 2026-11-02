@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
 import { Check, Clapperboard, Search, SquarePen, X } from 'lucide-react-native';
@@ -81,33 +82,47 @@ export function NewMovieModal({
 
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([selectedMovie?.id, note]));
+
   const existingTags = useMemo(
     () => (visible ? getTags().map((t) => t.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const prevAutoTags = autoTagsRef.current;
-    const combinedAutoTags = [...prevAutoTags];
-    for (const t of newAutoTags) {
-      if (!combinedAutoTags.includes(t)) {
-        combinedAutoTags.push(t);
-      }
-    }
-    autoTagsRef.current = combinedAutoTags;
-    setAutoTags(combinedAutoTags);
-
-    setTags((prev) => {
-      const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
-      const merged = [...manualTags];
-      for (const t of combinedAutoTags) {
-        if (!merged.includes(t)) {
-          merged.push(t);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const prevAutoTags = autoTagsRef.current;
+      const combinedAutoTags = [...prevAutoTags];
+      for (const t of newAutoTags) {
+        if (!combinedAutoTags.includes(t)) {
+          combinedAutoTags.push(t);
         }
       }
-      return merged;
-    });
-  }, []);
+      if (combinedAutoTags.length === prevAutoTags.length) return;
+      autoTagsRef.current = combinedAutoTags;
+      setAutoTags(combinedAutoTags);
+
+      setTags((prev) => {
+        const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
+        const merged = [...manualTags];
+        for (const t of combinedAutoTags) {
+          if (!merged.includes(t)) {
+            merged.push(t);
+          }
+        }
+        return merged;
+      });
+    },
+    [filterRemoved]
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -212,6 +227,7 @@ export function NewMovieModal({
 
   const handleClose = () => {
     if (saving) return;
+    cancelTagGeneration();
     setQuery('');
     setResults([]);
     setIsSearching(false);
@@ -224,9 +240,23 @@ export function NewMovieModal({
     onClose();
   };
 
+  useEffect(() => {
+    if (Platform.OS === 'web' || !visible || saving || !selectedMovie) return;
+    void generateSessionTags({
+      title: selectedMovie.title,
+      text: selectedMovie.overview,
+      type: 'movie',
+      note: note.trim() || undefined,
+      existingTags,
+    }).then((tags) => {
+      if (tags.length) updateAutoTags(tags);
+    });
+  }, [visible, saving, selectedMovie, note, existingTags, generateSessionTags, updateAutoTags]);
+
   const handleSave = async () => {
     if (!selectedMovie || saving) return;
 
+    cancelTagGeneration();
     setSaving(true);
     try {
       const movieDetails = await getTmdbMovieDetails(selectedMovie.id);
@@ -484,6 +514,7 @@ export function NewMovieModal({
               <View>
                 {/* Tags section */}
                 <TagsBox
+                  generationStatus={tagStatus}
                   containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
                   tags={tags}
                   autoTags={autoTags}
@@ -496,6 +527,7 @@ export function NewMovieModal({
                     noteInputRef.current?.focus();
                   }}
                   onRemoveTag={(removed) => {
+                    rememberRemovedTag(removed);
                     autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
                   }}
                 />

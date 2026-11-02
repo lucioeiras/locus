@@ -87,6 +87,7 @@ jest.mock('@/hooks/useLibrary', () => ({
   }),
 }));
 jest.mock('@/lib/tags/autoTags', () => ({
+  normalizeTag: (tag: string) => tag.toLowerCase().replace(/ /g, '-'),
   generateAutoTags: () => [],
   generateAutoTagsAsync: () => Promise.resolve([]),
 }));

@@ -16,6 +16,13 @@ export type AutoTagInput = {
   /** Tags already attached to the card/form (will be omitted from suggestions) */
   currentTags?: string[];
   maxSuggestions?: number;
+  /** Selected image cards only; never attachments, covers or PDFs. */
+  images?: readonly { uri: string }[];
+  signal?: AbortSignal;
+  /** Batch reviews must not replace existing AI tags with heuristic fallbacks. */
+  requireAI?: boolean;
+  onFailure?: (failure: import('@/lib/ai/tagErrors').TagFailure) => void;
+  onStatus?: (status: import('@/lib/ai/externalTags').TagGenerationStatus) => void;
 };
 
 /**
@@ -1341,8 +1348,52 @@ export function generateAutoTags(input: AutoTagInput): string[] {
  * when available on the device, and gracefully falls back to instant heuristics.
  */
 export async function generateAutoTagsAsync(input: AutoTagInput): Promise<string[]> {
+  if (input.signal?.aborted || (input.maxSuggestions ?? 4) <= 0) return [];
+  try {
+    const { loadTagAISettings } = await import('@/lib/ai/tagSettings');
+    if ((await loadTagAISettings()).mode === 'off') {
+      input.onStatus?.('idle');
+      return input.signal?.aborted || input.requireAI ? [] : generateAutoTags(input);
+    }
+  } catch {
+    // If the user's AI preference cannot be read, keep suggestions entirely rule-based.
+    input.onStatus?.('settings');
+    input.onFailure?.({ code: 'settings' });
+    return input.signal?.aborted || input.requireAI ? [] : generateAutoTags(input);
+  }
+  const filter = (tags: string[]) =>
+    tags
+      .filter(
+        (tag) =>
+          !(input.currentTags ?? []).some((current) => normalizeTag(current) === normalizeTag(tag))
+      )
+      .slice(0, input.maxSuggestions ?? 4);
+  try {
+    const { generateExternalTags } = await import('@/lib/ai/externalTags');
+    let providerFailed = false;
+    const tags = await generateExternalTags({
+      ...input,
+      onStatus: (status) => {
+        if (!['idle', 'waiting', 'generating'].includes(status)) providerFailed = true;
+        input.onStatus?.(status);
+      },
+    });
+    if (input.requireAI && providerFailed) return [];
+    if (input.signal?.aborted) return [];
+    if (tags !== null) return filter(tags);
+  } catch {
+    if (input.signal?.aborted) return [];
+    input.onStatus?.('unavailable');
+    input.onFailure?.({ code: 'unavailable' });
+    if (input.requireAI) return [];
+  }
+  let localFailure: import('@/lib/ai/tagErrors').TagFailure | undefined;
   try {
     const { localLlamaEngine } = await import('@/lib/ai/localLlamaEngine');
+    const { loadTagAISettings } = await import('@/lib/ai/tagSettings');
+    if ((await loadTagAISettings()).mode === 'off')
+      return input.signal?.aborted || input.requireAI ? [] : generateAutoTags(input);
+    if (input.signal?.aborted) return [];
     if (localLlamaEngine.isAvailable()) {
       const llmTags = await localLlamaEngine.generateTags({
         title: input.title,
@@ -1351,14 +1402,23 @@ export async function generateAutoTagsAsync(input: AutoTagInput): Promise<string
         url: input.url,
         existingTags: input.existingTags,
         maxTags: input.maxSuggestions ?? 4,
+        signal: input.signal,
+        onFailure: (failure) => {
+          localFailure = failure;
+        },
       });
       if (llmTags && llmTags.length > 0) {
-        return llmTags;
+        return input.signal?.aborted ? [] : filter(llmTags);
       }
     }
-  } catch (e) {
-    console.warn('Local LLM inference failed, falling back to heuristics:', e);
+  } catch {
+    // Keep card contents and upstream errors out of logs.
   }
 
-  return generateAutoTags(input);
+  if (input.requireAI && !input.signal?.aborted) {
+    const failure = localFailure ?? { code: 'local-model' as const };
+    input.onStatus?.(failure.code);
+    input.onFailure?.(failure);
+  }
+  return input.signal?.aborted || input.requireAI ? [] : generateAutoTags(input);
 }

@@ -140,7 +140,8 @@
             "android": ["en", "pt-BR"]
           }
         }
-      ]
+      ],
+      ["expo-secure-store", { "faceIDPermission": false }]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -49,8 +49,8 @@ class LocalLlamaEngine {
 
       this.context = ctx;
       return ctx;
-    } catch (e) {
-      console.warn('Failed to initialize local llama context:', e);
+    } catch {
+      console.warn('Failed to initialize local llama context.');
       return null;
     } finally {
       this.isLoading = false;
@@ -75,13 +75,19 @@ class LocalLlamaEngine {
     url?: string;
     existingTags?: string[];
     maxTags?: number;
+    signal?: AbortSignal;
+    onFailure?: (failure: import('./tagErrors').TagFailure) => void;
   }): Promise<string[] | null> {
     const { title = '', text = '', note = '', url = '', existingTags = [], maxTags = 4 } = params;
 
+    if (params.signal?.aborted) return null;
     const ctx = await this.getContext();
-    if (!ctx) {
+    if (!ctx || params.signal?.aborted) {
+      if (!params.signal?.aborted) params.onFailure?.({ code: 'local-model' });
       return null;
     }
+    const { loadTagAISettings } = await import('./tagSettings');
+    if ((await loadTagAISettings()).mode === 'off' || params.signal?.aborted) return null;
 
     const cleanExisting = existingTags.slice(0, 30).join(', ');
 
@@ -107,6 +113,10 @@ URL: ${url}
 <|im_start|>assistant
 `;
 
+    const stopOnAbort = () => {
+      void ctx.stopCompletion().catch(() => {});
+    };
+    params.signal?.addEventListener('abort', stopOnAbort, { once: true });
     try {
       this.lastInferenceTime = Date.now();
       const completion = await ctx.completion({
@@ -116,11 +126,21 @@ URL: ${url}
         response_format: { type: 'json_object' },
       });
 
+      if (params.signal?.aborted) return null;
       const outputText = completion.text.trim();
       const match = outputText.match(/\{[\s\S]*\}/);
-      if (!match) return null;
+      if (!match) {
+        params.onFailure?.({ code: 'response' });
+        return null;
+      }
 
-      const parsed = JSON.parse(match[0]);
+      let parsed;
+      try {
+        parsed = JSON.parse(match[0]);
+      } catch {
+        params.onFailure?.({ code: 'response' });
+        return null;
+      }
       if (Array.isArray(parsed.tags)) {
         const cleaned: string[] = [];
         for (const raw of parsed.tags) {
@@ -135,12 +155,17 @@ URL: ${url}
             }
           }
         }
+        if (!cleaned.length) params.onFailure?.({ code: 'no-tags' });
         return cleaned.slice(0, maxTags);
       }
+      params.onFailure?.({ code: 'response' });
       return null;
-    } catch (e) {
-      console.warn('Local LLM tagging failed:', e);
+    } catch {
+      if (!params.signal?.aborted) params.onFailure?.({ code: 'local-model' });
+      console.warn('Local LLM tagging failed.');
       return null;
+    } finally {
+      params.signal?.removeEventListener('abort', stopOnAbort);
     }
   }
 

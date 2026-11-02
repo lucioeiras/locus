@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+name: Show library review only with AI enabled and disable it for an empty library
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Profile'
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element: 'Review library tags'
+    direction: DOWN
+- assertVisible: 'No cards to review.'
+- assertVisible:
+    text: 'Review 0 cards'
+    enabled: false
+- scrollUntilVisible:
+    element:
+      id: 'tag-ai-mode-off'
+    direction: UP
+- tapOn:
+    id: 'tag-ai-mode-off'
+- scrollUntilVisible:
+    element: 'Archived cards'
+    direction: DOWN
+- assertNotVisible: 'Review library tags'

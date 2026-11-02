@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
 import { Check, Search, SquarePen, Tv, X } from 'lucide-react-native';
@@ -77,27 +78,41 @@ export function NewTvShowModal({
   const [saving, setSaving] = useState(false);
   const [autoTags, setAutoTags] = useState<string[]>([]);
 
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([selectedShow?.id, note]));
+
   const existingTags = useMemo(
     () => (visible ? getTags().map((tag) => tag.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const previous = autoTagsRef.current;
-    const combined = [...previous];
-    for (const tag of newAutoTags) {
-      if (!combined.includes(tag)) combined.push(tag);
-    }
-    autoTagsRef.current = combined;
-    setAutoTags(combined);
-    setTags((current) => {
-      const merged = current.filter((tag) => !previous.includes(tag));
-      for (const tag of combined) {
-        if (!merged.includes(tag)) merged.push(tag);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const previous = autoTagsRef.current;
+      const combined = [...previous];
+      for (const tag of newAutoTags) {
+        if (!combined.includes(tag)) combined.push(tag);
       }
-      return merged;
-    });
-  }, []);
+      if (combined.length === previous.length) return;
+      autoTagsRef.current = combined;
+      setAutoTags(combined);
+      setTags((current) => {
+        const merged = current.filter((tag) => !previous.includes(tag));
+        for (const tag of combined) {
+          if (!merged.includes(tag)) merged.push(tag);
+        }
+        return merged;
+      });
+    },
+    [filterRemoved]
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -175,6 +190,7 @@ export function NewTvShowModal({
 
   const handleClose = () => {
     if (saving) return;
+    cancelTagGeneration();
     setQuery('');
     setResults([]);
     setIsSearching(false);
@@ -187,8 +203,22 @@ export function NewTvShowModal({
     onClose();
   };
 
+  useEffect(() => {
+    if (Platform.OS === 'web' || !visible || saving || !selectedShow) return;
+    void generateSessionTags({
+      title: selectedShow.name,
+      text: selectedShow.overview,
+      type: 'tvshow',
+      note: note.trim() || undefined,
+      existingTags,
+    }).then((tags) => {
+      if (tags.length) updateAutoTags(tags);
+    });
+  }, [visible, saving, selectedShow, note, existingTags, generateSessionTags, updateAutoTags]);
+
   const handleSave = async () => {
     if (!selectedShow || saving) return;
+    cancelTagGeneration();
     setSaving(true);
     try {
       const details = await getTmdbTvShowDetails(selectedShow.id);
@@ -434,6 +464,7 @@ export function NewTvShowModal({
             {selectedShow && (
               <View>
                 <TagsBox
+                  generationStatus={tagStatus}
                   containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
                   tags={tags}
                   autoTags={autoTags}
@@ -444,6 +475,7 @@ export function NewTvShowModal({
                   inputRef={tagsInputRef}
                   onSubmitEditing={() => noteInputRef.current?.focus()}
                   onRemoveTag={(removed) => {
+                    rememberRemovedTag(removed);
                     autoTagsRef.current = autoTagsRef.current.filter((tag) => tag !== removed);
                   }}
                 />

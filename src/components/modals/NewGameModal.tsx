@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { decodeHTML } from 'entities';
 import { Image as ExpoImage } from 'expo-image';
@@ -33,7 +34,6 @@ import {
   type RawgGameResult,
 } from '@/lib/games/rawg';
 import type { GameItem } from '@/lib/library/types';
-import { generateAutoTagsAsync } from '@/lib/tags/autoTags';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
@@ -68,6 +68,7 @@ export function NewGameModal({
   const [searchQuery, setSearchQuery] = useState('');
   const [results, setResults] = useState<RawgGameResult[]>([]);
   const [searching, setSearching] = useState(false);
+  const selectedGameIdRef = useRef<number | null>(null);
   const [selectedGame, setSelectedGame] = useState<RawgGameDetails | RawgGameResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -78,40 +79,54 @@ export function NewGameModal({
   const [autoTags, setAutoTags] = useState<string[]>([]);
   const autoTagsRef = useRef<string[]>([]);
 
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([selectedGame?.id, note]));
+
   const existingTags = useMemo(
     () => (visible ? getTags().map((t) => t.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const prevAutoTags = autoTagsRef.current;
-    const combinedAutoTags = [...prevAutoTags];
-    for (const t of newAutoTags) {
-      if (!combinedAutoTags.includes(t)) {
-        combinedAutoTags.push(t);
-      }
-    }
-    autoTagsRef.current = combinedAutoTags;
-    setAutoTags(combinedAutoTags);
-
-    setTags((prev) => {
-      const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
-      const merged = [...manualTags];
-      for (const t of combinedAutoTags) {
-        if (!merged.includes(t)) {
-          merged.push(t);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const prevAutoTags = autoTagsRef.current;
+      const combinedAutoTags = [...prevAutoTags];
+      for (const t of newAutoTags) {
+        if (!combinedAutoTags.includes(t)) {
+          combinedAutoTags.push(t);
         }
       }
-      return merged;
-    });
-  }, []);
+      if (combinedAutoTags.length === prevAutoTags.length) return;
+      autoTagsRef.current = combinedAutoTags;
+      setAutoTags(combinedAutoTags);
+
+      setTags((prev) => {
+        const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
+        const merged = [...manualTags];
+        for (const t of combinedAutoTags) {
+          if (!merged.includes(t)) {
+            merged.push(t);
+          }
+        }
+        return merged;
+      });
+    },
+    [filterRemoved, setAutoTags, setTags]
+  );
 
   const clearAutoTags = useCallback(() => {
     const tagsToRemove = [...autoTagsRef.current];
     autoTagsRef.current = [];
     setAutoTags([]);
     setTags((prev) => prev.filter((t) => !tagsToRemove.includes(t)));
-  }, []);
+  }, [setAutoTags, setTags]);
 
   useEffect(() => {
     if (visible) {
@@ -124,10 +139,12 @@ export function NewGameModal({
 
   const handleClose = () => {
     if (saving) return;
+    cancelTagGeneration();
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     setSearchQuery('');
     setResults([]);
     setSearching(false);
+    selectedGameIdRef.current = null;
     setSelectedGame(null);
     setErrorMessage(null);
     setTags([]);
@@ -194,6 +211,7 @@ export function NewGameModal({
   };
 
   const handleSelectGame = async (game: RawgGameResult) => {
+    selectedGameIdRef.current = game.id;
     setSelectedGame(game);
     setResults([]);
     setErrorMessage(null);
@@ -214,26 +232,28 @@ export function NewGameModal({
     // Try to load full details
     try {
       const details = await getRawgGameDetails(game.id);
+      if (selectedGameIdRef.current !== game.id) return;
       setSelectedGame(details);
-
-      const auto = await generateAutoTagsAsync({
-        title: details.name,
-        text: details.description || details.description_raw || '',
-        note: note.trim() || undefined,
-        type: 'game',
-        existingTags,
-      });
-      if (auto && auto.length > 0) {
-        updateAutoTags(auto);
-      }
     } catch {
       // Fallback is already game summary
     }
   };
 
+  useEffect(() => {
+    if (!visible || saving || !selectedGame || !('description' in selectedGame)) return;
+    void generateSessionTags({
+      title: selectedGame.name,
+      text: selectedGame.description || selectedGame.description_raw || '',
+      note: note.trim() || undefined,
+      type: 'game',
+      existingTags,
+    }).then(updateAutoTags);
+  }, [visible, saving, selectedGame, note, existingTags, generateSessionTags, updateAutoTags]);
+
   const handleSave = async () => {
     if (!selectedGame || saving) return;
 
+    cancelTagGeneration();
     setSaving(true);
     try {
       const gameDetails = await getRawgGameDetails(selectedGame.id);
@@ -371,6 +391,7 @@ export function NewGameModal({
                 </View>
                 <Pressable
                   onPress={() => {
+                    selectedGameIdRef.current = null;
                     setSelectedGame(null);
                     clearAutoTags();
                   }}
@@ -491,6 +512,7 @@ export function NewGameModal({
             {selectedGame && (
               <View>
                 <TagsBox
+                  generationStatus={tagStatus}
                   containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
                   tags={tags}
                   autoTags={autoTags}
@@ -501,6 +523,7 @@ export function NewGameModal({
                   inputRef={tagsInputRef}
                   onSubmitEditing={() => noteInputRef.current?.focus()}
                   onRemoveTag={(removed) => {
+                    rememberRemovedTag(removed);
                     autoTagsRef.current = autoTagsRef.current.filter((tag) => tag !== removed);
                   }}
                 />

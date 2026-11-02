@@ -12,17 +12,20 @@ import {
   Languages,
   Mic,
   Trash2,
-  Type,
 } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppearanceSettings } from '@/components/AppearanceSettings';
+import { TagAISettings } from '@/components/TagAISettings';
+import { ReviewCardsSettings } from '@/components/ReviewCardsSettings';
 import { Button } from '@/components/Button';
 import { LinkOpeningSettings } from '@/components/LinkOpeningSettings';
 import { LocalizedText } from '@/components/LocalizedText';
 import { useLibrary } from '@/hooks/useLibrary';
+import { localLlamaEngine } from '@/lib/ai/localLlamaEngine';
+import type { TagAISettings as AISettings } from '@/lib/ai/tagSettings';
 import { useLocalAI } from '@/lib/ai/useLocalAI';
 import { useWhisperModel } from '@/lib/ai/useWhisperModel';
 import { useLocalization } from '@/lib/i18n';
@@ -71,6 +74,19 @@ export default function SettingsScreen() {
     deleteModel,
   } = useLocalAI();
   const whisper = useWhisperModel();
+  const [aiMode, setAIMode] = useState<AISettings['mode'] | null>(null);
+  const cancelWhisperDownload = whisper.cancelDownload;
+  const handleAIModeChange = useCallback(
+    (mode: AISettings['mode']) => {
+      setAIMode(mode);
+      if (mode === 'off') {
+        cancelDownload();
+        cancelWhisperDownload();
+        void localLlamaEngine.releaseContext();
+      }
+    },
+    [cancelDownload, cancelWhisperDownload]
+  );
 
   const percentage = Math.round(Math.max(0, Math.min(1, progress)) * 100);
   const formattedWrittenMb = (bytesWritten / (1024 * 1024)).toFixed(1);
@@ -185,6 +201,102 @@ export default function SettingsScreen() {
 
         <AppearanceSettings />
         <LinkOpeningSettings />
+        <TagAISettings
+          onModeChange={handleAIModeChange}
+          localModelControls={
+            <>
+              <View className="gap-4 pt-2">
+                <Text className="font-sans text-base leading-relaxed text-theme-secondary">
+                  <LocalizedText>
+                    Generate tags for notes and links with a model that runs on your device. After
+                    download, it works offline.
+                  </LocalizedText>
+                </Text>
+                <View className="flex-row items-center gap-3 py-2">
+                  <Button
+                    accessibilityLabel={
+                      isDownloading
+                        ? 'Cancel model download'
+                        : isDownloaded
+                          ? 'Remove downloaded AI model'
+                          : 'Download AI model'
+                    }
+                    icon={
+                      isDownloading ? (
+                        <CircleX size={20} color={themeColors.heading} />
+                      ) : isDownloaded ? (
+                        <Trash2 size={20} color={themeColors.red} />
+                      ) : (
+                        <Download size={20} color={themeColors.blue} strokeWidth={2} />
+                      )
+                    }
+                    onPress={
+                      isDownloading
+                        ? cancelDownload
+                        : isDownloaded
+                          ? handleConfirmDelete
+                          : downloadModel
+                    }
+                    size="small"
+                    variant="secondary"
+                    contentColor={
+                      isDownloaded
+                        ? themeColors.red
+                        : isDownloading
+                          ? themeColors.heading
+                          : themeColors.blue
+                    }
+                  />
+                  <View className="min-w-0 flex-1">
+                    <Text
+                      className="font-sans text-lg leading-tight text-theme-foreground"
+                      numberOfLines={2}
+                    >
+                      {modelConfig.displayName}
+                    </Text>
+                    <Text className="mt-1 font-sans text-sm text-theme-muted">
+                      {modelConfig.sizeFormatted} <LocalizedText>download</LocalizedText>
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              <View className="pb-2 mt-4">
+                {isDownloading && (
+                  <View className="gap-4">
+                    <View className="flex-row items-center justify-between">
+                      <View className="flex-row items-center gap-3">
+                        <ActivityIndicator size="small" color="#3B82F6" />
+                        <Text className="font-sans-semibold text-sm text-theme-heading">
+                          <LocalizedText>Downloading model</LocalizedText>
+                        </Text>
+                      </View>
+                      <Text className="font-sans-semibold text-sm text-theme-blue">
+                        {percentage}
+                        <LocalizedText>%</LocalizedText>
+                      </Text>
+                    </View>
+                    <View className="h-1.5 overflow-hidden rounded-full bg-theme-raised">
+                      <View className="h-full bg-blue-500" style={{ width: `${percentage}%` }} />
+                    </View>
+                    <Text className="font-sans text-xs text-theme-muted">
+                      {formattedWrittenMb} <LocalizedText>/ </LocalizedText>
+                      {formattedTotalMb} <LocalizedText>MB</LocalizedText>
+                    </Text>
+                  </View>
+                )}
+                {error && <Text className="mt-4 font-sans text-sm text-theme-red">{error}</Text>}
+              </View>
+            </>
+          }
+        />
+
+        {aiMode && (
+          <ReviewCardsSettings
+            mode={aiMode}
+            localReady={isDownloaded && localLlamaEngine.isAvailable()}
+          />
+        )}
 
         <View className="gap-4 border-b border-theme-raised px-8 py-6">
           <View className="flex-row items-center gap-2">
@@ -264,181 +376,102 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        <View className="gap-4 px-8 pt-6">
-          <View className="flex-row items-center gap-2">
-            <Type size={16} color={themeColors.heading} />
-            <Text className="font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
-              <LocalizedText>AI Model for Texts</LocalizedText>
-            </Text>
-          </View>
-          <Text className="font-sans text-base leading-relaxed text-theme-secondary">
-            <LocalizedText>
-              Generate tags for notes and links with a model that runs on your device. After
-              download, it works offline.
-            </LocalizedText>
-          </Text>
-          <View className="flex-row items-center gap-3 py-2">
-            <Cpu size={20} color={themeColors.body} />
-            <View className="min-w-0 flex-1">
-              <Text
-                className="font-sans text-lg leading-tight text-theme-foreground"
-                numberOfLines={2}
-              >
-                {modelConfig.displayName}
-              </Text>
-              <Text className="mt-1 font-sans text-sm text-theme-muted">
-                {modelConfig.sizeFormatted} <LocalizedText>download</LocalizedText>
-              </Text>
-            </View>
-            <Button
-              accessibilityLabel={
-                isDownloading
-                  ? 'Cancel model download'
-                  : isDownloaded
-                    ? 'Remove downloaded AI model'
-                    : 'Download AI model'
-              }
-              icon={
-                isDownloading ? (
-                  <CircleX size={20} color={themeColors.heading} />
-                ) : isDownloaded ? (
-                  <Trash2 size={20} color={themeColors.red} />
-                ) : (
-                  <Download size={20} color={themeColors.blue} strokeWidth={2} />
-                )
-              }
-              onPress={
-                isDownloading ? cancelDownload : isDownloaded ? handleConfirmDelete : downloadModel
-              }
-              size="small"
-              variant="secondary"
-              contentColor={
-                isDownloaded
-                  ? themeColors.red
-                  : isDownloading
-                    ? themeColors.heading
-                    : themeColors.blue
-              }
-            />
-          </View>
-        </View>
-
-        <View className="px-8 pb-6 mt-4">
-          {isDownloading && (
-            <View className="gap-4">
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center gap-3">
-                  <ActivityIndicator size="small" color="#3B82F6" />
-                  <Text className="font-sans-semibold text-sm text-theme-heading">
-                    <LocalizedText>Downloading model</LocalizedText>
-                  </Text>
-                </View>
-                <Text className="font-sans-semibold text-sm text-theme-blue">
-                  {percentage}
-                  <LocalizedText>%</LocalizedText>
+        {aiMode !== null && aiMode !== 'off' && (
+          <>
+            <View className="gap-4 border-t border-theme-raised px-8 pt-6">
+              <View className="flex-row items-center gap-2">
+                <Mic size={16} color={themeColors.heading} />
+                <Text className="font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+                  <LocalizedText>AI Model for Audio</LocalizedText>
                 </Text>
               </View>
-              <View className="h-1.5 overflow-hidden rounded-full bg-theme-raised">
-                <View className="h-full bg-blue-500" style={{ width: `${percentage}%` }} />
-              </View>
-              <Text className="font-sans text-xs text-theme-muted">
-                {formattedWrittenMb} <LocalizedText>/ </LocalizedText>
-                {formattedTotalMb} <LocalizedText>MB</LocalizedText>
+              <Text className="font-sans text-base leading-relaxed text-theme-secondary">
+                <LocalizedText>
+                  Transcribe recorded audios on this device. The model works offline after download.
+                </LocalizedText>
               </Text>
-            </View>
-          )}
-          {error && <Text className="mt-4 font-sans text-sm text-theme-red">{error}</Text>}
-        </View>
-
-        <View className="gap-4 border-t border-theme-raised px-8 pt-6">
-          <View className="flex-row items-center gap-2">
-            <Mic size={16} color={themeColors.heading} />
-            <Text className="font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
-              <LocalizedText>AI Model for Audio</LocalizedText>
-            </Text>
-          </View>
-          <Text className="font-sans text-base leading-relaxed text-theme-secondary">
-            <LocalizedText>
-              Transcribe recorded audios on this device. The model works offline after download.
-            </LocalizedText>
-          </Text>
-          <View className="flex-row items-center gap-3 py-2">
-            <Cpu size={20} color={themeColors.body} />
-            <View className="min-w-0 flex-1">
-              <Text
-                className="font-sans text-lg leading-tight text-theme-foreground"
-                numberOfLines={2}
-              >
-                {whisper.modelConfig.displayName}
-              </Text>
-              <Text className="mt-1 font-sans text-sm text-theme-muted">
-                {whisper.modelConfig.sizeFormatted} <LocalizedText>download</LocalizedText>
-              </Text>
-            </View>
-            <Button
-              accessibilityLabel={
-                whisper.isDownloading
-                  ? 'Cancel transcription model download'
-                  : whisper.isDownloaded
-                    ? 'Remove downloaded transcription model'
-                    : 'Download transcription model'
-              }
-              icon={
-                whisper.isDownloading ? (
-                  <CircleX size={20} color={themeColors.heading} />
-                ) : whisper.isDownloaded ? (
-                  <Trash2 size={20} color={themeColors.red} />
-                ) : (
-                  <Download size={20} color={themeColors.blue} strokeWidth={2} />
-                )
-              }
-              onPress={
-                whisper.isDownloading
-                  ? whisper.cancelDownload
-                  : whisper.isDownloaded
-                    ? handleConfirmDeleteWhisper
-                    : whisper.downloadModel
-              }
-              size="small"
-              variant="secondary"
-              contentColor={
-                whisper.isDownloaded
-                  ? themeColors.red
-                  : whisper.isDownloading
-                    ? themeColors.heading
-                    : themeColors.blue
-              }
-            />
-          </View>
-        </View>
-        <View className="px-8 pb-6 mt-4">
-          {whisper.isDownloading && (
-            <View className="gap-4">
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center gap-3">
-                  <ActivityIndicator size="small" color="#3B82F6" />
-                  <Text className="font-sans-semibold text-sm text-theme-heading">
-                    <LocalizedText>Downloading model</LocalizedText>
+              <View className="flex-row items-center gap-3 py-2">
+                <Cpu size={20} color={themeColors.body} />
+                <View className="min-w-0 flex-1">
+                  <Text
+                    className="font-sans text-lg leading-tight text-theme-foreground"
+                    numberOfLines={2}
+                  >
+                    {whisper.modelConfig.displayName}
+                  </Text>
+                  <Text className="mt-1 font-sans text-sm text-theme-muted">
+                    {whisper.modelConfig.sizeFormatted} <LocalizedText>download</LocalizedText>
                   </Text>
                 </View>
-                <Text className="font-sans-semibold text-sm text-theme-blue">
-                  {whisperPercentage}
-                  <LocalizedText>%</LocalizedText>
-                </Text>
+                <Button
+                  accessibilityLabel={
+                    whisper.isDownloading
+                      ? 'Cancel transcription model download'
+                      : whisper.isDownloaded
+                        ? 'Remove downloaded transcription model'
+                        : 'Download transcription model'
+                  }
+                  icon={
+                    whisper.isDownloading ? (
+                      <CircleX size={20} color={themeColors.heading} />
+                    ) : whisper.isDownloaded ? (
+                      <Trash2 size={20} color={themeColors.red} />
+                    ) : (
+                      <Download size={20} color={themeColors.blue} strokeWidth={2} />
+                    )
+                  }
+                  onPress={
+                    whisper.isDownloading
+                      ? whisper.cancelDownload
+                      : whisper.isDownloaded
+                        ? handleConfirmDeleteWhisper
+                        : whisper.downloadModel
+                  }
+                  size="small"
+                  variant="secondary"
+                  contentColor={
+                    whisper.isDownloaded
+                      ? themeColors.red
+                      : whisper.isDownloading
+                        ? themeColors.heading
+                        : themeColors.blue
+                  }
+                />
               </View>
-              <View className="h-1.5 overflow-hidden rounded-full bg-theme-raised">
-                <View className="h-full bg-blue-500" style={{ width: `${whisperPercentage}%` }} />
-              </View>
-              <Text className="font-sans text-xs text-theme-muted">
-                {whisperWrittenMb} <LocalizedText>/ </LocalizedText>
-                {whisperTotalMb} <LocalizedText>MB</LocalizedText>
-              </Text>
             </View>
-          )}
-          {whisper.error && (
-            <Text className="mt-4 font-sans text-sm text-theme-red">{whisper.error}</Text>
-          )}
-        </View>
+            <View className="px-8 pb-6 mt-4">
+              {whisper.isDownloading && (
+                <View className="gap-4">
+                  <View className="flex-row items-center justify-between">
+                    <View className="flex-row items-center gap-3">
+                      <ActivityIndicator size="small" color="#3B82F6" />
+                      <Text className="font-sans-semibold text-sm text-theme-heading">
+                        <LocalizedText>Downloading model</LocalizedText>
+                      </Text>
+                    </View>
+                    <Text className="font-sans-semibold text-sm text-theme-blue">
+                      {whisperPercentage}
+                      <LocalizedText>%</LocalizedText>
+                    </Text>
+                  </View>
+                  <View className="h-1.5 overflow-hidden rounded-full bg-theme-raised">
+                    <View
+                      className="h-full bg-blue-500"
+                      style={{ width: `${whisperPercentage}%` }}
+                    />
+                  </View>
+                  <Text className="font-sans text-xs text-theme-muted">
+                    {whisperWrittenMb} <LocalizedText>/ </LocalizedText>
+                    {whisperTotalMb} <LocalizedText>MB</LocalizedText>
+                  </Text>
+                </View>
+              )}
+              {whisper.error && (
+                <Text className="mt-4 font-sans text-sm text-theme-red">{whisper.error}</Text>
+              )}
+            </View>
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

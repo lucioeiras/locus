@@ -21,6 +21,7 @@ jest.mock('@/hooks/useLibrary', () => ({
   useLibrary: () => ({ addVideo: mockAddVideo, getTags: () => [] }),
 }));
 jest.mock('@/lib/tags/autoTags', () => ({
+  normalizeTag: (tag: string) => tag.toLowerCase().replace(/ /g, '-'),
   generateAutoTagsAsync: jest.fn().mockResolvedValue([]),
   isGibberishOrMachineId: () => false,
 }));

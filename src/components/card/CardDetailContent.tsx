@@ -35,6 +35,7 @@ import { SourcePicker } from '@/components/SourcePicker';
 import { SourcePreview } from '@/components/SourcePreview';
 import { TagsBox } from '@/components/TagsBox';
 import { useLibrary } from '@/hooks/useLibrary';
+import { loadTagAISettings } from '@/lib/ai/tagSettings';
 import { transcribeAudio } from '@/lib/ai/transcribeAudio';
 import { isLinkableItem } from '@/lib/library/links';
 import { archiveUpdates, shouldAskToArchiveAfterCompletion } from '@/lib/library/archive';
@@ -847,6 +848,14 @@ export function CardDetailContent({
   const handleTranscribeAudio = useCallback(
     async (showError = true) => {
       if (item.type !== 'audio' || transcriptionInFlightRef.current) return;
+      if (!showError) {
+        try {
+          if ((await loadTagAISettings()).mode === 'off') return;
+        } catch {
+          return;
+        }
+        if (transcriptionInFlightRef.current) return;
+      }
       transcriptionAttemptedRef.current = true;
       transcriptionInFlightRef.current = true;
       setIsTranscribingAudio(true);
@@ -856,7 +865,9 @@ export function CardDetailContent({
         setTranscript(result);
         await updateItem(item.id, { transcript: result });
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Could not transcribe this audio.';
+        const message = translate(
+          error instanceof Error ? error.message : 'Could not transcribe this audio.'
+        );
         setTranscriptionError(message);
         if (showError) Alert.alert(translate('Audio transcription failed'), message);
       } finally {

@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
@@ -30,7 +31,7 @@ import { useLibrary } from '@/hooks/useLibrary';
 import { translate, useLocalization } from '@/lib/i18n';
 import type { PickedImageAsset } from '@/lib/library/storage';
 import type { ImageItem } from '@/lib/library/types';
-import { generateAutoTagsAsync, isGibberishOrMachineId } from '@/lib/tags/autoTags';
+import { isGibberishOrMachineId } from '@/lib/tags/autoTags';
 
 function getCleanImageTitle(fileName?: string | null): string {
   if (!fileName) return '';
@@ -80,44 +81,69 @@ export function NewImageModal({
   const autoTagsRef = useRef<string[]>([]);
 
   const { addImage, getTags } = useLibrary();
-  const incomingAssets = imageAssets?.length
-    ? imageAssets.slice(0, MAX_IMAGE_SELECTION)
-    : imageAsset
-      ? [imageAsset]
-      : [];
+  const incomingAssets = useMemo(
+    () =>
+      imageAssets?.length
+        ? imageAssets.slice(0, MAX_IMAGE_SELECTION)
+        : imageAsset
+          ? [imageAsset]
+          : [],
+    [imageAssets, imageAsset]
+  );
   const selectionKey = incomingAssets.map((asset) => asset.assetId || asset.uri).join('\u0000');
-  const selectedAssets =
-    editedSelection?.selectionKey === selectionKey ? editedSelection.assets : incomingAssets;
+  const selectedAssets = useMemo(
+    () =>
+      editedSelection?.selectionKey === selectionKey ? editedSelection.assets : incomingAssets,
+    [editedSelection, selectionKey, incomingAssets]
+  );
   const primaryAsset = selectedAssets[0];
   const insets = useSafeAreaInsets();
+
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(
+    visible,
+    saving,
+    JSON.stringify([title, note, selectedAssets.map((asset) => asset.uri)])
+  );
 
   const existingTags = useMemo(
     () => (visible ? getTags().map((t) => t.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const prevAutoTags = autoTagsRef.current;
-    const combinedAutoTags = [...prevAutoTags];
-    for (const t of newAutoTags) {
-      if (!combinedAutoTags.includes(t)) {
-        combinedAutoTags.push(t);
-      }
-    }
-    autoTagsRef.current = combinedAutoTags;
-    setAutoTags(combinedAutoTags);
-
-    setTags((prev) => {
-      const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
-      const merged = [...manualTags];
-      for (const t of combinedAutoTags) {
-        if (!merged.includes(t)) {
-          merged.push(t);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const prevAutoTags = autoTagsRef.current;
+      const combinedAutoTags = [...prevAutoTags];
+      for (const t of newAutoTags) {
+        if (!combinedAutoTags.includes(t)) {
+          combinedAutoTags.push(t);
         }
       }
-      return merged;
-    });
-  }, []);
+      if (combinedAutoTags.length === prevAutoTags.length) return;
+      autoTagsRef.current = combinedAutoTags;
+      setAutoTags(combinedAutoTags);
+
+      setTags((prev) => {
+        const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
+        const merged = [...manualTags];
+        for (const t of combinedAutoTags) {
+          if (!merged.includes(t)) {
+            merged.push(t);
+          }
+        }
+        return merged;
+      });
+    },
+    [filterRemoved]
+  );
 
   const clearAutoTags = useCallback(() => {
     setTags((prev) => prev.filter((t) => !autoTagsRef.current.includes(t)));
@@ -143,17 +169,18 @@ export function NewImageModal({
     const fallbackTitle = getCleanImageTitle(primaryAsset?.fileName);
 
     const textToAnalyze = cleanTitle || cleanNote || fallbackTitle;
-    if (!textToAnalyze) {
+    if (!textToAnalyze && (selectedAssets.length === 0 || Platform.OS === 'web')) {
       clearAutoTags();
       return;
     }
 
     const timer = setTimeout(async () => {
       try {
-        const auto = await generateAutoTagsAsync({
+        const auto = await generateSessionTags({
           title: cleanTitle || fallbackTitle,
           note: cleanNote,
           type: 'image',
+          images: selectedAssets.map((asset) => ({ uri: asset.uri })),
           existingTags,
         });
         if (auto.length > 0) {
@@ -165,10 +192,21 @@ export function NewImageModal({
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [visible, title, note, primaryAsset, existingTags, updateAutoTags, clearAutoTags]);
+  }, [
+    visible,
+    title,
+    note,
+    primaryAsset,
+    selectedAssets,
+    existingTags,
+    updateAutoTags,
+    clearAutoTags,
+    generateSessionTags,
+  ]);
 
   const handleClose = () => {
     if (saving) return;
+    cancelTagGeneration();
     setTitle('');
     setTags([]);
     setAutoTags([]);
@@ -250,6 +288,7 @@ export function NewImageModal({
 
   const saveImages = async (together: boolean) => {
     setShowSaveChoice(false);
+    cancelTagGeneration();
     setSaving(true);
     try {
       const finalTags = [...tags];
@@ -417,6 +456,7 @@ export function NewImageModal({
 
             {/* Tags section */}
             <TagsBox
+              generationStatus={tagStatus}
               containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
               tags={tags}
               autoTags={autoTags}
@@ -429,6 +469,7 @@ export function NewImageModal({
                 noteInputRef.current?.focus();
               }}
               onRemoveTag={(removed) => {
+                rememberRemovedTag(removed);
                 autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
               }}
             />

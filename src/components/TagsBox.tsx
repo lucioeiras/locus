@@ -43,6 +43,8 @@ import {
 
 import type { LibraryItemType } from '@/lib/library/types';
 import { translate, useLocalization } from '@/lib/i18n';
+import type { TagGenerationStatus } from '@/lib/ai/externalTags';
+import { AutoTagStatus } from './AutoTagStatus';
 
 const cardTypeTags = {
   note: { label: 'Note', icon: SquarePen },
@@ -68,6 +70,7 @@ const cardTypeTags = {
 >;
 
 export type TagsBoxProps = {
+  generationStatus?: TagGenerationStatus;
   /** Current array of tags */
   tags: string[];
   /** Array of automatically generated / smart tags */
@@ -128,6 +131,7 @@ export type TagsBoxProps = {
 };
 
 export function TagsBox({
+  generationStatus = 'idle',
   tags,
   autoTags,
   folderTags,
@@ -280,10 +284,13 @@ export function TagsBox({
       {/* Header */}
       <View className="flex-row items-center gap-2">
         <Tag size={14} color={themeColors.heading} strokeWidth={2} />
-        <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+        <Text className="shrink font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
           {title ?? `Tags${tags.length > 0 ? ` (${tags.length})` : ''}`}
         </Text>
       </View>
+      {!['idle', 'waiting', 'generating'].includes(generationStatus) && (
+        <AutoTagStatus status={generationStatus} />
+      )}
 
       {/* Tags & Input Container */}
       <Pressable
@@ -379,6 +386,10 @@ export function TagsBox({
 
           return renderTagWrapper ? renderTagWrapper(tag, idx, pill) : pill;
         })}
+
+        {(generationStatus === 'waiting' || generationStatus === 'generating') && (
+          <AutoTagStatus status={generationStatus} />
+        )}
 
         {editable && (
           <TextInput

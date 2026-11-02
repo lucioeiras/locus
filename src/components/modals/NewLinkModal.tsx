@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Check, LinkIcon, SquarePen, Type, X } from 'lucide-react-native';
@@ -24,7 +25,7 @@ import { TagsBox } from '@/components/TagsBox';
 import { useLibrary } from '@/hooks/useLibrary';
 import { type ResolvedMetadata, resolveUrlMetadata } from '@/lib/library/metadata';
 import type { LinkUploadItem } from '@/lib/library/storage';
-import { generateAutoTags, generateAutoTagsAsync } from '@/lib/tags/autoTags';
+import { generateAutoTags } from '@/lib/tags/autoTags';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
@@ -63,36 +64,51 @@ export function NewLinkModal({
   const [saving, setSaving] = useState(false);
   const [resolvedMetadata, setResolvedMetadata] = useState<ResolvedMetadata | null>(null);
   const lastFetchedUrlRef = useRef<string>('');
+  const resolvedInputUrlRef = useRef('');
   const [autoTags, setAutoTags] = useState<string[]>([]);
   const autoTagsRef = useRef<string[]>([]);
+
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([url, title, note]));
 
   const existingTags = useMemo(
     () => (visible ? getTags().map((t) => t.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const prevAutoTags = autoTagsRef.current;
-    const combinedAutoTags = [...prevAutoTags];
-    for (const t of newAutoTags) {
-      if (!combinedAutoTags.includes(t)) {
-        combinedAutoTags.push(t);
-      }
-    }
-    autoTagsRef.current = combinedAutoTags;
-    setAutoTags(combinedAutoTags);
-
-    setTags((prev) => {
-      const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
-      const merged = [...manualTags];
-      for (const t of combinedAutoTags) {
-        if (!merged.includes(t)) {
-          merged.push(t);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const prevAutoTags = autoTagsRef.current;
+      const combinedAutoTags = [...prevAutoTags];
+      for (const t of newAutoTags) {
+        if (!combinedAutoTags.includes(t)) {
+          combinedAutoTags.push(t);
         }
       }
-      return merged;
-    });
-  }, []);
+      if (combinedAutoTags.length === prevAutoTags.length) return;
+      autoTagsRef.current = combinedAutoTags;
+      setAutoTags(combinedAutoTags);
+
+      setTags((prev) => {
+        const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
+        const merged = [...manualTags];
+        for (const t of combinedAutoTags) {
+          if (!merged.includes(t)) {
+            merged.push(t);
+          }
+        }
+        return merged;
+      });
+    },
+    [filterRemoved]
+  );
 
   const clearAutoTags = useCallback(() => {
     const tagsToRemove = [...autoTagsRef.current];
@@ -105,6 +121,7 @@ export function NewLinkModal({
     setUrl(newUrl);
     if (!newUrl.trim()) {
       setResolvedMetadata(null);
+      resolvedInputUrlRef.current = '';
       lastFetchedUrlRef.current = '';
       clearAutoTags();
       return;
@@ -139,67 +156,70 @@ export function NewLinkModal({
   const handleClearUrl = () => {
     setUrl('');
     setResolvedMetadata(null);
+    resolvedInputUrlRef.current = '';
     lastFetchedUrlRef.current = '';
     clearAutoTags();
     inputRef.current?.focus();
   };
 
   useEffect(() => {
+    if (!visible) return;
     let targetUrl = url.trim();
-    if (!targetUrl) {
-      return;
-    }
-
-    if (!/^https?:\/\//i.test(targetUrl)) {
-      targetUrl = `https://${targetUrl}`;
-    }
-
+    if (!targetUrl) return;
+    if (!/^https?:\/\//i.test(targetUrl)) targetUrl = `https://${targetUrl}`;
     try {
       const parsed = new URL(targetUrl);
-      if (!parsed.hostname.includes('.') || parsed.hostname.length < 4) {
-        return;
-      }
+      if (!parsed.hostname.includes('.') || parsed.hostname.length < 4) return;
     } catch {
       return;
     }
-
-    if (targetUrl === lastFetchedUrlRef.current) return;
-
+    if (targetUrl === resolvedInputUrlRef.current) return;
+    let active = true;
     const timer = setTimeout(async () => {
       lastFetchedUrlRef.current = targetUrl;
       try {
         const meta = await resolveUrlMetadata(targetUrl);
-        if (lastFetchedUrlRef.current !== targetUrl) return;
+        if (!active) return;
+        resolvedInputUrlRef.current = targetUrl;
         setResolvedMetadata(meta);
-
-        const title = 'title' in meta ? meta.title : 'siteTitle' in meta ? meta.siteTitle : '';
-        const text = 'text' in meta ? meta.text : 'description' in meta ? meta.description : '';
-        const origin = 'origin' in meta ? meta.origin : undefined;
-        const author = 'author' in meta ? meta.author : undefined;
-        const subreddit = 'subreddit' in meta ? meta.subreddit : undefined;
-
-        const auto = await generateAutoTagsAsync({
-          title,
-          text,
-          note: note.trim() || undefined,
-          url: meta.url,
-          origin,
-          author,
-          subreddit,
-          type: meta.type,
-          existingTags,
-        });
-
-        if (lastFetchedUrlRef.current !== targetUrl) return;
-
-        updateAutoTags(auto);
-      } catch (e) {
-        console.warn('Failed to pre-fetch metadata:', e);
+      } catch {
+        // Metadata is optional; keep the user's local content usable.
       }
     }, 400);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [url, visible]);
 
-    return () => clearTimeout(timer);
-  }, [url, existingTags, note, updateAutoTags]);
+  useEffect(() => {
+    if (!visible || saving || !resolvedMetadata) return;
+    const targetUrl = /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
+    if (targetUrl !== resolvedInputUrlRef.current) return;
+    const meta = resolvedMetadata;
+    void generateSessionTags({
+      title:
+        title.trim() || ('title' in meta ? meta.title : 'siteTitle' in meta ? meta.siteTitle : ''),
+      text: 'text' in meta ? meta.text : 'description' in meta ? meta.description : '',
+      note: note.trim() || undefined,
+      url: meta.url,
+      origin: 'origin' in meta ? meta.origin : undefined,
+      author: 'author' in meta ? meta.author : undefined,
+      subreddit: 'subreddit' in meta ? meta.subreddit : undefined,
+      type: meta.type,
+      existingTags,
+    }).then(updateAutoTags);
+  }, [
+    visible,
+    saving,
+    url,
+    title,
+    note,
+    resolvedMetadata,
+    existingTags,
+    generateSessionTags,
+    updateAutoTags,
+  ]);
 
   useEffect(() => {
     if (visible) {
@@ -212,6 +232,7 @@ export function NewLinkModal({
 
   const handleClose = () => {
     if (saving) return;
+    cancelTagGeneration();
     setUrl('');
     setTitle('');
     setTags([]);
@@ -220,6 +241,7 @@ export function NewLinkModal({
     setTagInput('');
     setNote('');
     setResolvedMetadata(null);
+    resolvedInputUrlRef.current = '';
     lastFetchedUrlRef.current = '';
     onClose();
   };
@@ -232,6 +254,7 @@ export function NewLinkModal({
       targetUrl = `https://${targetUrl}`;
     }
 
+    cancelTagGeneration();
     setSaving(true);
     try {
       const finalTags = [...tags];
@@ -256,6 +279,7 @@ export function NewLinkModal({
       setTagInput('');
       setNote('');
       setResolvedMetadata(null);
+      resolvedInputUrlRef.current = '';
       lastFetchedUrlRef.current = '';
       onSaved?.(item);
       onClose();
@@ -385,6 +409,7 @@ export function NewLinkModal({
 
             {/* Tags section */}
             <TagsBox
+              generationStatus={tagStatus}
               containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
               tags={tags}
               autoTags={autoTags}
@@ -397,6 +422,7 @@ export function NewLinkModal({
                 noteInputRef.current?.focus();
               }}
               onRemoveTag={(removed) => {
+                rememberRemovedTag(removed);
                 autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
               }}
             />

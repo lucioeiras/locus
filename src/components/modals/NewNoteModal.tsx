@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import {
@@ -56,7 +57,7 @@ import { isQuoteText } from '@/lib/library/quotes';
 import type { NoteItem, QuoteItem } from '@/lib/library/types';
 import type { MusicMetadata } from '@/lib/music/itunes';
 import type { NoteLineType } from '@/lib/noteFormatting';
-import { generateAutoTags, generateAutoTagsAsync } from '@/lib/tags/autoTags';
+import { generateAutoTags } from '@/lib/tags/autoTags';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 import * as ImagePicker from 'expo-image-picker';
@@ -114,6 +115,14 @@ export function NewNoteModal({
   const [autoTags, setAutoTags] = useState<string[]>(editingItem?.autoTags ?? []);
   const autoTagsRef = useRef<string[]>(editingItem?.autoTags ?? []);
 
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([title, text, editingItem?.id]));
+
   const existingTags = useMemo(
     () => (visible && state.status === 'ready' ? getTags().map((t) => t.tag) : []),
     [getTags, visible, state.status]
@@ -129,6 +138,7 @@ export function NewNoteModal({
 
   const handleClose = () => {
     if (busy) return;
+    cancelTagGeneration();
     setText('');
     setTitle('');
     setAuthor('');
@@ -149,6 +159,7 @@ export function NewNoteModal({
   const handleSave = async () => {
     if (saving || pickingImage) return;
 
+    cancelTagGeneration();
     setSaving(true);
     try {
       const trimmed = ((await inputRef.current?.getMarkdown()) ?? text).trim();
@@ -238,11 +249,13 @@ export function NewNoteModal({
       return;
     }
     // 1. Instant baseline tags
-    const auto = generateAutoTags({
-      title: title.trim(),
-      text: latestText.trim(),
-      existingTags,
-    });
+    const auto = filterRemoved(
+      generateAutoTags({
+        title: title.trim(),
+        text: latestText.trim(),
+        existingTags,
+      })
+    );
     if (auto.length > 0) {
       setTags((prev) => {
         const next = [...prev];
@@ -259,7 +272,7 @@ export function NewNoteModal({
     }
 
     // 2. On-device LLM semantic enrichment in background
-    generateAutoTagsAsync({
+    generateSessionTags({
       title: title.trim(),
       text: latestText.trim(),
       existingTags,
@@ -549,6 +562,7 @@ export function NewNoteModal({
 
                 {/* Tags Section */}
                 <TagsBox
+                  generationStatus={tagStatus}
                   containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
                   tags={tags}
                   autoTags={autoTags}
@@ -559,6 +573,7 @@ export function NewNoteModal({
                   inputRef={tagsInputRef}
                   onSubmitEditing={handleSave}
                   onRemoveTag={(removed) => {
+                    rememberRemovedTag(removed);
                     autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
                   }}
                 />

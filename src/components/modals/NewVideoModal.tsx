@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
@@ -28,7 +29,7 @@ import { TagsBox } from '@/components/TagsBox';
 import { useLibrary } from '@/hooks/useLibrary';
 import type { PickedVideoAsset } from '@/lib/library/storage';
 import type { VideoItem } from '@/lib/library/types';
-import { generateAutoTagsAsync, isGibberishOrMachineId } from '@/lib/tags/autoTags';
+import { isGibberishOrMachineId } from '@/lib/tags/autoTags';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
@@ -128,33 +129,47 @@ export function NewVideoModal({
   const { addVideo, getTags } = useLibrary();
   const insets = useSafeAreaInsets();
 
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([title, note, videoAsset?.uri]));
+
   const existingTags = useMemo(
     () => (visible ? getTags().map((t) => t.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const prevAutoTags = autoTagsRef.current;
-    const combinedAutoTags = [...prevAutoTags];
-    for (const t of newAutoTags) {
-      if (!combinedAutoTags.includes(t)) {
-        combinedAutoTags.push(t);
-      }
-    }
-    autoTagsRef.current = combinedAutoTags;
-    setAutoTags(combinedAutoTags);
-
-    setTags((prev) => {
-      const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
-      const merged = [...manualTags];
-      for (const t of combinedAutoTags) {
-        if (!merged.includes(t)) {
-          merged.push(t);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const prevAutoTags = autoTagsRef.current;
+      const combinedAutoTags = [...prevAutoTags];
+      for (const t of newAutoTags) {
+        if (!combinedAutoTags.includes(t)) {
+          combinedAutoTags.push(t);
         }
       }
-      return merged;
-    });
-  }, []);
+      if (combinedAutoTags.length === prevAutoTags.length) return;
+      autoTagsRef.current = combinedAutoTags;
+      setAutoTags(combinedAutoTags);
+
+      setTags((prev) => {
+        const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
+        const merged = [...manualTags];
+        for (const t of combinedAutoTags) {
+          if (!merged.includes(t)) {
+            merged.push(t);
+          }
+        }
+        return merged;
+      });
+    },
+    [filterRemoved]
+  );
 
   const clearAutoTags = useCallback(() => {
     if (autoTagsRef.current.length === 0) return;
@@ -188,7 +203,7 @@ export function NewVideoModal({
 
     const timer = setTimeout(async () => {
       try {
-        const auto = await generateAutoTagsAsync({
+        const auto = await generateSessionTags({
           title: cleanTitle || fallbackTitle,
           note: cleanNote,
           type: 'video',
@@ -203,10 +218,20 @@ export function NewVideoModal({
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [visible, title, note, videoAsset, existingTags, updateAutoTags, clearAutoTags]);
+  }, [
+    visible,
+    title,
+    note,
+    videoAsset,
+    existingTags,
+    updateAutoTags,
+    clearAutoTags,
+    generateSessionTags,
+  ]);
 
   const handleClose = () => {
     if (saving) return;
+    cancelTagGeneration();
     setTitle('');
     setTags([]);
     setAutoTags([]);
@@ -219,6 +244,7 @@ export function NewVideoModal({
   const handleSave = async () => {
     if (!videoAsset || saving) return;
 
+    cancelTagGeneration();
     setSaving(true);
     try {
       const finalTags = [...tags];
@@ -344,6 +370,7 @@ export function NewVideoModal({
 
             {/* Tags section */}
             <TagsBox
+              generationStatus={tagStatus}
               containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
               tags={tags}
               autoTags={autoTags}
@@ -356,6 +383,7 @@ export function NewVideoModal({
                 noteInputRef.current?.focus();
               }}
               onRemoveTag={(removed) => {
+                rememberRemovedTag(removed);
                 autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
               }}
             />

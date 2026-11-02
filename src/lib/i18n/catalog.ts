@@ -1,4 +1,153 @@
 const portugueseCatalog = {
+  'Generating tags...': 'Gerando tags...',
+  'Temporary request limit. Retrying this card in %{seconds}s.':
+    'Limite temporário de solicitações. Nova tentativa neste cartão em %{seconds}s.',
+  'Spacing requests. Next card in %{seconds}s.':
+    'Espaçando as solicitações. Próximo cartão em %{seconds}s.',
+  'Retry %{count} failed card': 'Rever %{count} cartão com falha',
+  'Retry %{count} failed cards': 'Rever %{count} cartões com falha',
+  'Review %{count} remaining card': 'Rever %{count} cartão restante',
+  'Review %{count} remaining cards': 'Rever %{count} cartões restantes',
+
+  'Open failed card %{number}': 'Abrir cartão %{number} com falha',
+  'The API key was rejected or is missing. Replace it in AI settings.':
+    'A chave da API foi rejeitada ou não foi encontrada. Substitua-a nas configurações de IA.',
+  'The API key does not have access to this model or service. Check the project permissions and region in your provider account.':
+    'A chave da API não tem acesso a este modelo ou serviço. Confira as permissões do projeto e a região da sua conta no provedor.',
+  'The provider reported a billing or credit limit. Check API credits and billing in your provider account.':
+    'O provedor informou um problema de cobrança ou limite de créditos. Confira os créditos da API e a cobrança na sua conta no provedor.',
+  'The provider quota or request limit was reached. Check your quota and wait before trying again.':
+    'A cota ou o limite de solicitações do provedor foi atingido. Confira sua cota e aguarde antes de tentar novamente.',
+  'The selected model was not found or does not support this content. Select another text and image model.':
+    'O modelo selecionado não foi encontrado ou não aceita este conteúdo. Selecione outro modelo com suporte a texto e imagens.',
+  'The provider rejected the request format or a parameter. Try another model; if this persists, the app integration may need updating.':
+    'O provedor rejeitou o formato da solicitação ou um parâmetro. Tente outro modelo; se persistir, a integração do app pode precisar de atualização.',
+  'Could not connect to the AI provider. Check your internet connection and try again.':
+    'Não foi possível conectar ao provedor de IA. Confira a conexão com a internet e tente novamente.',
+  'The AI request exceeded its time limit. Try again or select a faster model.':
+    'A solicitação de IA excedeu o tempo limite. Tente novamente ou selecione um modelo mais rápido.',
+  'The AI provider is temporarily unavailable. Try again later.':
+    'O provedor de IA está temporariamente indisponível. Tente novamente mais tarde.',
+  'The AI returned an invalid tag response. Try again or select another model.':
+    'A IA devolveu uma resposta de tags inválida. Tente novamente ou selecione outro modelo.',
+  'The model stopped before finishing the tags because it reached its output limit. Select another model or try again.':
+    'O modelo atingiu o limite de saída e parou antes de concluir as tags. Selecione outro modelo ou tente novamente.',
+  'The provider declined to analyze this card. Its existing tags were kept.':
+    'O provedor recusou a análise deste cartão. As tags existentes foram mantidas.',
+  'An image could not be read, prepared or accepted by the provider. Check the original image and access to its file.':
+    'Não foi possível ler, preparar ou enviar uma imagem ao provedor. Confira a imagem original e o acesso ao arquivo.',
+  'The saved API key could not be read securely. Unlock the device or replace the key in AI settings.':
+    'Não foi possível ler a chave da API no armazenamento protegido. Desbloqueie o dispositivo ou substitua a chave nas configurações de IA.',
+  'The AI settings could not be read. Reopen Settings and check the selected mode, provider and model.':
+    'Não foi possível ler as configurações de IA. Abra as Configurações novamente e confira o modo, o provedor e o modelo selecionados.',
+  'The local model could not load or complete the analysis. Check its download or restart the app.':
+    'Não foi possível carregar o modelo local ou concluir a análise. Confira o download do modelo ou reinicie o app.',
+  'The AI returned no usable tags for this card. Its existing tags were kept.':
+    'A IA não devolveu tags utilizáveis para este cartão. As tags existentes foram mantidas.',
+  'The card could not be saved. Check write access and available space in the library folder.':
+    'Não foi possível salvar o cartão. Confira a permissão de gravação e o espaço disponível na pasta da biblioteca.',
+  'The review failed for an unidentified reason. Existing tags were kept. Try again and check your AI settings.':
+    'A revisão falhou por um motivo não identificado. As tags existentes foram mantidas. Tente novamente e confira as configurações de IA.',
+  'What went wrong': 'O que deu errado',
+  'AI used: %{name}': 'IA utilizada: %{name}',
+  'Card %{number}: %{title}': 'Cartão %{number}: %{title}',
+  'Untitled card': 'Cartão sem título',
+  'Parameter: %{name}': 'Parâmetro: %{name}',
+  'Showing the first %{count} failures.': 'Exibindo as primeiras %{count} falhas.',
+  'Failed cards keep their existing tags.': 'Os cartões com falha mantêm suas tags atuais.',
+  'Using local tags.': 'Usando tags locais.',
+  'Select AI model': 'Selecionar modelo de IA',
+  'Select a model': 'Selecione um modelo',
+  'Available AI models': 'Modelos de IA disponíveis',
+  'Previously saved model': 'Modelo salvo anteriormente',
+  'These models support text and image analysis. Availability depends on your provider account.':
+    'Estes modelos analisam texto e imagens. A disponibilidade depende da sua conta no provedor.',
+  'Keep this screen open while the review runs.': 'Mantenha esta tela aberta durante a revisão.',
+  'Review library tags': 'Revisar tags da biblioteca',
+  'Review automatic tags for every card in this space, including archived cards. Manual tags are preserved. Cards that cannot be reviewed keep their existing tags.':
+    'Revise as tags automáticas de todos os cartões deste espaço, incluindo os arquivados. As tags manuais são preservadas. Cartões que não puderem ser revisados mantêm suas tags atuais.',
+  'Card text and selected images will be sent to your AI provider and may consume API credits.':
+    'Os textos dos cartões e as imagens selecionadas serão enviados ao provedor de IA e podem consumir créditos da API.',
+  'Download the local AI model above before reviewing cards.':
+    'Baixe o modelo de IA local acima antes de revisar os cartões.',
+  'Wait for the library to load before reviewing cards.':
+    'Aguarde a biblioteca carregar antes de revisar os cartões.',
+  'No cards to review.': 'Não há cartões para revisar.',
+  'Review %{count} card': 'Rever %{count} cartão',
+  'Review %{count} cards': 'Rever %{count} cartões',
+  'Cancel review': 'Cancelar revisão',
+  'Reviewing cards': 'Revisando cartões',
+  '%{completed} of %{total} cards reviewed': '%{completed} de %{total} cartões revisados',
+  '%{updated} updated · %{skipped} unchanged or skipped · %{failed} failed':
+    '%{updated} atualizados · %{skipped} sem alterações ou ignorados · %{failed} falharam',
+  'Review cancelled. Completed changes were kept.':
+    'Revisão cancelada. As alterações concluídas foram mantidas.',
+  'Review stopped. Check your AI settings and provider availability before trying again.':
+    'A revisão foi interrompida. Confira as configurações de IA e a disponibilidade do provedor antes de tentar novamente.',
+  'Review stopped because cards could not be saved. Check access to the library folder.':
+    'A revisão foi interrompida porque não foi possível salvar os cartões. Confira o acesso à pasta da biblioteca.',
+  'Could not finish reviewing cards. Completed changes were kept.':
+    'Não foi possível concluir a revisão dos cartões. As alterações concluídas foram mantidas.',
+  'Clear API key': 'Limpar chave da API',
+  'For %{provider}: ': 'Para %{provider}: ',
+  'Model identifiers': 'Nomes dos modelos',
+  'View %{provider} model identifiers': 'Consultar nomes dos modelos de %{provider}',
+  'Get a %{provider} API key': 'Obter chave da API de %{provider}',
+  'Could not open this link.': 'Não foi possível abrir este link.',
+  'External AI automatically sends card text, selected images and reference tags to your provider and may consume API credits. Settings are saved automatically when the model and API key are filled in.':
+    'A IA externa envia automaticamente textos dos cartões, imagens selecionadas e tags de referência ao provedor e pode consumir créditos da API. As configurações são salvas automaticamente ao preencher o modelo e a chave da API.',
+  'Changes saved automatically.': 'Alterações salvas automaticamente.',
+  'Fill in the model and API key to enable this provider.':
+    'Preencha o modelo e a chave da API para habilitar este provedor.',
+  'Loading AI settings': 'Carregando configurações de IA',
+  'Enter model identifier': 'Insira o identificador do modelo',
+  'Use a model with text and vision support.': 'Use um modelo com suporte a texto e visão.',
+  'Show API key': 'Mostrar chave da API',
+  'Hide API key': 'Ocultar chave da API',
+  Model: 'Modelo',
+  'Artificial intelligence': 'Inteligência artificial',
+  'AI off': 'Desligada',
+  'AI is off. Only rule-based tag suggestions remain. Downloaded models and your saved API key are kept.':
+    'A IA está desligada. Apenas sugestões de tags por regras locais continuam ativas. Os modelos baixados e a chave da API salva são mantidos.',
+  'External AI automatically sends card text, selected images and reference tags to your provider and may consume API credits. Save to enable automatic sending.':
+    'A IA externa envia automaticamente textos dos cartões, imagens selecionadas e tags de referência ao provedor e pode consumir créditos da API. Salve para habilitar o envio automático.',
+  'AI is turned off. Enable it in Settings.': 'A IA está desligada. Ative-a nas Configurações.',
+  'Could not save AI settings.': 'Não foi possível salvar as configurações de IA.',
+
+  'AI for automatic tags': 'IA para tags automáticas',
+  'Local AI stays on this device. External AI automatically sends card text, selected images and reference tags to your provider and may consume API credits. Saving external mode enables automatic sending.':
+    'A IA local funciona neste dispositivo. A IA externa envia automaticamente textos dos cartões, imagens selecionadas e tags de referência ao provedor e pode consumir créditos da API. Salvar o modo externo habilita o envio automático.',
+  'AI mode': 'Modo de IA',
+  'Local AI': 'IA local',
+  'External AI': 'IA externa',
+  'AI provider': 'Provedor de IA',
+  'Model identifier (text and vision)': 'Identificador do modelo (texto e visão)',
+  'API key': 'Chave da API',
+  'Key saved; leave blank to keep it': 'Chave salva; deixe em branco para mantê-la',
+  'Enter API key': 'Insira a chave da API',
+  'The key is protected on this device and is not included in your library files. A new key replaces the previous one.':
+    'A chave fica protegida neste dispositivo e não é incluída nos arquivos da biblioteca. Uma nova chave substitui a anterior.',
+  'Save AI settings': 'Salvar configurações de IA',
+  'Remove API key': 'Remover chave da API',
+  'Saving AI settings': 'Salvando configurações de IA',
+  'Could not load AI settings.': 'Não foi possível carregar as configurações de IA.',
+  'AI settings saved.': 'Configurações de IA salvas.',
+  'Could not save AI settings. Check the model and API key.':
+    'Não foi possível salvar as configurações de IA. Confira o modelo e a chave da API.',
+  'API key removed. Local AI is active.': 'Chave da API removida. A IA local está ativa.',
+  'Could not remove the API key. Check AI settings.':
+    'Não foi possível remover a chave da API. Confira as configurações de IA.',
+  'Waiting to generate AI tags…': 'Aguardando para gerar tags com IA…',
+  'Generating AI tags…': 'Gerando tags com IA…',
+  'Check your AI API key in Settings. Using local tags.':
+    'Confira a chave da API de IA nas Configurações. Usando tags locais.',
+  'Check the AI model in Settings; it must support this content. Using local tags.':
+    'Confira o modelo de IA nas Configurações; ele precisa aceitar este conteúdo. Usando tags locais.',
+  'AI provider limit reached. Using local tags.':
+    'Limite do provedor de IA atingido. Usando tags locais.',
+  'External AI unavailable. Using local tags.': 'IA externa indisponível. Usando tags locais.',
+  'The AI response was invalid. Using local tags.':
+    'A resposta da IA foi inválida. Usando tags locais.',
   'Annual additions': 'Adições no ano',
   'Activity year': 'Ano das adições',
   Fewer: 'Menos',

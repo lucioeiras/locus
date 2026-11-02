@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
 import { Check, Disc, Search, Music2, SquarePen, X } from 'lucide-react-native';
@@ -76,33 +77,51 @@ export function NewMusicModal({
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchRequestRef = useRef(0);
 
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(
+    visible,
+    saving,
+    JSON.stringify([selectedMusic?.id, selectedMusic?.kind, note])
+  );
+
   const existingTags = useMemo(
     () => (visible ? getTags().map((t) => t.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const prevAutoTags = autoTagsRef.current;
-    const combinedAutoTags = [...prevAutoTags];
-    for (const t of newAutoTags) {
-      if (!combinedAutoTags.includes(t)) {
-        combinedAutoTags.push(t);
-      }
-    }
-    autoTagsRef.current = combinedAutoTags;
-    setAutoTags(combinedAutoTags);
-
-    setTags((prev) => {
-      const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
-      const merged = [...manualTags];
-      for (const t of combinedAutoTags) {
-        if (!merged.includes(t)) {
-          merged.push(t);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const prevAutoTags = autoTagsRef.current;
+      const combinedAutoTags = [...prevAutoTags];
+      for (const t of newAutoTags) {
+        if (!combinedAutoTags.includes(t)) {
+          combinedAutoTags.push(t);
         }
       }
-      return merged;
-    });
-  }, []);
+      if (combinedAutoTags.length === prevAutoTags.length) return;
+      autoTagsRef.current = combinedAutoTags;
+      setAutoTags(combinedAutoTags);
+
+      setTags((prev) => {
+        const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
+        const merged = [...manualTags];
+        for (const t of combinedAutoTags) {
+          if (!merged.includes(t)) {
+            merged.push(t);
+          }
+        }
+        return merged;
+      });
+    },
+    [filterRemoved]
+  );
 
   useEffect(() => {
     if (visible) {
@@ -185,6 +204,7 @@ export function NewMusicModal({
   };
 
   const resetModal = () => {
+    cancelTagGeneration();
     ++searchRequestRef.current;
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     setQuery('');
@@ -204,9 +224,24 @@ export function NewMusicModal({
     resetModal();
   };
 
+  useEffect(() => {
+    if (Platform.OS === 'web' || !visible || saving || !selectedMusic) return;
+    void generateSessionTags({
+      title: selectedMusic.title,
+      author: selectedMusic.artist,
+      text: [selectedMusic.album, selectedMusic.genre].filter(Boolean).join(' '),
+      type: 'music',
+      note: note.trim() || undefined,
+      existingTags,
+    }).then((tags) => {
+      if (tags.length) updateAutoTags(tags);
+    });
+  }, [visible, saving, selectedMusic, note, existingTags, generateSessionTags, updateAutoTags]);
+
   const handleSave = async () => {
     if (!selectedMusic || saving) return;
 
+    cancelTagGeneration();
     setSaving(true);
     try {
       const finalTags = [...tags];
@@ -460,6 +495,7 @@ export function NewMusicModal({
               <View>
                 {/* Tags section */}
                 <TagsBox
+                  generationStatus={tagStatus}
                   containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
                   tags={tags}
                   autoTags={autoTags}
@@ -472,6 +508,7 @@ export function NewMusicModal({
                     noteInputRef.current?.focus();
                   }}
                   onRemoveTag={(removed) => {
+                    rememberRemovedTag(removed);
                     autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
                   }}
                 />

@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
@@ -25,7 +26,6 @@ import { TagsBox } from '@/components/TagsBox';
 import { useLibrary } from '@/hooks/useLibrary';
 import type { PickedAudioAsset } from '@/lib/library/storage';
 import type { AudioItem } from '@/lib/library/types';
-import { generateAutoTagsAsync } from '@/lib/tags/autoTags';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
@@ -55,23 +55,37 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
   const [saving, setSaving] = useState(false);
   const player = useAudioPlayer(asset?.uri ?? null);
   const playerStatus = useAudioPlayerStatus(player);
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([title, note, asset?.uri]));
+
   const existingTags = useMemo(
     () => (visible ? getTags().map((tag) => tag.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const previous = autoTagsRef.current;
-    const combined = [...previous];
-    for (const tag of newAutoTags) if (!combined.includes(tag)) combined.push(tag);
-    autoTagsRef.current = combined;
-    setAutoTags(combined);
-    setTags((current) => {
-      const next = current.filter((tag) => !previous.includes(tag));
-      for (const tag of combined) if (!next.includes(tag)) next.push(tag);
-      return next;
-    });
-  }, []);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const previous = autoTagsRef.current;
+      const combined = [...previous];
+      for (const tag of newAutoTags) if (!combined.includes(tag)) combined.push(tag);
+      if (combined.length === previous.length) return;
+      autoTagsRef.current = combined;
+      setAutoTags(combined);
+      setTags((current) => {
+        const next = current.filter((tag) => !previous.includes(tag));
+        for (const tag of combined) if (!next.includes(tag)) next.push(tag);
+        return next;
+      });
+    },
+    [filterRemoved]
+  );
 
   const clearAutoTags = useCallback(() => {
     const remove = autoTagsRef.current;
@@ -96,7 +110,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
     }
     const timer = setTimeout(async () => {
       try {
-        const generated = await generateAutoTagsAsync({
+        const generated = await generateSessionTags({
           title: cleanTitle || 'Recorded audio',
           note: cleanNote,
           type: 'audio',
@@ -108,7 +122,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
       }
     }, 400);
     return () => clearTimeout(timer);
-  }, [visible, title, note, existingTags, clearAutoTags, updateAutoTags]);
+  }, [visible, title, note, existingTags, clearAutoTags, updateAutoTags, generateSessionTags]);
 
   const resetForm = () => {
     setTitle('');
@@ -121,6 +135,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
 
   const handleClose = () => {
     if (saving) return;
+    cancelTagGeneration();
     player.pause();
     resetForm();
     onClose();
@@ -128,6 +143,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
 
   const handleSave = async () => {
     if (!asset || saving) return;
+    cancelTagGeneration();
     setSaving(true);
     try {
       const finalTags = [...tags];
@@ -243,6 +259,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
             </View>
 
             <TagsBox
+              generationStatus={tagStatus}
               containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
               tags={tags}
               autoTags={autoTags}
@@ -253,6 +270,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
               inputRef={tagsInputRef}
               onSubmitEditing={() => noteInputRef.current?.focus()}
               onRemoveTag={(removed) => {
+                rememberRemovedTag(removed);
                 autoTagsRef.current = autoTagsRef.current.filter((tag) => tag !== removed);
               }}
             />

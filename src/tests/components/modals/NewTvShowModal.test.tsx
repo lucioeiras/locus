@@ -1,5 +1,6 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 
+import { generateAutoTagsAsync } from '@/lib/tags/autoTags';
 import { NewTvShowModal } from '@/components/modals/NewTvShowModal';
 
 const mockAddTvShowItem = jest.fn();
@@ -17,7 +18,11 @@ jest.mock('@/lib/movies/tmdb', () => ({
   getTmdbTvShowDetails: (...args: unknown[]) => mockDetails(...args),
   searchTmdbTvShows: (...args: unknown[]) => mockSearch(...args),
 }));
-jest.mock('@/lib/tags/autoTags', () => ({ generateAutoTags: () => ['tvshow'] }));
+jest.mock('@/lib/tags/autoTags', () => ({
+  generateAutoTags: () => ['tvshow'],
+  generateAutoTagsAsync: jest.fn().mockResolvedValue([]),
+  normalizeTag: (tag: string) => tag.toLowerCase(),
+}));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
@@ -75,6 +80,11 @@ describe('NewTvShowModal', () => {
     });
     await fireEvent.press(getByText('Example show'));
     await waitFor(() => expect(getByLabelText('Save TV show')).toBeTruthy());
+    expect(generateAutoTagsAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'tvshow', text: 'Overview' })
+    );
+    const taggingInput = jest.mocked(generateAutoTagsAsync).mock.calls[0][0];
+    expect(taggingInput.images).toBeUndefined();
     await fireEvent.press(getByLabelText('Save TV show'));
     await waitFor(() => expect(mockAddTvShowItem).toHaveBeenCalled());
 

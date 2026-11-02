@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Book, Check, Search, SquarePen, X } from 'lucide-react-native';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -26,7 +27,6 @@ import { TagsBox } from '@/components/TagsBox';
 import { useLibrary } from '@/hooks/useLibrary';
 import { fetchBookByIsbn, normalizeIsbn, type BookMetadata } from '@/lib/books/isbn';
 import type { BookItem } from '@/lib/library/types';
-import { generateAutoTagsAsync } from '@/lib/tags/autoTags';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
@@ -64,39 +64,58 @@ export function NewBookModal({
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
   const [book, setBook] = useState<BookMetadata | null>(null);
+  const currentIsbnRef = useRef(isbn);
+  useEffect(() => {
+    currentIsbnRef.current = isbn;
+  }, [isbn]);
+  const bookIsbnRef = useRef('');
   const [coverAspectRatio, setCoverAspectRatio] = useState<number>(2 / 3);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [autoTags, setAutoTags] = useState<string[]>([]);
   const autoTagsRef = useRef<string[]>([]);
   const lastSearchedIsbnRef = useRef<string>('');
 
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([isbn, note]));
+
   const existingTags = useMemo(
     () => (visible ? getTags().map((t) => t.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const prevAutoTags = autoTagsRef.current;
-    const combinedAutoTags = [...prevAutoTags];
-    for (const t of newAutoTags) {
-      if (!combinedAutoTags.includes(t)) {
-        combinedAutoTags.push(t);
-      }
-    }
-    autoTagsRef.current = combinedAutoTags;
-    setAutoTags(combinedAutoTags);
-
-    setTags((prev) => {
-      const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
-      const merged = [...manualTags];
-      for (const t of combinedAutoTags) {
-        if (!merged.includes(t)) {
-          merged.push(t);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const prevAutoTags = autoTagsRef.current;
+      const combinedAutoTags = [...prevAutoTags];
+      for (const t of newAutoTags) {
+        if (!combinedAutoTags.includes(t)) {
+          combinedAutoTags.push(t);
         }
       }
-      return merged;
-    });
-  }, []);
+      if (combinedAutoTags.length === prevAutoTags.length) return;
+      autoTagsRef.current = combinedAutoTags;
+      setAutoTags(combinedAutoTags);
+
+      setTags((prev) => {
+        const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
+        const merged = [...manualTags];
+        for (const t of combinedAutoTags) {
+          if (!merged.includes(t)) {
+            merged.push(t);
+          }
+        }
+        return merged;
+      });
+    },
+    [filterRemoved]
+  );
 
   const clearAutoTags = useCallback(() => {
     const tagsToRemove = [...autoTagsRef.current];
@@ -117,25 +136,13 @@ export function NewBookModal({
 
       try {
         const result = await fetchBookByIsbn(clean);
-        if (normalizeIsbn(isbn) !== clean) return;
+        if (normalizeIsbn(currentIsbnRef.current) !== clean) return;
+        bookIsbnRef.current = clean;
 
         setBook(result);
         setErrorMessage(null);
-
-        // Generate smart tags from book data
-        const authorText = result.authors.join(' ');
-        const auto = await generateAutoTagsAsync({
-          title: result.title,
-          text: `${authorText}\n${result.description || ''}`,
-          author: result.authors[0],
-          note: note.trim() || undefined,
-          type: 'book',
-          existingTags,
-        });
-
-        updateAutoTags(auto);
       } catch (e) {
-        if (normalizeIsbn(isbn) === clean) {
+        if (normalizeIsbn(currentIsbnRef.current) === clean) {
           setBook(null);
           clearAutoTags();
           setErrorMessage(e instanceof Error ? e.message : 'Could not find book for this ISBN.');
@@ -144,8 +151,20 @@ export function NewBookModal({
         setLoading(false);
       }
     },
-    [isbn, book, note, existingTags, updateAutoTags, clearAutoTags]
+    [book, clearAutoTags]
   );
+
+  useEffect(() => {
+    if (!visible || saving || !book || normalizeIsbn(isbn) !== bookIsbnRef.current) return;
+    void generateSessionTags({
+      title: book.title,
+      text: `${book.authors.join(' ')}\n${book.description || ''}`,
+      author: book.authors[0],
+      note: note.trim() || undefined,
+      type: 'book',
+      existingTags,
+    }).then(updateAutoTags);
+  }, [visible, saving, book, isbn, note, existingTags, generateSessionTags, updateAutoTags]);
 
   const handleIsbnChange = (newIsbn: string) => {
     setIsbn(newIsbn);
@@ -180,6 +199,7 @@ export function NewBookModal({
 
   const handleClose = () => {
     if (saving) return;
+    cancelTagGeneration();
     setIsbn('');
     setBook(null);
     setCoverAspectRatio(2 / 3);
@@ -206,6 +226,7 @@ export function NewBookModal({
   const handleSave = async () => {
     if (!book || saving) return;
 
+    cancelTagGeneration();
     setSaving(true);
     try {
       const finalTags = [...tags];
@@ -427,6 +448,7 @@ export function NewBookModal({
 
             {/* Tags section */}
             <TagsBox
+              generationStatus={tagStatus}
               containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
               tags={tags}
               autoTags={autoTags}
@@ -439,6 +461,7 @@ export function NewBookModal({
                 noteInputRef.current?.focus();
               }}
               onRemoveTag={(removed) => {
+                rememberRemovedTag(removed);
                 autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
               }}
             />
