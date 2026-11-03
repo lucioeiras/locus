@@ -1,4 +1,17 @@
 const portugueseCatalog = {
+  'Shared item %{current} of %{total}': 'Item compartilhado %{current} de %{total}',
+  'Shared items processed': 'Itens compartilhados processados',
+  '%{count} shared item(s) are unsupported and cannot be imported.':
+    '%{count} item(ns) compartilhado(s) não são compatíveis e não podem ser importados.',
+  'Discard remaining shared items?': 'Descartar os itens compartilhados restantes?',
+  'Unsaved items will be removed from this share. Saved cards will be kept.':
+    'Os itens não salvos serão removidos deste compartilhamento. Os cartões salvos serão mantidos.',
+  'The library changed. Return to the original space to continue importing these items.':
+    'A biblioteca mudou. Volte ao espaço original para continuar importando estes itens.',
+  'Open shared item': 'Abrir item compartilhado',
+  'Skip shared item': 'Pular item compartilhado',
+  'Discard remaining shared items': 'Descartar itens compartilhados restantes',
+
   'Generating tags...': 'Gerando tags...',
   'Temporary request limit. Retrying this card in %{seconds}s.':
     'Limite temporário de solicitações. Nova tentativa neste cartão em %{seconds}s.',
@@ -109,8 +122,8 @@ const portugueseCatalog = {
   'AI off': 'Desligada',
   'AI is off. Only rule-based tag suggestions remain. Downloaded models and your saved API key are kept.':
     'A IA está desligada. Apenas sugestões de tags por regras locais continuam ativas. Os modelos baixados e a chave da API salva são mantidos.',
-  'External AI automatically sends card text, selected images and reference tags to your provider and may consume API credits. Save to enable automatic sending.':
-    'A IA externa envia automaticamente textos dos cartões, imagens selecionadas e tags de referência ao provedor e pode consumir créditos da API. Salve para habilitar o envio automático.',
+  'External AI automatically sends card text, selected images and reference tags to your provider and may consume API credits. Settings are saved automatically when the model and API key are filled in.':
+    'A IA externa envia automaticamente textos dos cartões, imagens selecionadas e tags de referência ao provedor e pode consumir créditos da API. As configurações são salvas automaticamente ao preencher o modelo e a chave da API.',
   'AI is turned off. Enable it in Settings.': 'A IA está desligada. Ative-a nas Configurações.',
   'Could not save AI settings.': 'Não foi possível salvar as configurações de IA.',
 

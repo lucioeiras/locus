@@ -39,13 +39,21 @@ function getCleanPdfTitle(fileName?: string | null): string {
 
 type NewPdfModalProps = {
   visible: boolean;
+  shareProgress?: string;
   pdfAsset: PickedPdfAsset | null;
   onClose: () => void;
   onDismiss?: () => void;
   onSaved?: (item: PdfItem) => void;
 };
 
-export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: NewPdfModalProps) {
+export function NewPdfModal({
+  visible,
+  shareProgress,
+  pdfAsset,
+  onClose,
+  onDismiss,
+  onSaved,
+}: NewPdfModalProps) {
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
@@ -238,6 +246,15 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
           className="flex-1 w-full relative"
         >
           <ModalCloseButton onPress={handleClose} disabled={saving} />
+          {shareProgress && (
+            <Text
+              accessibilityLiveRegion="polite"
+              className="absolute left-24 right-24 text-center font-sans text-sm text-theme-secondary"
+              style={{ top: insets.top + 12 }}
+            >
+              {shareProgress}
+            </Text>
+          )}
           <ModalSaveButton>
             <Button
               size="small"

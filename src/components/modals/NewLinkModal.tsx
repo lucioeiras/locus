@@ -31,6 +31,7 @@ import { translate, useLocalization } from '@/lib/i18n';
 
 type NewLinkModalProps = {
   visible: boolean;
+  shareProgress?: string;
   initialUrl?: string;
   initialTitle?: string;
   onClose: () => void;
@@ -40,6 +41,7 @@ type NewLinkModalProps = {
 
 export function NewLinkModal({
   visible,
+  shareProgress,
   initialUrl,
   initialTitle,
   onClose,
@@ -313,6 +315,15 @@ export function NewLinkModal({
           className="flex-1 w-full relative"
         >
           <ModalCloseButton onPress={handleClose} disabled={saving} />
+          {shareProgress && (
+            <Text
+              accessibilityLiveRegion="polite"
+              className="absolute left-24 right-24 text-center font-sans text-sm text-theme-secondary"
+              style={{ top: insets.top + 12 }}
+            >
+              {shareProgress}
+            </Text>
+          )}
           <ModalSaveButton>
             <Button
               size="small"

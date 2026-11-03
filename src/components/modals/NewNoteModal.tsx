@@ -66,6 +66,7 @@ import type { PickedImageAsset } from '@/lib/library/storage';
 
 type NewNoteModalProps = {
   visible: boolean;
+  shareProgress?: string;
   initialText?: string;
   editingItem?: NoteItem;
   onClose: () => void;
@@ -75,6 +76,7 @@ type NewNoteModalProps = {
 
 export function NewNoteModal({
   visible,
+  shareProgress,
   initialText,
   editingItem,
   onClose,
@@ -451,6 +453,15 @@ export function NewNoteModal({
           className="flex-1 w-full relative"
         >
           <ModalCloseButton onPress={handleClose} disabled={busy} />
+          {shareProgress && (
+            <Text
+              accessibilityLiveRegion="polite"
+              className="absolute left-24 right-24 text-center font-sans text-sm text-theme-secondary"
+              style={{ top: insets.top + 12 }}
+            >
+              {shareProgress}
+            </Text>
+          )}
           <ModalSaveButton>
             <Button
               size="small"

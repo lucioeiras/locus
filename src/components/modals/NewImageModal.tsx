@@ -44,6 +44,7 @@ const MAX_IMAGE_SELECTION = 10;
 
 type NewImageModalProps = {
   visible: boolean;
+  shareProgress?: string;
   imageAsset: PickedImageAsset | null;
   imageAssets?: PickedImageAsset[];
   onClose: () => void;
@@ -53,6 +54,7 @@ type NewImageModalProps = {
 
 export function NewImageModal({
   visible,
+  shareProgress,
   imageAsset,
   imageAssets,
   onClose,
@@ -362,6 +364,15 @@ export function NewImageModal({
           className="flex-1 w-full relative"
         >
           <ModalCloseButton onPress={handleClose} disabled={saving} />
+          {shareProgress && (
+            <Text
+              accessibilityLiveRegion="polite"
+              className="absolute left-24 right-24 text-center font-sans text-sm text-theme-secondary"
+              style={{ top: insets.top + 12 }}
+            >
+              {shareProgress}
+            </Text>
+          )}
           <ModalSaveButton>
             <Button
               size="small"
