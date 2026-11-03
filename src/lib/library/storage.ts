@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 
 import { parseItem } from './parse';
+import { coordinateLibraryOperation } from './operations';
 import { parseArticleMarkdown, serializeArticleMarkdown } from './articleMarkdown';
 import { TRACKABLE_TYPES } from './activity';
 import { normalizeRelatedIds } from './related';
@@ -323,7 +324,11 @@ export type LoadResult = {
  * Only files that are newly added or whose modification time changed are read from disk.
  * Unchanged files are served instantaneously from SQLite.
  */
-export async function loadLibrary(source: LibrarySource): Promise<LoadResult> {
+export function loadLibrary(source: LibrarySource): Promise<LoadResult> {
+  return coordinateLibraryOperation(getSourceId(source), () => loadLibraryUnqueued(source));
+}
+
+async function loadLibraryUnqueued(source: LibrarySource): Promise<LoadResult> {
   const root = getLibraryDirectory(source);
   const sourceId = getSourceId(source);
 
@@ -2088,7 +2093,7 @@ export async function deleteItemFromLibrary(source: LibrarySource, itemId: strin
 /**
  * Updates an existing card's JSON file in the library folder and returns the resolved item.
  */
-export async function updateItemInLibrary(
+async function updateItemUnqueued(
   source: LibrarySource,
   itemId: string,
   updates: Partial<LibraryItem>
@@ -2202,6 +2207,7 @@ export async function updateItemInLibrary(
   }
 
   const jsonText = JSON.stringify(updatedRaw, null, 2);
+
   jsonFile.write(jsonText);
 
   // Update SQLite cache
@@ -2229,101 +2235,97 @@ type LibraryItemUpdate = { itemId: string; updates: Partial<LibraryItem> };
 
 type FileSnapshot = { file: File; existed: boolean; text?: string };
 
-// Serialize batch edits and retain their source files so a failed write can be rolled back.
-let itemUpdateQueue: Promise<unknown> = Promise.resolve();
+export function updateItemInLibrary(
+  source: LibrarySource,
+  itemId: string,
+  updates: Partial<LibraryItem>
+): Promise<LibraryItem> {
+  return coordinateLibraryOperation(getSourceId(source), async () => {
+    const items = await updateItemsUnqueued(source, [{ itemId, updates }]);
+    return items[0];
+  });
+}
 
 export function updateItemsInLibrary(
   source: LibrarySource,
   updates: LibraryItemUpdate[]
 ): Promise<LibraryItem[]> {
-  const operation = itemUpdateQueue.then(async () => {
-    if (updates.length === 0) return [];
-    const root = getLibraryDirectory(source);
-    if (!root.exists) throw new Error('Library directory not found');
+  return coordinateLibraryOperation(getSourceId(source), () =>
+    updateItemsUnqueued(source, updates)
+  );
+}
 
-    const snapshots: FileSnapshot[] = [];
-    const seen = new Set<string>();
-    for (const { itemId, updates: itemUpdates } of updates) {
-      const jsonFile = new File(root, `${itemId}.json`);
-      if (!jsonFile.exists) throw new Error(`Card ${itemId} not found`);
-      const jsonText = await jsonFile.text();
-      const raw = JSON.parse(jsonText);
-      if (!seen.has(jsonFile.name)) {
-        snapshots.push({ file: jsonFile, existed: true, text: jsonText });
-        seen.add(jsonFile.name);
-      }
-      if (raw.type === 'note' && 'text' in itemUpdates && typeof itemUpdates.text === 'string') {
-        const markdownFile = new File(root, `${itemId}.md`);
-        if (!seen.has(markdownFile.name)) {
-          snapshots.push({
-            file: markdownFile,
-            existed: markdownFile.exists,
-            text: markdownFile.exists ? await markdownFile.text() : undefined,
-          });
-          seen.add(markdownFile.name);
-        }
-      }
-      if (
-        raw.type === 'article' &&
-        Array.isArray((itemUpdates as Partial<ArticleItem>).readingContent)
-      ) {
-        const markdownFile = new File(root, `${itemId}.md`);
-        if (!seen.has(markdownFile.name)) {
-          snapshots.push({
-            file: markdownFile,
-            existed: markdownFile.exists,
-            text: markdownFile.exists ? await markdownFile.text() : undefined,
-          });
-          seen.add(markdownFile.name);
-        }
+async function updateItemsUnqueued(
+  source: LibrarySource,
+  updates: LibraryItemUpdate[]
+): Promise<LibraryItem[]> {
+  if (updates.length === 0) return [];
+  const root = getLibraryDirectory(source);
+  if (!root.exists) throw new Error('Library directory not found');
+
+  const snapshots: FileSnapshot[] = [];
+  const seen = new Set<string>();
+  for (const { itemId } of updates) {
+    const jsonFile = new File(root, `${itemId}.json`);
+    if (!jsonFile.exists) throw new Error(`Card ${itemId} not found`);
+    const jsonText = await jsonFile.text();
+    const raw = JSON.parse(jsonText);
+    if (!seen.has(jsonFile.name)) {
+      snapshots.push({ file: jsonFile, existed: true, text: jsonText });
+      seen.add(jsonFile.name);
+    }
+    if (raw.type === 'note' || raw.type === 'article') {
+      const markdownFile = new File(root, `${itemId}.md`);
+      if (!seen.has(markdownFile.name)) {
+        snapshots.push({
+          file: markdownFile,
+          existed: markdownFile.exists,
+          text: markdownFile.exists ? await markdownFile.text() : undefined,
+        });
+        seen.add(markdownFile.name);
       }
     }
+  }
 
-    try {
-      const updated: LibraryItem[] = [];
-      for (const { itemId, updates: itemUpdates } of updates) {
-        updated.push(await updateItemInLibrary(source, itemId, itemUpdates));
-      }
-      return updated;
-    } catch (error) {
-      let restored = true;
-      for (const snapshot of snapshots.reverse()) {
-        try {
-          if (snapshot.existed) snapshot.file.write(snapshot.text ?? '');
-          else if (snapshot.file.exists) snapshot.file.delete();
-        } catch {
-          restored = false;
-        }
-      }
+  try {
+    const updated: LibraryItem[] = [];
+    for (const { itemId, updates: itemUpdates } of updates) {
+      updated.push(await updateItemUnqueued(source, itemId, itemUpdates));
+    }
+    return updated;
+  } catch (error) {
+    let restored = true;
+    for (const snapshot of snapshots.reverse()) {
       try {
-        clearSourceCache(getSourceId(source));
+        if (snapshot.existed) snapshot.file.write(snapshot.text ?? '');
+        else if (snapshot.file.exists) snapshot.file.delete();
       } catch {
         restored = false;
       }
-      throw new Error(
-        restored
-          ? `Could not save all card updates. ${errorMessage(error)}`
-          : 'Could not save or restore every card update. Review the library and try again.'
-      );
     }
-  });
-  itemUpdateQueue = operation.catch(() => undefined);
-  return operation;
+    try {
+      clearSourceCache(getSourceId(source));
+    } catch {
+      restored = false;
+    }
+    throw new Error(
+      restored
+        ? `Could not save all card updates. ${errorMessage(error)}`
+        : 'Could not save or restore every card update. Review the library and try again.'
+    );
+  }
 }
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-// Serialize relationship batches so overlapping edits read the latest files.
-let relatedWriteQueue: Promise<unknown> = Promise.resolve();
-
 export function setRelatedItemsInLibrary(
   source: LibrarySource,
   itemId: string,
   relatedIds: string[]
 ): Promise<LibraryItem[]> {
-  const operation = relatedWriteQueue.then(async () => {
+  return coordinateLibraryOperation(getSourceId(source), async () => {
     const root = getLibraryDirectory(source);
     if (!root.exists) throw new Error('Library directory not found');
     const records: { file: File; text: string; raw: Record<string, unknown>; item: LibraryItem }[] =
@@ -2415,6 +2417,4 @@ export function setRelatedItemsInLibrary(
     }
     return changes.map((change) => resolveImages(parseItem(change.updatedRaw), root));
   });
-  relatedWriteQueue = operation.catch(() => undefined);
-  return operation;
 }
