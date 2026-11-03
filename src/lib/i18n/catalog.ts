@@ -1,4 +1,13 @@
 const portugueseCatalog = {
+  'Could not safely inspect every card. No files were deleted.':
+    'Não foi possível verificar todos os cartões com segurança. Nenhum arquivo foi excluído.',
+  'Could not prepare a complete backup. No files were deleted.':
+    'Não foi possível preparar um backup completo. Nenhum arquivo foi excluído.',
+  'Some files could not be deleted. Restore the selection to recover all files.':
+    'Alguns arquivos não puderam ser excluídos. Restaure a seleção para recuperar todos os arquivos.',
+  'Could not restore every card. The remaining backups were kept; try again.':
+    'Não foi possível restaurar todos os cartões. Os backups restantes foram mantidos; tente novamente.',
+
   'The search was cancelled.': 'A busca foi cancelada.',
   'Configure the catalog API key in Settings to search.':
     'Configure a chave de API do catálogo nas Configurações para buscar.',
@@ -136,8 +145,8 @@ const portugueseCatalog = {
   'AI off': 'Desligada',
   'AI is off. Only rule-based tag suggestions remain. Downloaded models and your saved API key are kept.':
     'A IA está desligada. Apenas sugestões de tags por regras locais continuam ativas. Os modelos baixados e a chave da API salva são mantidos.',
-  'External AI automatically sends card text, selected images and reference tags to your provider and may consume API credits. Settings are saved automatically when the model and API key are filled in.':
-    'A IA externa envia automaticamente textos dos cartões, imagens selecionadas e tags de referência ao provedor e pode consumir créditos da API. As configurações são salvas automaticamente ao preencher o modelo e a chave da API.',
+  'External AI automatically sends card text, selected images and reference tags to your provider and may consume API credits. Save to enable automatic sending.':
+    'A IA externa envia automaticamente textos dos cartões, imagens selecionadas e tags de referência ao provedor e pode consumir créditos da API. Salve para habilitar o envio automático.',
   'AI is turned off. Enable it in Settings.': 'A IA está desligada. Ative-a nas Configurações.',
   'Could not save AI settings.': 'Não foi possível salvar as configurações de IA.',
 

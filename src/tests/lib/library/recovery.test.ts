@@ -174,3 +174,16 @@ it('restores note companion Markdown before publishing its JSON', async () => {
   await restoreItemsToLibrary(source, backups);
   expect(mockFiles.get(`${root}/a.md`)).toBe('Note');
 });
+
+it('can restore either of two separately deleted cards sharing one media file', async () => {
+  put('b');
+  const first = await deleteItemsFromLibrary(source, ['a']);
+  const second = await deleteItemsFromLibrary(source, ['b']);
+  expect(mockFiles.has(`${root}/images/shared.jpg`)).toBe(false);
+  await restoreItemsToLibrary(source, first);
+  expect(mockFiles.get(`${root}/images/shared.jpg`)).toBe('media bytes');
+  expect(mockFiles.has(`${root}/a.json`)).toBe(true);
+  expect(mockFiles.has(`${root}/b.json`)).toBe(false);
+  await restoreItemsToLibrary(source, second);
+  expect(mockFiles.has(`${root}/b.json`)).toBe(true);
+});

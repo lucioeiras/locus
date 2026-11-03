@@ -1768,7 +1768,6 @@ export function deleteItemsFromLibrary(
       for (const record of targets) {
         const files: { path: string; uri: string }[] = [];
         for (const path of record.paths) {
-          if (retained.has(path)) continue;
           let uri = copies.get(path);
           if (!uri) {
             const original = new File(root, path);
@@ -1801,8 +1800,15 @@ export function deleteItemsFromLibrary(
       throw new Error('Could not prepare a complete backup. No files were deleted.');
     }
     try {
-      for (const record of targets) new File(root, `${record.id}.json`).delete();
-      for (const path of copies.keys()) new File(root, path).delete();
+      for (const record of targets) {
+        const file = new File(root, `${record.id}.json`);
+        if (!file.exists || (await file.text()) !== record.jsonText)
+          throw new Error('Card changed during deletion');
+        file.delete();
+      }
+      for (const path of copies.keys()) {
+        if (!retained.has(path)) new File(root, path).delete();
+      }
       removeCachedItems(
         getSourceId(source),
         targets.map((record) => record.id)

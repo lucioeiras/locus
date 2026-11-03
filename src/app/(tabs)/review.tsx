@@ -194,7 +194,7 @@ export default function ReviewScreen() {
             } else setIsToastVisible(false);
             Alert.alert(
               translate('Error'),
-              error instanceof Error ? error.message : 'Failed to delete card'
+              error instanceof Error ? translate(error.message) : translate('Failed to delete card')
             );
             setPendingDeletes((current) => current.filter((pending) => pending !== deletion));
           }

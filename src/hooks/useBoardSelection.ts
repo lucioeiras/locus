@@ -154,7 +154,7 @@ export function useBoardSelection({
       }
       Alert.alert(
         translate('Error'),
-        error instanceof Error ? error.message : 'Failed to delete cards'
+        error instanceof Error ? translate(error.message) : translate('Failed to delete cards')
       );
     }
   }, [deleteItems, selectedCardIds, sourceKey]);
