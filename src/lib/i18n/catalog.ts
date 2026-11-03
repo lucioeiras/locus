@@ -1,4 +1,5 @@
 const portugueseCatalog = {
+  Discard: 'Descartar',
   'Could not safely inspect every card. No files were deleted.':
     'Não foi possível verificar todos os cartões com segurança. Nenhum arquivo foi excluído.',
   'Could not prepare a complete backup. No files were deleted.':
