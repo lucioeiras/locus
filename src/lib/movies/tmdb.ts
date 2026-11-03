@@ -1,3 +1,4 @@
+import { fetchMetadata, MetadataRequestError } from '@/lib/network/metadataRequest';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getActiveLocale } from '@/lib/i18n/locale';
 
@@ -184,11 +185,12 @@ function buildHeadersAndUrl(
  */
 export async function searchTmdbMovies(
   query: string,
-  language = getActiveLocale()
+  language = getActiveLocale(),
+  signal?: AbortSignal
 ): Promise<TmdbMovieResult[]> {
   const apiKey = await getTmdbApiKey();
   if (!apiKey) {
-    throw new Error('TMDB API key is not configured.');
+    throw new MetadataRequestError('configuration');
   }
 
   const cleanQuery = query.trim();
@@ -201,7 +203,7 @@ export async function searchTmdbMovies(
     page: '1',
   });
 
-  const response = await fetch(url, { headers });
+  const response = await fetchMetadata(url, { headers, signal });
   if (!response.ok) {
     if (response.status === 401) {
       throw new Error('Invalid or unauthorized TMDB API key (401).');
@@ -210,15 +212,17 @@ export async function searchTmdbMovies(
   }
 
   const data = await response.json();
-  return Array.isArray(data.results) ? data.results : [];
+  if (!data || !Array.isArray(data.results)) throw new MetadataRequestError('invalid-response');
+  return data.results;
 }
 
 export async function searchTmdbTvShows(
   query: string,
-  language = getActiveLocale()
+  language = getActiveLocale(),
+  signal?: AbortSignal
 ): Promise<TmdbTvShowResult[]> {
   const apiKey = await getTmdbApiKey();
-  if (!apiKey) throw new Error('TMDB API key is not configured.');
+  if (!apiKey) throw new MetadataRequestError('configuration');
   const cleanQuery = query.trim();
   if (!cleanQuery) return [];
   const { url, headers } = buildHeadersAndUrl('/search/tv', apiKey, {
@@ -227,28 +231,33 @@ export async function searchTmdbTvShows(
     language,
     page: '1',
   });
-  const response = await fetch(url, { headers });
+  const response = await fetchMetadata(url, { headers, signal });
   if (!response.ok) {
     if (response.status === 401) throw new Error('Invalid or unauthorized TMDB API key (401).');
     throw new Error(`Failed to search TMDB: HTTP ${response.status}`);
   }
   const data = await response.json();
-  return Array.isArray(data.results) ? data.results : [];
+  if (!data || !Array.isArray(data.results)) throw new MetadataRequestError('invalid-response');
+  return data.results;
 }
 
 export async function getTmdbTvShowDetails(
   tmdbId: number,
-  language = getActiveLocale()
+  language = getActiveLocale(),
+  signal?: AbortSignal
 ): Promise<TmdbTvShowDetails> {
   const apiKey = await getTmdbApiKey();
-  if (!apiKey) throw new Error('TMDB API key is not configured.');
+  if (!apiKey) throw new MetadataRequestError('configuration');
   const { url, headers } = buildHeadersAndUrl(`/tv/${tmdbId}`, apiKey, { language });
-  const response = await fetch(url, { headers });
+  const response = await fetchMetadata(url, { headers, signal });
   if (!response.ok) {
     if (response.status === 401) throw new Error('Invalid or unauthorized TMDB API key (401).');
     throw new Error(`Failed to fetch TV show details: HTTP ${response.status}`);
   }
-  return response.json();
+  const data = await response.json();
+  if (!data || data.id !== tmdbId || typeof (data.title ?? data.name) !== 'string')
+    throw new MetadataRequestError('invalid-response');
+  return data;
 }
 
 /**
@@ -256,11 +265,12 @@ export async function getTmdbTvShowDetails(
  */
 export async function getTmdbMovieDetails(
   tmdbId: number,
-  language = getActiveLocale()
+  language = getActiveLocale(),
+  signal?: AbortSignal
 ): Promise<TmdbMovieDetails> {
   const apiKey = await getTmdbApiKey();
   if (!apiKey) {
-    throw new Error('TMDB API key is not configured.');
+    throw new MetadataRequestError('configuration');
   }
 
   const { url, headers } = buildHeadersAndUrl(`/movie/${tmdbId}`, apiKey, {
@@ -268,7 +278,7 @@ export async function getTmdbMovieDetails(
     language,
   });
 
-  const response = await fetch(url, { headers });
+  const response = await fetchMetadata(url, { headers, signal });
   if (!response.ok) {
     if (response.status === 401) {
       throw new Error('Invalid or unauthorized TMDB API key (401).');
@@ -276,5 +286,8 @@ export async function getTmdbMovieDetails(
     throw new Error(`Failed to fetch movie details: HTTP ${response.status}`);
   }
 
-  return response.json();
+  const data = await response.json();
+  if (!data || data.id !== tmdbId || typeof (data.title ?? data.name) !== 'string')
+    throw new MetadataRequestError('invalid-response');
+  return data;
 }

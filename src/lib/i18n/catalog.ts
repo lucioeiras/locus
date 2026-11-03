@@ -1,4 +1,18 @@
 const portugueseCatalog = {
+  'The search was cancelled.': 'A busca foi cancelada.',
+  'Configure the catalog API key in Settings to search.':
+    'Configure a chave de API do catálogo nas Configurações para buscar.',
+  'The catalog took too long to respond. Please try again.':
+    'O catálogo demorou demais para responder. Tente novamente.',
+  'The catalog returned an invalid response. Please try again.':
+    'O catálogo retornou uma resposta inválida. Tente novamente.',
+  'The catalog API key is invalid or unauthorized. Check Settings.':
+    'A chave de API do catálogo é inválida ou não tem autorização. Confira as Configurações.',
+  'The catalog request limit was reached. Please try again later.':
+    'O limite de consultas do catálogo foi atingido. Tente novamente mais tarde.',
+  'Could not reach the catalog. Check your connection and try again.':
+    'Não foi possível acessar o catálogo. Confira sua conexão e tente novamente.',
+
   'Shared item %{current} of %{total}': 'Item compartilhado %{current} de %{total}',
   'Shared items processed': 'Itens compartilhados processados',
   '%{count} shared item(s) are unsupported and cannot be imported.':

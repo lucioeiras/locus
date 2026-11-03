@@ -1,3 +1,4 @@
+import { fetchMetadata, MetadataRequestError } from '@/lib/network/metadataRequest';
 import { decodeHTML } from 'entities';
 
 export type RawgPlatform = {
@@ -77,19 +78,24 @@ export function cleanRawgDescription(desc?: string | null): string {
 /**
  * Searches the RAWG database for games matching query.
  */
-export async function searchRawgGames(query: string, pageSize = 20): Promise<RawgGameResult[]> {
+export async function searchRawgGames(
+  query: string,
+  pageSize = 20,
+  signal?: AbortSignal
+): Promise<RawgGameResult[]> {
   const trimmed = query.trim();
   if (!trimmed) return [];
 
   const apiKey = getRawgApiKey();
   if (!apiKey) {
-    throw new Error('RAWG API key is not configured (EXPO_PUBLIC_RAWG_API_KEY).');
+    throw new MetadataRequestError('configuration');
   }
 
   const encodedQuery = encodeURIComponent(trimmed);
   const endpoint = `https://api.rawg.io/api/games?search=${encodedQuery}&key=${apiKey}&page_size=${pageSize}`;
 
-  const response = await fetch(endpoint, {
+  const response = await fetchMetadata(endpoint, {
+    signal,
     headers: {
       Accept: 'application/json',
     },
@@ -104,7 +110,7 @@ export async function searchRawgGames(query: string, pageSize = 20): Promise<Raw
 
   const data = await response.json();
   if (!data || !Array.isArray(data.results)) {
-    return [];
+    throw new MetadataRequestError('invalid-response');
   }
 
   return data.results.map((item: any) => ({
@@ -127,14 +133,18 @@ export async function searchRawgGames(query: string, pageSize = 20): Promise<Raw
 /**
  * Fetches detailed info for a single game from RAWG.
  */
-export async function getRawgGameDetails(id: number): Promise<RawgGameDetails> {
+export async function getRawgGameDetails(
+  id: number,
+  signal?: AbortSignal
+): Promise<RawgGameDetails> {
   const apiKey = getRawgApiKey();
   if (!apiKey) {
-    throw new Error('RAWG API key is not configured (EXPO_PUBLIC_RAWG_API_KEY).');
+    throw new MetadataRequestError('configuration');
   }
 
   const endpoint = `https://api.rawg.io/api/games/${id}?key=${apiKey}`;
-  const response = await fetch(endpoint, {
+  const response = await fetchMetadata(endpoint, {
+    signal,
     headers: {
       Accept: 'application/json',
     },

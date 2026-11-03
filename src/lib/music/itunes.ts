@@ -1,3 +1,4 @@
+import { fetchMetadata, MetadataRequestError } from '@/lib/network/metadataRequest';
 import { decodeHTML } from 'entities';
 import { getActiveLanguage } from '@/lib/i18n/locale';
 
@@ -60,7 +61,8 @@ export async function searchITunesMusic(
   query: string,
   kind: 'song' | 'album' = 'song',
   limit = 25,
-  country: 'BR' | 'US' = getITunesCountry(getActiveLanguage())
+  country: 'BR' | 'US' = getITunesCountry(getActiveLanguage()),
+  signal?: AbortSignal
 ): Promise<MusicMetadata[]> {
   const cleanQuery = query.trim();
   if (!cleanQuery) return [];
@@ -69,7 +71,8 @@ export async function searchITunesMusic(
   const endpoint = `https://itunes.apple.com/search?term=${encoded}&entity=${kind}&limit=${limit}&country=${country}`;
 
   try {
-    const response = await fetch(endpoint, {
+    const response = await fetchMetadata(endpoint, {
+      signal,
       headers: {
         Accept: 'application/json',
       },
@@ -81,7 +84,7 @@ export async function searchITunesMusic(
 
     const data = await response.json();
     if (!data || !Array.isArray(data.results)) {
-      return [];
+      throw new MetadataRequestError('invalid-response');
     }
 
     return data.results
@@ -124,7 +127,6 @@ export async function searchITunesMusic(
         item.kind === 'album' ? !item.title.toLowerCase().includes(' - single') : true
       );
   } catch (error) {
-    console.warn('Failed to search iTunes music:', error);
-    return [];
+    throw error;
   }
 }

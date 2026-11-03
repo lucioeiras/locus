@@ -132,6 +132,22 @@ describe.each([
     expect(view.queryByText('Old result')).toBeNull();
   });
 
+  it('shows network failure separately from empty results and retries the same query', async () => {
+    search
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce([result(1, 'Recovered result')]);
+    const view = await render(<Modal visible embedded onClose={jest.fn()} />);
+    await fireEvent.changeText(view.getByLabelText(input), 'same query');
+    await debounce();
+    expect(
+      view.getByText('Could not reach the catalog. Check your connection and try again.')
+    ).toBeTruthy();
+    expect(view.getByLabelText(input).props.value).toBe('same query');
+    await fireEvent.press(view.getByLabelText('Try again'));
+    await debounce();
+    expect(view.getByText('Recovered result')).toBeTruthy();
+  });
+
   it('ignores an old failure while a newer search is still loading', async () => {
     const older = deferred<ReturnType<typeof result>[]>();
     const newer = deferred<ReturnType<typeof result>[]>();

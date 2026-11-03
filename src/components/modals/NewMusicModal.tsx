@@ -1,3 +1,4 @@
+import { metadataErrorMessage } from '@/lib/network/metadataRequest';
 import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
@@ -74,8 +75,16 @@ export function NewMusicModal({
   const [autoTags, setAutoTags] = useState<string[]>([]);
   const autoTagsRef = useRef<string[]>([]);
 
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const requestController = useRef<AbortController | null>(null);
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchRequestRef = useRef(0);
+  const cancelCatalogSearch = useCallback(() => {
+    requestController.current?.abort();
+    searchRequestRef.current += 1;
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+  }, []);
+  useEffect(() => cancelCatalogSearch, [visible, cancelCatalogSearch]);
 
   const {
     generate: generateSessionTags,
@@ -133,6 +142,10 @@ export function NewMusicModal({
   }, [visible]);
 
   const handleQueryChange = (text: string) => {
+    requestController.current?.abort();
+    const controller = new AbortController();
+    requestController.current = controller;
+    setSearchError(null);
     setQuery(text);
     const request = ++searchRequestRef.current;
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
@@ -148,8 +161,8 @@ export function NewMusicModal({
     searchTimerRef.current = setTimeout(async () => {
       try {
         const [songs, albums] = await Promise.all([
-          searchITunesMusic(text.trim(), 'song', 15),
-          searchITunesMusic(text.trim(), 'album', 15),
+          searchITunesMusic(text.trim(), 'song', 15, undefined, controller.signal),
+          searchITunesMusic(text.trim(), 'album', 15, undefined, controller.signal),
         ]);
         const found: MusicMetadata[] = [];
         for (let index = 0; index < Math.max(songs.length, albums.length); index++) {
@@ -158,7 +171,7 @@ export function NewMusicModal({
         }
         if (request === searchRequestRef.current) setResults(found);
       } catch (err) {
-        console.warn('Search error:', err);
+        if (request === searchRequestRef.current) setSearchError(metadataErrorMessage(err));
       } finally {
         if (request === searchRequestRef.current) setIsSearching(false);
       }
@@ -204,6 +217,8 @@ export function NewMusicModal({
   };
 
   const resetModal = () => {
+    requestController.current?.abort();
+    setSearchError(null);
     cancelTagGeneration();
     ++searchRequestRef.current;
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
@@ -422,6 +437,18 @@ export function NewMusicModal({
               </View>
             )}
 
+            {searchError && (
+              <View className="px-8 py-4 gap-3">
+                <Text accessibilityRole="alert" className="font-sans text-base text-theme-red">
+                  {translate(searchError)}
+                </Text>
+                <Button
+                  accessibilityLabel={translate('Try again')}
+                  text={translate('Try again')}
+                  onPress={() => handleQueryChange(query)}
+                />
+              </View>
+            )}
             {/* Results list if no music is selected yet */}
             {!selectedMusic && (
               <View className="w-full">
@@ -477,16 +504,19 @@ export function NewMusicModal({
                   </Pressable>
                 ))}
 
-                {results.length === 0 && query.trim().length > 1 && !isSearching && (
-                  <View className="py-12 items-center justify-center">
-                    <Music2 size={32} color={themeColors.strongBorder} strokeWidth={2} />
-                    <Text className="font-sans text-sm text-theme-muted mt-3">
-                      <LocalizedText>No songs or albums found for "</LocalizedText>
-                      {query}
-                      <LocalizedText>"</LocalizedText>
-                    </Text>
-                  </View>
-                )}
+                {results.length === 0 &&
+                  query.trim().length > 1 &&
+                  !isSearching &&
+                  !searchError && (
+                    <View className="py-12 items-center justify-center">
+                      <Music2 size={32} color={themeColors.strongBorder} strokeWidth={2} />
+                      <Text className="font-sans text-sm text-theme-muted mt-3">
+                        <LocalizedText>No songs or albums found for "</LocalizedText>
+                        {query}
+                        <LocalizedText>"</LocalizedText>
+                      </Text>
+                    </View>
+                  )}
               </View>
             )}
 

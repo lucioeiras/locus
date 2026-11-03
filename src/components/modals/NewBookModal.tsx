@@ -73,6 +73,8 @@ export function NewBookModal({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [autoTags, setAutoTags] = useState<string[]>([]);
   const autoTagsRef = useRef<string[]>([]);
+  const searchController = useRef<AbortController | null>(null);
+  useEffect(() => () => searchController.current?.abort(), [visible]);
   const lastSearchedIsbnRef = useRef<string>('');
 
   const {
@@ -130,25 +132,28 @@ export function NewBookModal({
       if (!clean || clean.length < 9) return;
       if (clean === lastSearchedIsbnRef.current && book) return;
 
+      searchController.current?.abort();
+      const controller = new AbortController();
+      searchController.current = controller;
       lastSearchedIsbnRef.current = clean;
       setLoading(true);
       setErrorMessage(null);
 
       try {
-        const result = await fetchBookByIsbn(clean);
-        if (normalizeIsbn(currentIsbnRef.current) !== clean) return;
+        const result = await fetchBookByIsbn(clean, undefined, controller.signal);
+        if (controller.signal.aborted || normalizeIsbn(currentIsbnRef.current) !== clean) return;
         bookIsbnRef.current = clean;
 
         setBook(result);
         setErrorMessage(null);
       } catch (e) {
-        if (normalizeIsbn(currentIsbnRef.current) === clean) {
+        if (!controller.signal.aborted && normalizeIsbn(currentIsbnRef.current) === clean) {
           setBook(null);
           clearAutoTags();
           setErrorMessage(e instanceof Error ? e.message : 'Could not find book for this ISBN.');
         }
       } finally {
-        setLoading(false);
+        if (searchController.current === controller) setLoading(false);
       }
     },
     [book, clearAutoTags]
@@ -167,6 +172,8 @@ export function NewBookModal({
   }, [visible, saving, book, isbn, note, existingTags, generateSessionTags, updateAutoTags]);
 
   const handleIsbnChange = (newIsbn: string) => {
+    searchController.current?.abort();
+    setLoading(false);
     setIsbn(newIsbn);
     const clean = normalizeIsbn(newIsbn);
     if (!clean) {
@@ -199,6 +206,7 @@ export function NewBookModal({
 
   const handleClose = () => {
     if (saving) return;
+    searchController.current?.abort();
     cancelTagGeneration();
     setIsbn('');
     setBook(null);

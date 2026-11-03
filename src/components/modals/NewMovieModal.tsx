@@ -1,3 +1,4 @@
+import { metadataErrorMessage } from '@/lib/network/metadataRequest';
 import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
@@ -82,9 +83,13 @@ export function NewMovieModal({
 
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const requestController = useRef<AbortController | null>(null);
   const requestRef = useRef(0);
   const invalidateRequests = useCallback(() => {
     requestRef.current += 1;
+    requestController.current?.abort();
+    requestController.current = null;
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     searchTimerRef.current = null;
   }, []);
@@ -94,6 +99,7 @@ export function NewMovieModal({
   const [previousVisible, setPreviousVisible] = useState(visible);
   if (previousVisible !== visible) {
     setPreviousVisible(visible);
+    setSearchError(null);
     setIsSearching(false);
     setIsLoadingDetails(false);
   }
@@ -163,8 +169,11 @@ export function NewMovieModal({
   const handleQueryChange = (text: string) => {
     invalidateRequests();
     const request = requestRef.current;
+    const controller = new AbortController();
+    requestController.current = controller;
     setIsLoadingDetails(false);
     setResults([]);
+    setSearchError(null);
     setQuery(text);
     if (!text.trim()) {
       setResults([]);
@@ -176,11 +185,11 @@ export function NewMovieModal({
 
     searchTimerRef.current = setTimeout(async () => {
       try {
-        const found = await searchTmdbMovies(text.trim());
+        const found = await searchTmdbMovies(text.trim(), undefined, controller.signal);
         if (request === requestRef.current) setResults(found);
       } catch (err) {
         if (request !== requestRef.current) return;
-        console.warn('Movie search error:', err);
+        setSearchError(metadataErrorMessage(err));
         setResults([]);
       } finally {
         if (request === requestRef.current) setIsSearching(false);
@@ -191,10 +200,12 @@ export function NewMovieModal({
   const handleSelectMovie = async (movieResult: TmdbMovieResult) => {
     invalidateRequests();
     const request = requestRef.current;
+    const controller = new AbortController();
+    requestController.current = controller;
     setIsSearching(false);
     setIsLoadingDetails(true);
     try {
-      const details = await getTmdbMovieDetails(movieResult.id);
+      const details = await getTmdbMovieDetails(movieResult.id, undefined, controller.signal);
       if (request !== requestRef.current) return;
       setSelectedMovie(details);
 
@@ -232,11 +243,8 @@ export function NewMovieModal({
       updateAutoTags(merged);
     } catch (e) {
       if (request !== requestRef.current) return;
-      console.warn('Failed to load movie details:', e);
-      Alert.alert(
-        translate('Error'),
-        e instanceof Error ? e.message : 'Could not fetch movie details'
-      );
+
+      Alert.alert(translate('Error'), translate(metadataErrorMessage(e)));
     } finally {
       if (request === requestRef.current) setIsLoadingDetails(false);
     }
@@ -245,6 +253,7 @@ export function NewMovieModal({
   const handleClearSearch = () => {
     invalidateRequests();
     setIsLoadingDetails(false);
+    setSearchError(null);
     setQuery('');
     setResults([]);
     setIsSearching(false);
@@ -255,6 +264,7 @@ export function NewMovieModal({
     invalidateRequests();
     setIsLoadingDetails(false);
     cancelTagGeneration();
+    setSearchError(null);
     setQuery('');
     setResults([]);
     setIsSearching(false);
@@ -475,6 +485,18 @@ export function NewMovieModal({
               </View>
             )}
 
+            {searchError && (
+              <View className="px-8 py-4 gap-3">
+                <Text accessibilityRole="alert" className="font-sans text-base text-theme-red">
+                  {translate(searchError)}
+                </Text>
+                <Button
+                  accessibilityLabel={translate('Try again')}
+                  text={translate('Try again')}
+                  onPress={() => handleQueryChange(query)}
+                />
+              </View>
+            )}
             {/* Results List if no movie is selected yet */}
             {!selectedMovie && (
               <View className="w-full">
@@ -529,7 +551,8 @@ export function NewMovieModal({
                 {!isLoadingDetails &&
                   results.length === 0 &&
                   query.trim().length > 1 &&
-                  !isSearching && (
+                  !isSearching &&
+                  !searchError && (
                     <View className="py-12 items-center justify-center">
                       <Clapperboard size={32} color={themeColors.strongBorder} strokeWidth={2} />
                       <Text className="font-sans text-sm text-theme-muted mt-3">

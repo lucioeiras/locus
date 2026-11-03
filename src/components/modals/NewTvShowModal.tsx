@@ -1,3 +1,4 @@
+import { metadataErrorMessage } from '@/lib/network/metadataRequest';
 import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
@@ -78,9 +79,13 @@ export function NewTvShowModal({
   const [saving, setSaving] = useState(false);
   const [autoTags, setAutoTags] = useState<string[]>([]);
 
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const requestController = useRef<AbortController | null>(null);
   const requestRef = useRef(0);
   const invalidateRequests = useCallback(() => {
     requestRef.current += 1;
+    requestController.current?.abort();
+    requestController.current = null;
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     searchTimerRef.current = null;
   }, []);
@@ -90,6 +95,7 @@ export function NewTvShowModal({
   const [previousVisible, setPreviousVisible] = useState(visible);
   if (previousVisible !== visible) {
     setPreviousVisible(visible);
+    setSearchError(null);
     setIsSearching(false);
     setIsLoadingDetails(false);
   }
@@ -147,8 +153,11 @@ export function NewTvShowModal({
   const handleQueryChange = (text: string) => {
     invalidateRequests();
     const request = requestRef.current;
+    const controller = new AbortController();
+    requestController.current = controller;
     setIsLoadingDetails(false);
     setResults([]);
+    setSearchError(null);
     setQuery(text);
     setSelectedShow(null);
     if (!text.trim()) {
@@ -160,11 +169,11 @@ export function NewTvShowModal({
     setIsSearching(true);
     searchTimerRef.current = setTimeout(async () => {
       try {
-        const found = await searchTmdbTvShows(text.trim());
+        const found = await searchTmdbTvShows(text.trim(), undefined, controller.signal);
         if (request === requestRef.current) setResults(found);
       } catch (error) {
         if (request !== requestRef.current) return;
-        console.warn('TV show search error:', error);
+        setSearchError(metadataErrorMessage(error));
         setResults([]);
       } finally {
         if (request === requestRef.current) setIsSearching(false);
@@ -175,10 +184,12 @@ export function NewTvShowModal({
   const handleSelectShow = async (result: TmdbTvShowResult) => {
     invalidateRequests();
     const request = requestRef.current;
+    const controller = new AbortController();
+    requestController.current = controller;
     setIsSearching(false);
     setIsLoadingDetails(true);
     try {
-      const details = await getTmdbTvShowDetails(result.id);
+      const details = await getTmdbTvShowDetails(result.id, undefined, controller.signal);
       if (request !== requestRef.current) return;
       setSelectedShow(details);
       const generated = generateAutoTags({
@@ -195,11 +206,8 @@ export function NewTvShowModal({
       updateAutoTags(Array.from(new Set([...generated, ...genreTags].filter(Boolean))));
     } catch (error) {
       if (request !== requestRef.current) return;
-      console.warn('Failed to load TV show details:', error);
-      Alert.alert(
-        translate('Error'),
-        error instanceof Error ? error.message : 'Could not fetch TV show details'
-      );
+
+      Alert.alert(translate('Error'), translate(metadataErrorMessage(error)));
     } finally {
       if (request === requestRef.current) setIsLoadingDetails(false);
     }
@@ -208,6 +216,7 @@ export function NewTvShowModal({
   const handleClearSearch = () => {
     invalidateRequests();
     setIsLoadingDetails(false);
+    setSearchError(null);
     setQuery('');
     setResults([]);
     setSelectedShow(null);
@@ -219,6 +228,7 @@ export function NewTvShowModal({
     invalidateRequests();
     setIsLoadingDetails(false);
     cancelTagGeneration();
+    setSearchError(null);
     setQuery('');
     setResults([]);
     setIsSearching(false);
@@ -430,6 +440,18 @@ export function NewTvShowModal({
               </View>
             )}
 
+            {searchError && (
+              <View className="px-8 py-4 gap-3">
+                <Text accessibilityRole="alert" className="font-sans text-base text-theme-red">
+                  {translate(searchError)}
+                </Text>
+                <Button
+                  accessibilityLabel={translate('Try again')}
+                  text={translate('Try again')}
+                  onPress={() => handleQueryChange(query)}
+                />
+              </View>
+            )}
             {!selectedShow && (
               <View className="w-full">
                 {isLoadingDetails && (
@@ -480,7 +502,8 @@ export function NewTvShowModal({
                 {!isLoadingDetails &&
                   results.length === 0 &&
                   query.trim().length > 1 &&
-                  !isSearching && (
+                  !isSearching &&
+                  !searchError && (
                     <View className="py-12 items-center justify-center">
                       <Tv size={32} color={themeColors.strongBorder} strokeWidth={2} />
                       <Text className="font-sans text-sm text-theme-muted mt-3">

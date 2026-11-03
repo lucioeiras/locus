@@ -1,3 +1,4 @@
+import { fetchMetadata, MetadataRequestError } from '@/lib/network/metadataRequest';
 import { decodeHTML } from 'entities';
 import { getActiveLanguage } from '@/lib/i18n/locale';
 
@@ -54,10 +55,11 @@ function cleanHttpsUrl(url?: string): string | undefined {
  */
 async function fetchFromGoogleBooks(
   cleanIsbn: string,
-  language: 'en' | 'pt'
+  language: 'en' | 'pt',
+  signal?: AbortSignal
 ): Promise<BookMetadata | null> {
   const endpoint = `https://www.googleapis.com/books/v1/volumes?q=isbn:${cleanIsbn}&langRestrict=${language}`;
-  const response = await fetch(endpoint);
+  const response = await fetchMetadata(endpoint, { signal });
   if (!response.ok) return null;
 
   const data = await response.json();
@@ -102,10 +104,13 @@ async function fetchFromGoogleBooks(
 /**
  * Fetches book details from Open Library API.
  */
-async function fetchFromOpenLibrary(cleanIsbn: string): Promise<BookMetadata | null> {
+async function fetchFromOpenLibrary(
+  cleanIsbn: string,
+  signal?: AbortSignal
+): Promise<BookMetadata | null> {
   const bibkey = `ISBN:${cleanIsbn}`;
   const endpoint = `https://openlibrary.org/api/books?bibkeys=${bibkey}&jscmd=data&format=json`;
-  const response = await fetch(endpoint);
+  const response = await fetchMetadata(endpoint, { signal });
   if (!response.ok) return null;
 
   const data = await response.json();
@@ -165,9 +170,12 @@ async function fetchFromOpenLibrary(cleanIsbn: string): Promise<BookMetadata | n
 /**
  * Fetches book details from BrasilAPI (specialized in Brazilian books and CBL registry).
  */
-async function fetchFromBrasilApi(cleanIsbn: string): Promise<BookMetadata | null> {
+async function fetchFromBrasilApi(
+  cleanIsbn: string,
+  signal?: AbortSignal
+): Promise<BookMetadata | null> {
   const endpoint = `https://brasilapi.com.br/api/isbn/v1/${cleanIsbn}`;
-  const response = await fetch(endpoint);
+  const response = await fetchMetadata(endpoint, { signal });
   if (!response.ok) return null;
 
   const data = await response.json();
@@ -204,7 +212,8 @@ async function fetchFromBrasilApi(cleanIsbn: string): Promise<BookMetadata | nul
  */
 export async function fetchBookByIsbn(
   rawIsbn: string,
-  language: 'en' | 'pt' = getActiveLanguage()
+  language: 'en' | 'pt' = getActiveLanguage(),
+  signal?: AbortSignal
 ): Promise<BookMetadata> {
   const cleanIsbn = normalizeIsbn(rawIsbn);
 
@@ -216,9 +225,10 @@ export async function fetchBookByIsbn(
     throw new Error('Invalid ISBN format. Please enter a valid 10 or 13 digit ISBN.');
   }
 
+  let lastFailure: unknown;
   // 1. Try Google Books
   try {
-    const googleResult = await fetchFromGoogleBooks(cleanIsbn, language);
+    const googleResult = await fetchFromGoogleBooks(cleanIsbn, language, signal);
     if (googleResult) {
       // If Google Books returned data but no cover image, check if Open Library has a cover
       if (!googleResult.cover) {
@@ -227,28 +237,32 @@ export async function fetchBookByIsbn(
       return googleResult;
     }
   } catch (e) {
-    console.warn('Google Books fetch failed:', e);
+    if (signal?.aborted) throw new MetadataRequestError('cancelled');
+    lastFailure = e;
   }
 
   // 2. Try Open Library
   try {
-    const openLibResult = await fetchFromOpenLibrary(cleanIsbn);
+    const openLibResult = await fetchFromOpenLibrary(cleanIsbn, signal);
     if (openLibResult) {
       return openLibResult;
     }
   } catch (e) {
-    console.warn('Open Library fetch failed:', e);
+    if (signal?.aborted) throw new MetadataRequestError('cancelled');
+    lastFailure = e;
   }
 
   // 3. Try BrasilAPI
   try {
-    const brasilResult = await fetchFromBrasilApi(cleanIsbn);
+    const brasilResult = await fetchFromBrasilApi(cleanIsbn, signal);
     if (brasilResult) {
       return brasilResult;
     }
   } catch (e) {
-    console.warn('BrasilAPI fetch failed:', e);
+    if (signal?.aborted) throw new MetadataRequestError('cancelled');
+    lastFailure = e;
   }
 
+  if (lastFailure) throw lastFailure;
   throw new Error(`Could not find book with ISBN ${rawIsbn}. Please check the number.`);
 }

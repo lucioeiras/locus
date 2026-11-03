@@ -1,3 +1,4 @@
+import { fetchMetadata, MetadataRequestError } from '@/lib/network/metadataRequest';
 import type { MusicMetadata } from './itunes';
 
 type LyricsRecord = {
@@ -33,37 +34,24 @@ function lyricsText(record: LyricsRecord): string | null {
 }
 
 async function getJson(url: string, signal?: AbortSignal): Promise<unknown | null> {
-  const controller = new AbortController();
-  let timedOut = false;
-  const abortFromCaller = () => controller.abort();
-  if (signal?.aborted) controller.abort();
-  else signal?.addEventListener('abort', abortFromCaller, { once: true });
-  const timeout = setTimeout(() => {
-    timedOut = true;
-    controller.abort();
-  }, 10_000);
-
   try {
-    const response = await fetch(url, {
-      signal: controller.signal,
+    const response = await fetchMetadata(url, {
+      signal,
+      timeoutMs: 10_000,
       headers: {
         Accept: 'application/json',
         'Lrclib-Client': 'Locus/1.0 (https://github.com/lucioeiras)',
       },
     });
-
-    if (response.status === 404) return null;
-    if (response.status === 429 || response.status === 503) {
-      throw new Error('Lyrics are temporarily unavailable. Please try again later.');
-    }
-    if (!response.ok) throw new Error('Could not load lyrics. Please try again.');
     return await response.json();
   } catch (error) {
-    if (timedOut) throw new LyricsRequestTimeoutError();
+    if (error instanceof MetadataRequestError) {
+      if (error.kind === 'timeout') throw new LyricsRequestTimeoutError();
+      if (error.status === 404) return null;
+      if (error.status === 429 || error.status === 503)
+        throw new Error('Lyrics are temporarily unavailable. Please try again later.');
+    }
     throw error;
-  } finally {
-    clearTimeout(timeout);
-    signal?.removeEventListener('abort', abortFromCaller);
   }
 }
 

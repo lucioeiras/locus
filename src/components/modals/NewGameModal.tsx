@@ -1,3 +1,4 @@
+import { metadataErrorMessage } from '@/lib/network/metadataRequest';
 import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { decodeHTML } from 'entities';
@@ -63,6 +64,7 @@ export function NewGameModal({
   const inputRef = useRef<TextInput>(null);
   const tagsInputRef = useRef<TextInput>(null);
   const noteInputRef = useRef<TextInput>(null);
+  const searchController = useRef<AbortController | null>(null);
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -139,6 +141,7 @@ export function NewGameModal({
 
   const handleClose = () => {
     if (saving) return;
+    searchController.current?.abort();
     cancelTagGeneration();
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     setSearchQuery('');
@@ -155,7 +158,16 @@ export function NewGameModal({
     onClose();
   };
 
+  const cancelCatalogSearch = useCallback(() => {
+    searchController.current?.abort();
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+  }, []);
+  useEffect(() => cancelCatalogSearch, [visible, cancelCatalogSearch]);
+
   const executeSearch = useCallback(async (query: string) => {
+    searchController.current?.abort();
+    const controller = new AbortController();
+    searchController.current = controller;
     const clean = query.trim();
     if (!clean) {
       setResults([]);
@@ -168,17 +180,20 @@ export function NewGameModal({
     setErrorMessage(null);
 
     try {
-      const searchRes = await searchRawgGames(clean, 15);
-      setResults(searchRes);
-    } catch (e: any) {
+      const searchRes = await searchRawgGames(clean, 15, controller.signal);
+      if (!controller.signal.aborted) setResults(searchRes);
+    } catch (e: unknown) {
+      if (controller.signal.aborted) return;
       setResults([]);
-      setErrorMessage(e instanceof Error ? e.message : 'Failed to search games.');
+      setErrorMessage(translate(metadataErrorMessage(e)));
     } finally {
-      setSearching(false);
+      if (!controller.signal.aborted && searchController.current === controller)
+        setSearching(false);
     }
   }, []);
 
   const handleQueryChange = (text: string) => {
+    searchController.current?.abort();
     setSearchQuery(text);
     if (!text.trim()) {
       setResults([]);
@@ -202,6 +217,7 @@ export function NewGameModal({
   };
 
   const handleClearSearch = () => {
+    searchController.current?.abort();
     setSearchQuery('');
     setResults([]);
     setErrorMessage(null);
@@ -253,6 +269,7 @@ export function NewGameModal({
   const handleSave = async () => {
     if (!selectedGame || saving) return;
 
+    searchController.current?.abort();
     cancelTagGeneration();
     setSaving(true);
     try {
