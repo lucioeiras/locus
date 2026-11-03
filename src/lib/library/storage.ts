@@ -3,6 +3,8 @@ import { Directory, File, Paths } from 'expo-file-system';
 
 import { parseItem } from './parse';
 import { coordinateLibraryOperation } from './operations';
+import { mapLimited, mapSettledLimited } from './concurrency';
+import { createReloadCoordinator } from './reloads';
 import { parseArticleMarkdown, serializeArticleMarkdown } from './articleMarkdown';
 import { TRACKABLE_TYPES } from './activity';
 import { normalizeRelatedIds } from './related';
@@ -324,8 +326,12 @@ export type LoadResult = {
  * Only files that are newly added or whose modification time changed are read from disk.
  * Unchanged files are served instantaneously from SQLite.
  */
+const requestLibraryLoad = createReloadCoordinator<LoadResult>();
+
 export function loadLibrary(source: LibrarySource): Promise<LoadResult> {
-  return coordinateLibraryOperation(getSourceId(source), () => loadLibraryUnqueued(source));
+  return requestLibraryLoad(getSourceId(source), () =>
+    coordinateLibraryOperation(getSourceId(source), () => loadLibraryUnqueued(source))
+  );
 }
 
 async function loadLibraryUnqueued(source: LibrarySource): Promise<LoadResult> {
@@ -400,12 +406,10 @@ async function loadLibraryUnqueued(source: LibrarySource): Promise<LoadResult> {
   // Read only changed / new files from disk
   const issues: LoadIssue[] = [];
   if (filesToRead.length > 0) {
-    const readResults = await Promise.allSettled(
-      filesToRead.map(async ({ file, id, mtime }) => {
-        const rawJson = await file.text();
-        return { id, mtime, rawJson, item: parseItem(JSON.parse(rawJson)) };
-      })
-    );
+    const readResults = await mapSettledLimited(filesToRead, async ({ file, id, mtime }) => {
+      const rawJson = await file.text();
+      return { id, mtime, rawJson, item: parseItem(JSON.parse(rawJson)) };
+    });
 
     const entriesToUpsert: {
       id: string;
@@ -438,51 +442,49 @@ async function loadLibraryUnqueued(source: LibrarySource): Promise<LoadResult> {
 
   // Resolve image references relative to this library's root
   const articleMigrations: { id: string; mtime: number; rawJson: string; item: LibraryItem }[] = [];
-  const items = await Promise.all(
-    cachedItems.map(async (item) => {
-      if (item.type === 'article' && item.readingContent?.length && !item.readingContentFile) {
-        try {
-          const jsonFile = new File(root, `${item.id}.json`);
-          if (jsonFile.exists) {
-            const raw = JSON.parse(await jsonFile.text());
-            const markdownFile = new File(root, `${item.id}.md`);
-            markdownFile.create({ intermediates: true, overwrite: true });
-            markdownFile.write(serializeArticleMarkdown(item.readingContent));
-            const migratedRaw = {
-              ...raw,
-              readingContentFile: `${item.id}.md`,
-              readingContentVersion: 2,
-            };
-            delete migratedRaw.readingContent;
-            const rawJson = JSON.stringify(migratedRaw, null, 2);
-            jsonFile.write(rawJson);
-            item.readingContentFile = `${item.id}.md`;
-            item.readingContentVersion = 2;
-            articleMigrations.push({
-              id: item.id,
-              mtime: jsonFile.lastModified ?? Date.now(),
-              rawJson,
-              item,
-            });
-          }
-        } catch {
-          // Keep the cached extracted content usable if companion-file migration fails.
+  const items = await mapLimited(cachedItems, async (item) => {
+    if (item.type === 'article' && item.readingContent?.length && !item.readingContentFile) {
+      try {
+        const jsonFile = new File(root, `${item.id}.json`);
+        if (jsonFile.exists) {
+          const raw = JSON.parse(await jsonFile.text());
+          const markdownFile = new File(root, `${item.id}.md`);
+          markdownFile.create({ intermediates: true, overwrite: true });
+          markdownFile.write(serializeArticleMarkdown(item.readingContent));
+          const migratedRaw = {
+            ...raw,
+            readingContentFile: `${item.id}.md`,
+            readingContentVersion: 2,
+          };
+          delete migratedRaw.readingContent;
+          const rawJson = JSON.stringify(migratedRaw, null, 2);
+          jsonFile.write(rawJson);
+          item.readingContentFile = `${item.id}.md`;
+          item.readingContentVersion = 2;
+          articleMigrations.push({
+            id: item.id,
+            mtime: jsonFile.lastModified ?? Date.now(),
+            rawJson,
+            item,
+          });
         }
+      } catch {
+        // Keep the cached extracted content usable if companion-file migration fails.
       }
-      if (item.type === 'article' && item.readingContentFile) {
-        try {
-          const markdownFile = new File(root, item.readingContentFile);
-          if (markdownFile.exists) {
-            item.readingContent = parseArticleMarkdown(await markdownFile.text());
-            item.readingContentVersion ??= 2;
-          }
-        } catch {
-          // Leave the item usable; the reader can retry fetching the article if needed.
+    }
+    if (item.type === 'article' && item.readingContentFile) {
+      try {
+        const markdownFile = new File(root, item.readingContentFile);
+        if (markdownFile.exists) {
+          item.readingContent = parseArticleMarkdown(await markdownFile.text());
+          item.readingContentVersion ??= 2;
         }
+      } catch {
+        // Leave the item usable; the reader can retry fetching the article if needed.
       }
-      return resolveImages(item, root);
-    })
-  );
+    }
+    return resolveImages(item, root);
+  });
   upsertCachedItems(sourceId, articleMigrations);
 
   return { items, issues, pendingDownloads };

@@ -1,11 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Platform } from 'react-native';
 
 import type { ArchiveRetentionDays } from '@/lib/library/archive';
 import { ARCHIVE_RETENTION_STORAGE_KEY, getExpiredArchivedIds } from '@/lib/library/archive';
 import { LibraryAssetContext } from '@/lib/library/assetContext';
-import { getDistinctTags, searchCachedItems, type ItemIndexFilter } from '@/lib/library/cache';
+import { getDistinctTags, searchCachedItemIds, type ItemIndexFilter } from '@/lib/library/cache';
 import { getPinnedItems, MAX_PINNED_ITEMS } from '@/lib/library/pinned';
 import {
   addAudioToLibrary,
@@ -29,7 +37,6 @@ import {
   pickLibraryFolder,
   removeRecentFolder as removeRecentFolderStorage,
   resolveFolderSource,
-  resolveImages,
   restoreItemsToLibrary,
   saveLibrarySource,
   saveRecentFolder,
@@ -778,14 +785,24 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     return getDistinctTags(getSourceId(targetSource));
   }, [source]);
 
+  const itemsById = useMemo(() => {
+    if (
+      !source ||
+      loaded?.state.status !== 'ready' ||
+      getSourceId(loaded.source) !== getSourceId(source)
+    )
+      return new Map<string, LibraryItem>();
+    return new Map(loaded.state.result.items.map((item) => [item.id, item]));
+  }, [loaded, source]);
   const searchItems = useCallback(
     (filter: ItemIndexFilter) => {
-      const targetSource = source ?? { kind: 'local', name: 'App Library' };
-      const root = getLibraryDirectory(targetSource);
-      const cachedMatches = searchCachedItems(getSourceId(targetSource), filter);
-      return cachedMatches.map((item) => resolveImages(item, root));
+      const targetSource = source ?? { kind: 'local' as const, name: 'App Library' };
+      return searchCachedItemIds(getSourceId(targetSource), filter).flatMap((id) => {
+        const item = itemsById.get(id);
+        return item ? [item] : [];
+      });
     },
-    [source]
+    [source, itemsById]
   );
 
   const value: LibraryContextValue = {

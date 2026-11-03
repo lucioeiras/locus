@@ -328,8 +328,7 @@ export function getDistinctTags(sourceId: string): { tag: string; count: number 
  * Matches title, text content (notes, quotes, reddit, tweets), personal notes,
  * URLs, authors, subreddits, and tags.
  */
-export function searchCachedItems(sourceId: string, options: ItemIndexFilter): LibraryItem[] {
-  const db = getCacheDatabase();
+function buildSearchQuery(sourceId: string, options: ItemIndexFilter, columns: 'c.*' | 'c.id') {
   const conditions: string[] = ['c.source_id = ?'];
   const params: (string | number)[] = [sourceId];
 
@@ -366,12 +365,26 @@ export function searchCachedItems(sourceId: string, options: ItemIndexFilter): L
   }
 
   const query = `
-    SELECT c.* 
+    SELECT ${columns} 
     FROM items_cache c 
     WHERE ${conditions.join(' AND ')} 
     ORDER BY c.created_at DESC
   `;
 
+  return { query, params };
+}
+
+/** Search the existing SQL index without transferring or reparsing every matching JSON blob. */
+export function searchCachedItemIds(sourceId: string, options: ItemIndexFilter): string[] {
+  const { query, params } = buildSearchQuery(sourceId, options, 'c.id');
+  return getCacheDatabase()
+    .getAllSync<{ id: string }>(query, params)
+    .map((row) => row.id);
+}
+
+export function searchCachedItems(sourceId: string, options: ItemIndexFilter): LibraryItem[] {
+  const { query, params } = buildSearchQuery(sourceId, options, 'c.*');
+  const db = getCacheDatabase();
   const rows = db.getAllSync<CachedItemRow>(query, params);
   const items: LibraryItem[] = [];
 
