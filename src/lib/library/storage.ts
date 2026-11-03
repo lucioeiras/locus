@@ -1511,6 +1511,9 @@ export type DeletedItemBackup = {
   videos?: { fileName: string; bytes: Uint8Array }[];
   audios?: { fileName: string; bytes: Uint8Array }[];
   readingMarkdown?: string;
+  sourceId?: string;
+  recoveryDirectory?: string;
+  files?: { path: string; uri: string }[];
 };
 
 function extractImageRefsFromItem(item: unknown): string[] {
@@ -1656,431 +1659,279 @@ function getItemPdfFileNames(
  * Deletes multiple cards from the library and returns backups of their JSON contents
  * (and any deleted image/pdf files) so they can be restored if needed.
  */
-export async function deleteItemsFromLibrary(
+export class LibraryRecoveryError extends Error {
+  constructor(
+    message: string,
+    public backups: DeletedItemBackup[],
+    public failedIds: string[]
+  ) {
+    super(message);
+    this.name = 'LibraryRecoveryError';
+  }
+}
+
+/** Copy everything before deleting anything; the undo payload contains paths, not media bytes. */
+export function deleteItemsFromLibrary(
   source: LibrarySource,
   itemIds: string[]
 ): Promise<DeletedItemBackup[]> {
-  const root = getLibraryDirectory(source);
-  if (!root.exists || itemIds.length === 0) return [];
-
-  const idSet = new Set(itemIds);
-  const backups: DeletedItemBackup[] = [];
-  const entries = root.list();
-
-  const jsonFiles: File[] = [];
-  for (const entry of entries) {
-    if (
-      entry instanceof File &&
-      entry.name.toLowerCase().endsWith('.json') &&
-      !entry.name.startsWith('.')
-    ) {
-      jsonFiles.push(entry);
-    }
-  }
-
-  type ParsedEntry = {
-    file: File;
-    text: string;
-    parsed: Record<string, unknown>;
-  };
-
-  const toDelete: ParsedEntry[] = [];
-  const toRetain: ParsedEntry[] = [];
-
-  for (const file of jsonFiles) {
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      if (parsed && typeof parsed.id === 'string') {
-        if (idSet.has(parsed.id)) {
-          toDelete.push({ file, text, parsed });
-        } else {
-          toRetain.push({ file, text, parsed });
-        }
-      }
-    } catch {
-      // ignore JSON parse error
-    }
-  }
-
-  const imagesDir = getImagesDirectory(source);
-  const availableImageFiles: File[] = [];
-  const imageFileByName = new Map<string, File>();
-
-  if (imagesDir.exists) {
-    try {
-      const imgEntries = imagesDir.list();
-      for (const entry of imgEntries) {
-        if (entry instanceof File && !entry.name.startsWith('.')) {
-          availableImageFiles.push(entry);
-          imageFileByName.set(entry.name, entry);
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to list images directory:', e);
-    }
-  }
-
-  const pdfsDir = getPdfsDirectory(source);
-  const availablePdfFiles: File[] = [];
-  const videosDir = getVideosDirectory(source);
-  const audiosDir = getAudiosDirectory(source);
-  const pdfFileByName = new Map<string, File>();
-  const availableVideoFiles: File[] = [];
-  const videoFileByName = new Map<string, File>();
-  const availableAudioFiles: File[] = [];
-  const audioFileByName = new Map<string, File>();
-
-  if (pdfsDir.exists) {
-    try {
-      const pdfEntries = pdfsDir.list();
-      for (const entry of pdfEntries) {
-        if (entry instanceof File && !entry.name.startsWith('.')) {
-          availablePdfFiles.push(entry);
-          pdfFileByName.set(entry.name, entry);
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to list pdfs directory:', e);
-    }
-  }
-
-  if (videosDir.exists) {
-    try {
-      for (const entry of videosDir.list()) {
-        if (entry instanceof File && !entry.name.startsWith('.')) {
-          availableVideoFiles.push(entry);
-          videoFileByName.set(entry.name, entry);
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to list videos directory:', e);
-    }
-  }
-  if (audiosDir.exists) {
-    try {
-      for (const entry of audiosDir.list()) {
-        if (entry instanceof File && !entry.name.startsWith('.')) {
-          availableAudioFiles.push(entry);
-          audioFileByName.set(entry.name, entry);
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to list audios directory:', e);
-    }
-  }
-
-  // Collect file names retained by remaining items so we never delete a file used by another card
-  const retainedImageFileNames = new Set<string>();
-  const retainedPdfFileNames = new Set<string>();
-  const retainedVideoFileNames = new Set<string>();
-  const retainedAudioFileNames = new Set<string>();
-  for (const item of toRetain) {
-    const fileNames = getItemImageFileNames(item.parsed, availableImageFiles, imagesDir.uri);
-    for (const name of fileNames) {
-      retainedImageFileNames.add(name);
-    }
-    const pdfNames = getItemPdfFileNames(item.parsed, availablePdfFiles, pdfsDir.uri);
-    for (const name of pdfNames) {
-      retainedPdfFileNames.add(name);
-    }
-    const videoRef = typeof item.parsed.video === 'string' ? item.parsed.video : '';
-    const videoName = decodeURIComponent(videoRef.split('/').pop() ?? '');
-    if (videoName && availableVideoFiles.some((file) => file.name === videoName))
-      retainedVideoFileNames.add(videoName);
-    const audioRef = typeof item.parsed.audio === 'string' ? item.parsed.audio : '';
-    const audioName = decodeURIComponent(audioRef.split('/').pop() ?? '');
-    if (audioName && availableAudioFiles.some((file) => file.name === audioName))
-      retainedAudioFileNames.add(audioName);
-  }
-
-  // Track already deleted/backed-up files to handle multiple cards referencing the same file
-  const processedImages = new Set<string>();
-  const processedPdfs = new Set<string>();
-  const processedVideos = new Set<string>();
-  const processedAudios = new Set<string>();
-
-  for (const item of toDelete) {
-    let readingMarkdown: string | undefined;
-    if (
-      item.parsed.type === 'article' &&
-      item.parsed.readingContentFile === `${String(item.parsed.id)}.md`
-    ) {
-      const markdownFile = new File(root, item.parsed.readingContentFile);
-      if (markdownFile.exists) {
-        try {
-          readingMarkdown = await markdownFile.text();
-          markdownFile.delete();
-        } catch (error) {
-          console.warn(`Failed to back up article Markdown ${markdownFile.name}:`, error);
-        }
-      }
-    }
-    const itemImageFileNames = getItemImageFileNames(
-      item.parsed,
-      availableImageFiles,
-      imagesDir.uri
-    );
-    const itemImageBackups: DeletedImageBackup[] = [];
-
-    for (const fileName of itemImageFileNames) {
-      if (retainedImageFileNames.has(fileName)) {
-        // Still referenced by another card that is not being deleted
-        continue;
-      }
-
-      const imageFile = imageFileByName.get(fileName);
-      if (imageFile && imageFile.exists) {
-        // Read image bytes for backup if not already processed
-        if (!processedImages.has(fileName)) {
-          try {
-            const bytes = await imageFile.bytes();
-            itemImageBackups.push({ fileName, bytes });
-          } catch {
-            try {
-              const buffer = await imageFile.arrayBuffer();
-              itemImageBackups.push({ fileName, bytes: new Uint8Array(buffer) });
-            } catch (e) {
-              console.warn(`Failed to read image ${fileName} for backup:`, e);
-            }
-          }
-
-          // Delete the image file from images/
-          try {
-            imageFile.delete();
-          } catch (e) {
-            console.warn(`Failed to delete image file ${fileName}:`, e);
-          }
-
-          processedImages.add(fileName);
-        }
-      }
-    }
-
-    const itemPdfFileNames = getItemPdfFileNames(item.parsed, availablePdfFiles, pdfsDir.uri);
-    const itemPdfBackups: DeletedPdfBackup[] = [];
-
-    for (const fileName of itemPdfFileNames) {
-      if (retainedPdfFileNames.has(fileName)) {
-        continue;
-      }
-
-      const pdfFile = pdfFileByName.get(fileName);
-      if (pdfFile && pdfFile.exists) {
-        if (!processedPdfs.has(fileName)) {
-          try {
-            const bytes = await pdfFile.bytes();
-            itemPdfBackups.push({ fileName, bytes });
-          } catch {
-            try {
-              const buffer = await pdfFile.arrayBuffer();
-              itemPdfBackups.push({ fileName, bytes: new Uint8Array(buffer) });
-            } catch (e) {
-              console.warn(`Failed to read pdf ${fileName} for backup:`, e);
-            }
-          }
-
-          try {
-            pdfFile.delete();
-          } catch (e) {
-            console.warn(`Failed to delete pdf file ${fileName}:`, e);
-          }
-
-          processedPdfs.add(fileName);
-        }
-      }
-    }
-
-    const videoRef = typeof item.parsed.video === 'string' ? item.parsed.video : '';
-    const videoName = decodeURIComponent(videoRef.split('/').pop() ?? '');
-    const videoBackups: { fileName: string; bytes: Uint8Array }[] = [];
-    const videoFile = videoFileByName.get(videoName);
-    if (
-      videoFile &&
-      !retainedVideoFileNames.has(videoName) &&
-      videoFile.exists &&
-      !processedVideos.has(videoName)
-    ) {
-      try {
-        videoBackups.push({ fileName: videoName, bytes: await videoFile.bytes() });
-      } catch {
-        /* keep deletion usable if backup read fails */
-      }
-      try {
-        videoFile.delete();
-      } catch (e) {
-        console.warn(`Failed to delete video file ${videoName}:`, e);
-      }
-      processedVideos.add(videoName);
-    }
-
-    const audioRef = typeof item.parsed.audio === 'string' ? item.parsed.audio : '';
-    const audioName = decodeURIComponent(audioRef.split('/').pop() ?? '');
-    const audioBackups: { fileName: string; bytes: Uint8Array }[] = [];
-    const audioFile = audioFileByName.get(audioName);
-    if (
-      audioFile &&
-      !retainedAudioFileNames.has(audioName) &&
-      audioFile.exists &&
-      !processedAudios.has(audioName)
-    ) {
-      try {
-        audioBackups.push({ fileName: audioName, bytes: await audioFile.bytes() });
-      } catch {
-        /* keep deletion usable if backup read fails */
-      }
-      try {
-        audioFile.delete();
-      } catch (e) {
-        console.warn(`Failed to delete audio file ${audioName}:`, e);
-      }
-      processedAudios.add(audioName);
-    }
-
-    // Delete the card's JSON file
-    try {
-      item.file.delete();
-    } catch (e) {
-      console.warn(`Failed to delete JSON file ${item.file.name}:`, e);
-    }
-
-    backups.push({
-      id: item.parsed.id as string,
-      jsonText: item.text,
-      ...(itemImageBackups.length > 0 ? { images: itemImageBackups } : {}),
-      ...(itemPdfBackups.length > 0 ? { pdfs: itemPdfBackups } : {}),
-      ...(videoBackups.length > 0 ? { videos: videoBackups } : {}),
-      ...(audioBackups.length > 0 ? { audios: audioBackups } : {}),
-      ...(readingMarkdown !== undefined ? { readingMarkdown } : {}),
+  return coordinateLibraryOperation(getSourceId(source), async () => {
+    const root = getLibraryDirectory(source);
+    if (!root.exists || !itemIds.length) return [];
+    const selected = new Set(itemIds);
+    const records: { id: string; jsonText: string; paths: Set<string> }[] = [];
+    const directories = [IMAGES_DIR, PDFS_DIR, VIDEOS_DIR, AUDIOS_DIR].map((name) => {
+      const directory = new Directory(root, name);
+      return {
+        name,
+        directory,
+        files: directory.exists
+          ? directory.list().filter((entry): entry is File => entry instanceof File)
+          : [],
+      };
     });
-  }
-
-  // Remove deleted items from SQLite cache
-  removeCachedItems(
-    getSourceId(source),
-    toDelete.map((i) => i.parsed.id as string)
-  );
-
-  return backups;
+    for (const file of root.list()) {
+      if (!(file instanceof File) || file.name.startsWith('.') || !file.name.endsWith('.json'))
+        continue;
+      // Unknown references in an unreadable card must not cause shared media to be removed.
+      const jsonText = await file.text();
+      const raw = JSON.parse(jsonText);
+      if (!raw || typeof raw.id !== 'string' || file.name !== `${raw.id}.json`) {
+        throw new Error('Could not safely inspect every card. No files were deleted.');
+      }
+      const paths = new Set<string>();
+      const markdown = new File(root, `${raw.id}.md`);
+      const text = `${typeof raw.text === 'string' ? raw.text : ''}\n${markdown.exists ? await markdown.text() : ''}`;
+      const imageRefs = [...text.matchAll(/!\[[^\]]*\]\((images\/[^\s)]+)\)/g)].map(
+        (match) => match[1]
+      );
+      const images = directories[0];
+      for (const name of getItemImageFileNames(
+        { ...raw, images: [...(Array.isArray(raw.images) ? raw.images : []), ...imageRefs] },
+        images.files,
+        images.directory.uri
+      )) {
+        if (images.files.some((entry) => entry.name === name)) paths.add(`${IMAGES_DIR}/${name}`);
+      }
+      const pdfs = directories[1];
+      for (const name of getItemPdfFileNames(raw, pdfs.files, pdfs.directory.uri)) {
+        if (pdfs.files.some((entry) => entry.name === name)) paths.add(`${PDFS_DIR}/${name}`);
+      }
+      for (const [field, index] of [
+        ['video', 2],
+        ['audio', 3],
+      ] as const) {
+        const ref = raw[field];
+        if (typeof ref !== 'string' || /^(https?:|data:)/i.test(ref)) continue;
+        const directory = directories[index];
+        for (const entry of directory.files) {
+          if (ref === `${directory.name}/${entry.name}` || ref === entry.uri)
+            paths.add(`${directory.name}/${entry.name}`);
+        }
+      }
+      // Include nested references (article blocks, note images and future card fields).
+      // False positives retain an extra file, which is safer than deleting a shared asset.
+      for (const directory of directories) {
+        for (const asset of directory.files) {
+          const path = `${directory.name}/${asset.name}`;
+          if (jsonText.includes(path) || jsonText.includes(asset.uri) || text.includes(path))
+            paths.add(path);
+        }
+      }
+      if (markdown.exists) paths.add(`${raw.id}.md`);
+      records.push({ id: raw.id, jsonText, paths });
+    }
+    const targets = records.filter((record) => selected.has(record.id));
+    if (!targets.length) return [];
+    const retained = new Set(
+      records.filter((record) => !selected.has(record.id)).flatMap((record) => [...record.paths])
+    );
+    const folder = new Directory(root, '.locus-trash', generateId());
+    folder.create({ intermediates: true, idempotent: true });
+    const copies = new Map<string, string>();
+    const backups: DeletedItemBackup[] = [];
+    // Preparation failure leaves all original files untouched.
+    try {
+      for (const record of targets) {
+        const files: { path: string; uri: string }[] = [];
+        for (const path of record.paths) {
+          if (retained.has(path)) continue;
+          let uri = copies.get(path);
+          if (!uri) {
+            const original = new File(root, path);
+            const copy = new File(folder, `asset-${copies.size}`);
+            await original.copy(copy);
+            if (!copy.exists || copy.size !== original.size)
+              throw new Error('Backup copy was incomplete');
+            uri = copy.uri;
+            copies.set(path, uri);
+          }
+          files.push({ path, uri });
+        }
+        backups.push({
+          id: record.id,
+          jsonText: record.jsonText,
+          sourceId: getSourceId(source),
+          recoveryDirectory: folder.uri,
+          files,
+        });
+      }
+      const manifest = new File(folder, 'manifest.json');
+      manifest.create();
+      manifest.write(JSON.stringify({ version: 1, backups }));
+    } catch {
+      try {
+        folder.delete();
+      } catch {
+        /* Originals are intact even if temporary cleanup fails. */
+      }
+      throw new Error('Could not prepare a complete backup. No files were deleted.');
+    }
+    try {
+      for (const record of targets) new File(root, `${record.id}.json`).delete();
+      for (const path of copies.keys()) new File(root, path).delete();
+      removeCachedItems(
+        getSourceId(source),
+        targets.map((record) => record.id)
+      );
+      return backups;
+    } catch {
+      try {
+        clearSourceCache(getSourceId(source));
+      } catch {
+        /* The next refresh can retry the cache. */
+      }
+      throw new LibraryRecoveryError(
+        'Some files could not be deleted. Restore the selection to recover all files.',
+        backups,
+        targets.map((record) => record.id)
+      );
+    }
+  });
 }
 
-/**
- * Restores previously deleted items to the library folder from their backup JSON
- * and restores any associated images and pdfs.
- */
-export async function restoreItemsToLibrary(
+export function releaseDeletedItemBackups(
+  source: LibrarySource,
+  backups: DeletedItemBackup[]
+): void {
+  const root = getLibraryDirectory(source);
+  const prefix = new Directory(root, '.locus-trash').uri.replace(/\/$/, '') + '/';
+  for (const uri of new Set(backups.map((backup) => backup.recoveryDirectory))) {
+    if (!uri || !uri.startsWith(prefix) || uri.slice(prefix.length).includes('/')) continue;
+    const directory = new Directory(uri);
+    try {
+      if (directory.exists) directory.delete();
+    } catch {
+      /* Retaining a backup is safer than losing recovery. */
+    }
+  }
+}
+
+export function restoreItemsToLibrary(
   source: LibrarySource,
   backups: DeletedItemBackup[]
 ): Promise<void> {
-  const root = getLibraryDirectory(source);
-  if (!root.exists || backups.length === 0) return;
-
-  const imagesDir = getImagesDirectory(source);
-  const pdfsDir = getPdfsDirectory(source);
-  const videosDir = getVideosDirectory(source);
-  const audiosDir = getAudiosDirectory(source);
-
-  for (const backup of backups) {
-    try {
-      const jsonFile = new File(root, `${backup.id}.json`);
-      if (!jsonFile.exists) {
-        jsonFile.create({ intermediates: true, overwrite: true });
-      }
-      const raw = JSON.parse(backup.jsonText);
-      const parsed = parseItem(raw);
-      let readingMarkdown = backup.readingMarkdown;
-      if (
-        parsed.type === 'article' &&
-        readingMarkdown === undefined &&
-        parsed.readingContent?.length
-      ) {
-        readingMarkdown = serializeArticleMarkdown(parsed.readingContent);
-      }
-      let jsonText = backup.jsonText;
-      if (parsed.type === 'article' && readingMarkdown !== undefined) {
-        const markdownFile = new File(root, `${backup.id}.md`);
-        markdownFile.create({ intermediates: true, overwrite: true });
-        markdownFile.write(readingMarkdown);
-        const restoredRaw = {
-          ...raw,
-          readingContentFile: `${backup.id}.md`,
-          readingContentVersion: 2,
-        };
-        delete restoredRaw.readingContent;
-        jsonText = JSON.stringify(restoredRaw, null, 2);
-        parsed.readingContentFile = `${backup.id}.md`;
-        parsed.readingContent = parseArticleMarkdown(readingMarkdown);
-        parsed.readingContentVersion = 2;
-      }
-      jsonFile.write(jsonText);
-
-      // Restore to SQLite cache
+  return coordinateLibraryOperation(getSourceId(source), async () => {
+    const root = getLibraryDirectory(source);
+    if (!root.exists) throw new Error('Library directory not found');
+    const failed: DeletedItemBackup[] = [];
+    for (const backup of backups) {
       try {
-        const mtime =
-          jsonFile.lastModified ??
-          (jsonFile as unknown as { modificationTime?: number }).modificationTime ??
-          Date.now();
+        if (backup.sourceId && backup.sourceId !== getSourceId(source))
+          throw new Error('Wrong library');
+        if (!backup.id || /[\\/\0]/.test(backup.id) || backup.id === '.' || backup.id === '..')
+          throw new Error('Invalid backup');
+        const raw = JSON.parse(backup.jsonText);
+        const parsed = parseItem(raw);
+        if (parsed.id !== backup.id) throw new Error('Invalid backup');
+        const json = new File(root, `${backup.id}.json`);
+        if (json.exists && (await json.text()) !== backup.jsonText)
+          throw new Error('Card changed since deletion');
+        // Media first: a restored JSON must never point at a copy still waiting to be restored.
+        for (const reference of backup.files ?? []) {
+          if (
+            !/^(?:(?:images|pdfs|videos|audios)\/[^/\\]+|[^/\\]+\.md)$/.test(reference.path) ||
+            reference.path.includes('..')
+          )
+            throw new Error('Invalid backup path');
+          const target = new File(root, reference.path);
+          if (target.exists) continue;
+          target.parentDirectory.create({ intermediates: true, idempotent: true });
+          try {
+            const original = new File(reference.uri);
+            await original.copy(target);
+            if (!target.exists || target.size !== original.size)
+              throw new Error('Incomplete restore');
+          } catch (error) {
+            if (target.exists) target.delete();
+            throw error;
+          }
+        }
+        // Support undo payloads created by earlier versions during an active session.
+        for (const [directory, entries] of [
+          [IMAGES_DIR, backup.images],
+          [PDFS_DIR, backup.pdfs],
+          [VIDEOS_DIR, backup.videos],
+          [AUDIOS_DIR, backup.audios],
+        ] as const) {
+          for (const asset of entries ?? []) {
+            if (/[\\/]/.test(asset.fileName)) throw new Error('Invalid backup path');
+            const file = new File(root, directory, asset.fileName);
+            if (!file.exists) {
+              file.parentDirectory.create({ intermediates: true, idempotent: true });
+              file.create();
+              file.write(asset.bytes);
+            }
+          }
+        }
+        const jsonText = backup.jsonText;
+        const readingMarkdown =
+          backup.readingMarkdown ??
+          (parsed.type === 'article' && parsed.readingContent?.length
+            ? serializeArticleMarkdown(parsed.readingContent)
+            : undefined);
+        if (readingMarkdown !== undefined) {
+          const markdown = new File(root, `${backup.id}.md`);
+          if (!markdown.exists) {
+            markdown.create();
+            markdown.write(readingMarkdown);
+          }
+        }
+        if (!json.exists) {
+          try {
+            json.create();
+            json.write(jsonText);
+          } catch (error) {
+            if (json.exists) json.delete();
+            throw error;
+          }
+        }
         upsertCachedItems(getSourceId(source), [
-          { id: backup.id, mtime, rawJson: jsonText, item: parsed },
+          {
+            id: backup.id,
+            mtime: json.lastModified ?? Date.now(),
+            rawJson: jsonText,
+            item: parseItem(raw),
+          },
         ]);
-      } catch (cacheErr) {
-        console.warn(`Failed to cache restored item ${backup.id}:`, cacheErr);
+      } catch {
+        failed.push(backup);
       }
-
-      if (backup.images && backup.images.length > 0) {
-        if (!imagesDir.exists) {
-          imagesDir.create({ intermediates: true, idempotent: true });
-        }
-        for (const img of backup.images) {
-          try {
-            const restoredImageFile = new File(imagesDir, img.fileName);
-            if (!restoredImageFile.exists) {
-              restoredImageFile.create({ intermediates: true, overwrite: true });
-            }
-            restoredImageFile.write(img.bytes);
-          } catch (imgErr) {
-            console.error(`Failed to restore image ${img.fileName}:`, imgErr);
-          }
-        }
-      }
-
-      if (backup.pdfs && backup.pdfs.length > 0) {
-        if (!pdfsDir.exists) {
-          pdfsDir.create({ intermediates: true, idempotent: true });
-        }
-        for (const pdf of backup.pdfs) {
-          try {
-            const restoredPdfFile = new File(pdfsDir, pdf.fileName);
-            if (!restoredPdfFile.exists) {
-              restoredPdfFile.create({ intermediates: true, overwrite: true });
-            }
-            restoredPdfFile.write(pdf.bytes);
-          } catch (pdfErr) {
-            console.error(`Failed to restore pdf ${pdf.fileName}:`, pdfErr);
-          }
-        }
-      }
-
-      if (backup.videos?.length) {
-        if (!videosDir.exists) videosDir.create({ intermediates: true, idempotent: true });
-        for (const video of backup.videos) {
-          const restored = new File(videosDir, video.fileName);
-          if (!restored.exists) restored.create({ intermediates: true, overwrite: true });
-          restored.write(video.bytes);
-        }
-      }
-      if (backup.audios?.length) {
-        if (!audiosDir.exists) audiosDir.create({ intermediates: true, idempotent: true });
-        for (const audio of backup.audios) {
-          const restored = new File(audiosDir, audio.fileName);
-          if (!restored.exists) restored.create({ intermediates: true, overwrite: true });
-          restored.write(audio.bytes);
-        }
-      }
-    } catch (e) {
-      console.error(`Failed to restore item ${backup.id}:`, e);
     }
-  }
+    if (failed.length) {
+      try {
+        clearSourceCache(getSourceId(source));
+      } catch {
+        /* Keep the disk backups for retry. */
+      }
+      throw new LibraryRecoveryError(
+        'Could not restore every card. The remaining backups were kept; try again.',
+        failed,
+        failed.map((backup) => backup.id)
+      );
+    }
+    releaseDeletedItemBackups(source, backups);
+  });
 }
 
 /**

@@ -1,10 +1,36 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 
 import { RestoreToast } from '@/components/menus/RestoreToast';
 import { setActiveLanguage } from '@/lib/i18n/locale';
 
 describe('RestoreToast', () => {
   afterEach(() => setActiveLanguage('en'));
+
+  it('keeps failed recovery available past the normal undo deadline', async () => {
+    jest.useFakeTimers();
+    try {
+      const onDismiss = jest.fn();
+      const { getByRole } = await render(
+        <RestoreToast visible persistent count={1} onRestore={jest.fn()} onDismiss={onDismiss} />
+      );
+      await act(async () => {
+        jest.advanceTimersByTime(10000);
+      });
+      expect(onDismiss).not.toHaveBeenCalled();
+      expect(getByRole('button', { name: 'Restore deleted cards' })).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('disables repeated restore presses while restoration is running', async () => {
+    const onRestore = jest.fn();
+    const { getByRole } = await render(
+      <RestoreToast visible restoring count={1} onRestore={onRestore} onDismiss={jest.fn()} />
+    );
+    await fireEvent.press(getByRole('button', { name: 'Restore deleted cards' }));
+    expect(onRestore).not.toHaveBeenCalled();
+  });
 
   it('does not render while hidden', async () => {
     const { toJSON } = await render(

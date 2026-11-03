@@ -598,7 +598,11 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
 
       // Optimistically remove items from current ready state for instantaneous UI feedback
       setLoaded((prev) => {
-        if (prev && prev.state.status === 'ready') {
+        if (
+          prev &&
+          prev.state.status === 'ready' &&
+          getSourceId(prev.source) === getSourceId(targetSource)
+        ) {
           return {
             ...prev,
             state: {
@@ -613,9 +617,11 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
         return prev;
       });
 
-      const backups = await deleteItemsFromLibrary(targetSource, itemIds);
-      await load(targetSource);
-      return backups;
+      try {
+        return await deleteItemsFromLibrary(targetSource, itemIds);
+      } finally {
+        await load(targetSource);
+      }
     },
     [source, load]
   );
@@ -630,8 +636,11 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   const restoreItems = useCallback(
     async (backups: DeletedItemBackup[]): Promise<void> => {
       const targetSource = source ?? { kind: 'local', name: 'App Library' };
-      await restoreItemsToLibrary(targetSource, backups);
-      await load(targetSource);
+      try {
+        await restoreItemsToLibrary(targetSource, backups);
+      } finally {
+        await load(targetSource);
+      }
     },
     [source, load]
   );
@@ -642,7 +651,11 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
       const updated = await updateItemInLibrary(targetSource, itemId, updates);
 
       setLoaded((prev) => {
-        if (prev && prev.state.status === 'ready') {
+        if (
+          prev &&
+          prev.state.status === 'ready' &&
+          getSourceId(prev.source) === getSourceId(targetSource)
+        ) {
           return {
             ...prev,
             state: {

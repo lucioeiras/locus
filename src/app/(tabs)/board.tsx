@@ -46,6 +46,7 @@ import {
 import { RestoreToast } from '@/components/menus/RestoreToast';
 import { SearchBar } from '@/components/menus/SearchBar';
 import { useLibrary } from '@/hooks/useLibrary';
+import { LibraryRecoveryError, releaseDeletedItemBackups } from '@/lib/library/storage';
 import { translate, useLocalization } from '@/lib/i18n';
 import { CARD_TYPE_LABELS, matchesAddedDay, parseDayKey } from '@/lib/library/activity';
 import type { ArchiveRetentionDays } from '@/lib/library/archive';
@@ -111,6 +112,7 @@ export default function BoardScreen() {
   const locale = language === 'pt' ? 'pt-BR' : 'en-US';
   const boardListRef = useRef<FlashListRef<LibraryItem>>(null);
   const {
+    source,
     state,
     refresh,
     refreshing,
@@ -221,6 +223,9 @@ export default function BoardScreen() {
   const [optimisticPinnedOrder, setOptimisticPinnedOrder] = useState<string[] | null>(null);
   const [restoreBackup, setRestoreBackup] = useState<DeletedItemBackup[] | null>(null);
   const [isToastVisible, setIsToastVisible] = useState(false);
+  const [recoveryFailed, setRecoveryFailed] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const restoringRef = useRef(false);
   const [selectedType, setSelectedType] = useState<{
     type: LibraryItemType;
     folderId: string;
@@ -655,12 +660,17 @@ export default function BoardScreen() {
 
       if (backups.length > 0) {
         setRestoreBackup(backups);
+        setRecoveryFailed(false);
         setIsToastVisible(true);
       }
     } catch (error) {
       setAnimateReorder(false);
       setExitingCardIds(new Set());
-      console.error('Failed to delete cards:', error);
+      if (error instanceof LibraryRecoveryError) {
+        setRestoreBackup(error.backups);
+        setRecoveryFailed(true);
+        setIsToastVisible(true);
+      }
       Alert.alert(
         translate('Error'),
         error instanceof Error ? error.message : 'Failed to delete cards'
@@ -691,15 +701,17 @@ export default function BoardScreen() {
   }, [activeFolderKind, activeFolderKey, selectedCardIds, state, updateItems, handleCancelEdition]);
 
   const handleRestore = useCallback(async () => {
-    if (!restoreBackup || restoreBackup.length === 0) return;
+    if (!restoreBackup || restoreBackup.length === 0 || restoringRef.current) return;
+    restoringRef.current = true;
+    setRestoring(true);
     try {
       const backups = restoreBackup;
       setIsToastVisible(false);
-      setRestoreBackup(null);
       setEnteringCardIds(new Set(backups.map((backup) => backup.id)));
       setAnimateReorder(true);
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       await restoreItems(backups);
+      setRestoreBackup(null);
       setTimeout(() => {
         setEnteringCardIds(new Set());
         setAnimateReorder(false);
@@ -707,18 +719,25 @@ export default function BoardScreen() {
     } catch (error) {
       setEnteringCardIds(new Set());
       setAnimateReorder(false);
-      console.error('Failed to restore cards:', error);
+      if (error instanceof LibraryRecoveryError) setRestoreBackup(error.backups);
+      setIsToastVisible(true);
+      setRecoveryFailed(true);
       Alert.alert(
         translate('Error'),
-        error instanceof Error ? error.message : 'Failed to restore cards'
+        error instanceof Error ? translate(error.message) : translate('Failed to restore cards')
       );
+    } finally {
+      restoringRef.current = false;
+      setRestoring(false);
     }
   }, [restoreBackup, restoreItems]);
 
   const handleDismissToast = useCallback(() => {
+    if (recoveryFailed || restoringRef.current) return;
+    if (restoreBackup) releaseDeletedItemBackups(source, restoreBackup);
     setIsToastVisible(false);
     setRestoreBackup(null);
-  }, []);
+  }, [source, restoreBackup, recoveryFailed]);
 
   const isSearching = searchQuery.trim().length > 0;
   const folderId = `${activeFolderKind ? `${activeFolderKind}:${activeFolderKey}` : ''}:${activityToken ?? ''}`;
@@ -1280,6 +1299,8 @@ export default function BoardScreen() {
           />
           <RestoreToast
             visible={isToastVisible && !isEditing}
+            persistent={recoveryFailed}
+            restoring={restoring}
             count={restoreBackup?.length ?? 0}
             bottomOffset={130 + insets.bottom}
             onRestore={handleRestore}
@@ -1318,6 +1339,8 @@ export default function BoardScreen() {
       handleDismissToast,
       isToastVisible,
       restoreBackup?.length,
+      recoveryFailed,
+      restoring,
       themeColors.foreground,
       themeColors.canvas,
     ])

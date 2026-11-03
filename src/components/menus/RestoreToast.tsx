@@ -12,6 +12,8 @@ type RestoreToastProps = {
   bottomOffset?: number;
   onRestore: () => void;
   onDismiss: () => void;
+  persistent?: boolean;
+  restoring?: boolean;
 };
 
 const DURATION_MS = 5000;
@@ -22,6 +24,8 @@ export function RestoreToast({
   bottomOffset = 0,
   onRestore,
   onDismiss,
+  persistent = false,
+  restoring = false,
 }: RestoreToastProps) {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
@@ -33,7 +37,7 @@ export function RestoreToast({
   }, [onDismiss]);
 
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || persistent || restoring) return;
 
     const startTime = Date.now();
     let animationFrameId: number;
@@ -59,7 +63,7 @@ export function RestoreToast({
     animationFrameId = requestAnimationFrame(tick);
 
     return () => cancelAnimationFrame(animationFrameId);
-  }, [visible, count]);
+  }, [visible, count, persistent, restoring]);
 
   if (!visible) return null;
 
@@ -91,15 +95,18 @@ export function RestoreToast({
           icon={undefined}
           text={translate('Restore')}
           onPress={onRestore}
+          disabled={restoring}
           shadowColor={themeColors.foreground}
           shadowOpacity={0.16}
         />
 
-        <View
-          pointerEvents="none"
-          className="absolute bottom-0 left-0 h-[2px] bg-theme-foreground"
-          style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }}
-        />
+        {!persistent && (
+          <View
+            pointerEvents="none"
+            className="absolute bottom-0 left-0 h-[2px] bg-theme-foreground"
+            style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }}
+          />
+        )}
       </View>
     </View>
   );
