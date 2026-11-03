@@ -106,6 +106,17 @@ export function getSourceId(source: LibrarySource): string {
   return source.kind === 'local' ? 'local' : source.uri;
 }
 
+function getLibraryOperationKey(source: LibrarySource): string {
+  return getLibraryDirectory(source).uri.replace(/\/+$/, '');
+}
+
+function queuedLibraryOperation<Args extends unknown[], Result>(
+  work: (source: LibrarySource, ...args: Args) => Promise<Result>
+) {
+  return (source: LibrarySource, ...args: Args): Promise<Result> =>
+    coordinateLibraryOperation(getLibraryOperationKey(source), () => work(source, ...args));
+}
+
 const STORAGE_KEY = 'locus:librarySource';
 const RECENT_FOLDERS_KEY = 'locus:recentFolders';
 const FOLDERS_FILE_NAME = '.locus-folders.json';
@@ -330,7 +341,7 @@ const requestLibraryLoad = createReloadCoordinator<LoadResult>();
 
 export function loadLibrary(source: LibrarySource): Promise<LoadResult> {
   return requestLibraryLoad(getSourceId(source), () =>
-    coordinateLibraryOperation(getSourceId(source), () => loadLibraryUnqueued(source))
+    coordinateLibraryOperation(getLibraryOperationKey(source), () => loadLibraryUnqueued(source))
   );
 }
 
@@ -598,7 +609,7 @@ export type PickedAudioAsset = {
   waveform?: number[];
 };
 
-export async function addAudioToLibrary(
+export const addAudioToLibrary = queuedLibraryOperation(async function addAudioToLibrary(
   source: LibrarySource,
   asset: PickedAudioAsset,
   options?: { title?: string; note?: string; tags?: string[]; autoTags?: string[] }
@@ -649,7 +660,7 @@ export async function addAudioToLibrary(
     { id, mtime: jsonFile.lastModified ?? Date.now(), rawJson: jsonText, item },
   ]);
   return item;
-}
+});
 
 export type PickedVideoAsset = { uri: string; fileName?: string | null; fileSize?: number | null };
 
@@ -660,7 +671,7 @@ export type AddVideoOptions = {
   autoTags?: string[];
 };
 
-export async function addVideoToLibrary(
+export const addVideoToLibrary = queuedLibraryOperation(async function addVideoToLibrary(
   source: LibrarySource,
   asset: PickedVideoAsset,
   options?: AddVideoOptions
@@ -713,7 +724,7 @@ export async function addVideoToLibrary(
   const mtime = jsonFile.lastModified ?? Date.now();
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
   return item;
-}
+});
 
 export function generateId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -740,7 +751,7 @@ export type AddImageOptions = {
  * Copies a picked image into the library's `images/` folder and writes the
  * corresponding `<id>.json` metadata file to the root of the library.
  */
-export async function addImageToLibrary(
+export const addImageToLibrary = queuedLibraryOperation(async function addImageToLibrary(
   source: LibrarySource,
   asset: PickedImageAsset | PickedImageAsset[],
   options?: AddImageOptions
@@ -841,7 +852,7 @@ export async function addImageToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
 export type PickedPdfAsset = {
   uri: string;
@@ -861,7 +872,7 @@ export type AddPdfOptions = {
  * Copies a picked PDF into the library's `pdfs/` folder and writes the
  * corresponding `<id>.json` metadata file to the root of the library.
  */
-export async function addPdfToLibrary(
+export const addPdfToLibrary = queuedLibraryOperation(async function addPdfToLibrary(
   source: LibrarySource,
   asset: PickedPdfAsset,
   options?: AddPdfOptions
@@ -945,13 +956,13 @@ export async function addPdfToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
 /**
  * Creates a note or quote item file in the root of the library folder.
  * Automatically verifies if the text is a quote (starts and ends with ") or a note.
  */
-export async function addTextItemToLibrary(
+export const addTextItemToLibrary = queuedLibraryOperation(async function addTextItemToLibrary(
   source: LibrarySource,
   rawText: string,
   title?: string,
@@ -1012,7 +1023,7 @@ export async function addTextItemToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
 export type LinkUploadItem =
   LinkItem | ArticleItem | YouTubeItem | TikTokItem | RedditItem | TweetItem;
@@ -1021,7 +1032,7 @@ export type LinkUploadItem =
  * Loads metadata for the given URL and saves it as a link, youtube, reddit,
  * tweet, or article .json item file in the root of the library folder.
  */
-export async function addLinkItemToLibrary(
+export const addLinkItemToLibrary = queuedLibraryOperation(async function addLinkItemToLibrary(
   source: LibrarySource,
   url: string,
   options?: {
@@ -1157,9 +1168,9 @@ export async function addLinkItemToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
-export async function addBookItemToLibrary(
+export const addBookItemToLibrary = queuedLibraryOperation(async function addBookItemToLibrary(
   source: LibrarySource,
   book: {
     isbn: string;
@@ -1225,9 +1236,9 @@ export async function addBookItemToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
-export async function addMusicItemToLibrary(
+export const addMusicItemToLibrary = queuedLibraryOperation(async function addMusicItemToLibrary(
   source: LibrarySource,
   music: {
     musicKind: 'song' | 'album';
@@ -1290,7 +1301,7 @@ export async function addMusicItemToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
 export type AddMovieOptions = {
   tmdbId: number;
@@ -1308,7 +1319,7 @@ export type AddMovieOptions = {
   cast?: MovieItem['cast'];
 };
 
-export async function addMovieItemToLibrary(
+export const addMovieItemToLibrary = queuedLibraryOperation(async function addMovieItemToLibrary(
   source: LibrarySource,
   movie: AddMovieOptions,
   options?: {
@@ -1364,7 +1375,7 @@ export async function addMovieItemToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
 export type AddTvShowOptions = Pick<TvShowItem, 'tmdbId' | 'title' | 'poster' | 'seasons'> &
   Partial<
@@ -1380,7 +1391,7 @@ export type AddTvShowOptions = Pick<TvShowItem, 'tmdbId' | 'title' | 'poster' | 
     >
   >;
 
-export async function addTvShowItemToLibrary(
+export const addTvShowItemToLibrary = queuedLibraryOperation(async function addTvShowItemToLibrary(
   source: LibrarySource,
   show: AddTvShowOptions,
   options?: { tags?: string[]; autoTags?: string[]; note?: string }
@@ -1417,7 +1428,7 @@ export async function addTvShowItemToLibrary(
   const mtime = jsonFile.lastModified ?? Date.now();
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: JSON.stringify(item), item }]);
   return item;
-}
+});
 
 export type AddGameOptions = {
   rawgId?: number;
@@ -1436,7 +1447,7 @@ export type AddGameOptions = {
   website?: string;
 };
 
-export async function addGameItemToLibrary(
+export const addGameItemToLibrary = queuedLibraryOperation(async function addGameItemToLibrary(
   source: LibrarySource,
   game: AddGameOptions,
   options?: {
@@ -1493,7 +1504,7 @@ export async function addGameItemToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
 export type DeletedImageBackup = {
   fileName: string;
@@ -1677,7 +1688,7 @@ export function deleteItemsFromLibrary(
   source: LibrarySource,
   itemIds: string[]
 ): Promise<DeletedItemBackup[]> {
-  return coordinateLibraryOperation(getSourceId(source), async () => {
+  return coordinateLibraryOperation(getLibraryOperationKey(source), async () => {
     const root = getLibraryDirectory(source);
     if (!root.exists || !itemIds.length) return [];
     const selected = new Set(itemIds);
@@ -1819,8 +1830,14 @@ export function releaseDeletedItemBackups(
   const root = getLibraryDirectory(source);
   const prefix = new Directory(root, '.locus-trash').uri.replace(/\/$/, '') + '/';
   for (const uri of new Set(backups.map((backup) => backup.recoveryDirectory))) {
-    if (!uri || !uri.startsWith(prefix) || uri.slice(prefix.length).includes('/')) continue;
-    const directory = new Directory(uri);
+    const normalized = uri?.replace(/\/+$/, '');
+    if (
+      !normalized ||
+      !normalized.startsWith(prefix) ||
+      normalized.slice(prefix.length).includes('/')
+    )
+      continue;
+    const directory = new Directory(normalized);
     try {
       if (directory.exists) directory.delete();
     } catch {
@@ -1833,7 +1850,7 @@ export function restoreItemsToLibrary(
   source: LibrarySource,
   backups: DeletedItemBackup[]
 ): Promise<void> {
-  return coordinateLibraryOperation(getSourceId(source), async () => {
+  return coordinateLibraryOperation(getLibraryOperationKey(source), async () => {
     const root = getLibraryDirectory(source);
     if (!root.exists) throw new Error('Library directory not found');
     const failed: DeletedItemBackup[] = [];
@@ -1940,7 +1957,8 @@ export function restoreItemsToLibrary(
  * Deletes a single card's JSON file and related image from the library folder.
  */
 export async function deleteItemFromLibrary(source: LibrarySource, itemId: string): Promise<void> {
-  await deleteItemsFromLibrary(source, [itemId]);
+  const backups = await deleteItemsFromLibrary(source, [itemId]);
+  releaseDeletedItemBackups(source, backups);
 }
 
 /**
@@ -2093,7 +2111,7 @@ export function updateItemInLibrary(
   itemId: string,
   updates: Partial<LibraryItem>
 ): Promise<LibraryItem> {
-  return coordinateLibraryOperation(getSourceId(source), async () => {
+  return coordinateLibraryOperation(getLibraryOperationKey(source), async () => {
     const items = await updateItemsUnqueued(source, [{ itemId, updates }]);
     return items[0];
   });
@@ -2103,7 +2121,7 @@ export function updateItemsInLibrary(
   source: LibrarySource,
   updates: LibraryItemUpdate[]
 ): Promise<LibraryItem[]> {
-  return coordinateLibraryOperation(getSourceId(source), () =>
+  return coordinateLibraryOperation(getLibraryOperationKey(source), () =>
     updateItemsUnqueued(source, updates)
   );
 }
@@ -2178,7 +2196,7 @@ export function setRelatedItemsInLibrary(
   itemId: string,
   relatedIds: string[]
 ): Promise<LibraryItem[]> {
-  return coordinateLibraryOperation(getSourceId(source), async () => {
+  return coordinateLibraryOperation(getLibraryOperationKey(source), async () => {
     const root = getLibraryDirectory(source);
     if (!root.exists) throw new Error('Library directory not found');
     const records: { file: File; text: string; raw: Record<string, unknown>; item: LibraryItem }[] =

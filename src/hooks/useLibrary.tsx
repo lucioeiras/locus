@@ -30,6 +30,7 @@ import {
   addTvShowItemToLibrary,
   addVideoToLibrary,
   deleteItemsFromLibrary,
+  releaseDeletedItemBackups,
   getFolderDisplayName,
   getLibraryDirectory,
   getRecentFolders,
@@ -244,7 +245,8 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
       if (!sourceRef.current || getSourceId(sourceRef.current) !== getSourceId(src)) return;
       const expiredIds = getExpiredArchivedIds(result.items, retentionDays);
       if (expiredIds.length > 0) {
-        await deleteItemsFromLibrary(src, expiredIds);
+        const backups = await deleteItemsFromLibrary(src, expiredIds);
+        releaseDeletedItemBackups(src, backups);
         result = await loadLibrary(src);
       }
       state = { status: 'ready', result };
@@ -633,9 +635,10 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
 
   const deleteItem = useCallback(
     async (itemId: string) => {
-      await deleteItems([itemId]);
+      const backups = await deleteItems([itemId]);
+      releaseDeletedItemBackups(source ?? { kind: 'local' }, backups);
     },
-    [deleteItems]
+    [deleteItems, source]
   );
 
   const restoreItems = useCallback(

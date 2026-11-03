@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import ReviewScreen from '@/app/(tabs)/review';
@@ -37,7 +38,11 @@ jest.mock('@/hooks/useLibrary', () => {
   };
   return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
 });
-jest.mock('@/lib/library/storage', () => ({ getSourceId: () => 'test-source' }));
+jest.mock('@/lib/library/storage', () => ({
+  getSourceId: () => 'test-source',
+  releaseDeletedItemBackups: jest.fn(),
+  LibraryRecoveryError: class extends Error {},
+}));
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (callback: (...args: unknown[]) => unknown, ...args: unknown[]) =>
     callback(...args),
@@ -400,4 +405,20 @@ it('advances and shows the restore toast while deletion is still persisting', as
   await act(async () => {
     resolveDelete?.([{}]);
   });
+});
+
+it('keeps undo available and retries after restoration fails', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  try {
+    mockRestoreItems.mockRejectedValueOnce(new Error('storage')).mockResolvedValueOnce(undefined);
+    await renderReview();
+    await fireEvent.press(screen.getByLabelText('Delete card'));
+    await fireEvent.press(screen.getByLabelText('Restore deleted cards'));
+    expect(screen.getByLabelText('Restore deleted cards')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Restore deleted cards'));
+    expect(mockRestoreItems).toHaveBeenCalledTimes(2);
+    expect(mockRestoreItems).toHaveBeenLastCalledWith([{}]);
+  } finally {
+    alert.mockRestore();
+  }
 });

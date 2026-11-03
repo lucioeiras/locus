@@ -1,9 +1,10 @@
+import { LibraryRecoveryError, releaseDeletedItemBackups } from '@/lib/library/storage';
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
 import { BlurView } from 'expo-blur';
 import { router, useFocusEffect } from 'expo-router';
 import { Check, X } from 'lucide-react-native';
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -64,8 +65,33 @@ export default function ReviewScreen() {
   const [reviewQueue, setReviewQueue] = useState<ReviewQueueState | null>(null);
   const [restoreBackup, setRestoreBackup] = useState<DeletedItemBackup[] | null>(null);
   const [isToastVisible, setIsToastVisible] = useState(false);
+  const [recoveryFailed, setRecoveryFailed] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const restoringRef = useRef(false);
+  const backupsRef = useRef<DeletedItemBackup[]>([]);
+  const lifetime = useRef(0);
+  const activeSource = useRef(sourceId);
+  useLayoutEffect(() => {
+    lifetime.current += 1;
+    activeSource.current = sourceId;
+    backupsRef.current = [];
+    restoringRef.current = false;
+    return () => {
+      lifetime.current += 1;
+    };
+  }, [sourceId]);
   const [pendingDeletes, setPendingDeletes] = useState<Promise<DeletedItemBackup[]>[]>([]);
   const [outgoingItem, setOutgoingItem] = useState<LibraryItem | null>(null);
+  const [recoverySource, setRecoverySource] = useState(sourceId);
+  if (recoverySource !== sourceId) {
+    setRecoverySource(sourceId);
+    setOutgoingItem(null);
+    setRestoreBackup(null);
+    setIsToastVisible(false);
+    setPendingDeletes([]);
+    setRecoveryFailed(false);
+    setRestoring(false);
+  }
   const translateX = useSharedValue(0);
   const outgoingTranslateX = useSharedValue(0);
   const isLeaving = useSharedValue(false);
@@ -107,15 +133,19 @@ export default function ReviewScreen() {
   );
 
   const finishSwipe = useCallback(() => {
+    if (activeSource.current !== sourceId) return;
     setOutgoingItem(null);
     translateX.set(0);
     isLeaving.set(false);
-  }, [isLeaving, translateX]);
+  }, [isLeaving, translateX, sourceId]);
 
   const beginSwipe = useCallback(
     (direction: 'keep' | 'delete', startX = 0, _velocity = 0, startsAtGesturePosition = false) => {
-      if (!currentItem || outgoingItem) return;
+      if (!currentItem || outgoingItem || restoringRef.current) return;
+      const generation = lifetime.current;
+      const isCurrent = () => activeSource.current === sourceId && lifetime.current === generation;
 
+      if (!isCurrent()) return;
       const item = currentItem;
       isLeaving.set(true);
       setOutgoingItem(item);
@@ -129,6 +159,10 @@ export default function ReviewScreen() {
         const deletion = new Promise<DeletedItemBackup[]>((resolve, reject) => {
           const startDelete = () => {
             requestAnimationFrame(() => {
+              if (!isCurrent()) {
+                resolve([]);
+                return;
+              }
               deleteItems([item.id]).then(resolve, reject);
             });
           };
@@ -138,11 +172,26 @@ export default function ReviewScreen() {
         setPendingDeletes((current) => [...current, deletion]);
         void deletion.then(
           (backups) => {
-            if (backups.length > 0) setRestoreBackup((current) => [...(current ?? []), ...backups]);
+            if (!isCurrent()) return;
+            if (backups.length > 0) {
+              backupsRef.current = [...backupsRef.current, ...backups];
+              setRestoreBackup(backupsRef.current);
+            }
             setPendingDeletes((current) => current.filter((pending) => pending !== deletion));
           },
           (error: unknown) => {
-            setIsToastVisible(false);
+            if (!isCurrent()) return;
+            setReviewQueue((current) =>
+              current?.sourceId === sourceId
+                ? { ...current, ids: [item.id, ...current.ids.filter((id) => id !== item.id)] }
+                : current
+            );
+            if (error instanceof LibraryRecoveryError) {
+              backupsRef.current = [...backupsRef.current, ...error.backups];
+              setRestoreBackup(backupsRef.current);
+              setIsToastVisible(true);
+              setRecoveryFailed(true);
+            } else setIsToastVisible(false);
             Alert.alert(
               translate('Error'),
               error instanceof Error ? error.message : 'Failed to delete card'
@@ -168,6 +217,7 @@ export default function ReviewScreen() {
       outgoingItem,
       outgoingTranslateX,
       pendingDeletes,
+      sourceId,
       windowWidth,
     ]
   );
@@ -180,6 +230,8 @@ export default function ReviewScreen() {
         .onUpdate((event) => {
           if (!isLeaving.value) translateX.set(event.translationX);
         })
+        // Gesture completion schedules beginSwipe on the JS thread after rendering.
+        // eslint-disable-next-line react-hooks/refs
         .onEnd((event) => {
           if (isLeaving.value) return;
           if (outgoingItem) {
@@ -264,32 +316,47 @@ export default function ReviewScreen() {
   }));
 
   const handleRestore = useCallback(async () => {
-    let backups = restoreBackup ?? [];
-    if (pendingDeletes.length > 0) {
-      try {
-        const pendingBackups = await Promise.all(pendingDeletes);
-        backups = [...backups, ...pendingBackups.flat()];
-      } catch {
-        return;
-      }
-    }
-    if (backups.length === 0) return;
-    setIsToastVisible(false);
-    setRestoreBackup(null);
+    if (restoringRef.current || activeSource.current !== sourceId) return;
+    const generation = lifetime.current;
+    const isCurrent = () => activeSource.current === sourceId && lifetime.current === generation;
+    restoringRef.current = true;
+    setRestoring(true);
     try {
+      await Promise.allSettled(pendingDeletes);
+      if (!isCurrent()) return;
+      const backups = backupsRef.current;
+      if (!backups.length) return;
+      setIsToastVisible(false);
       await restoreItems(backups);
+      if (!isCurrent()) return;
+      backupsRef.current = [];
+      setRestoreBackup(null);
+      setRecoveryFailed(false);
     } catch (error) {
+      if (!isCurrent()) return;
+      if (error instanceof LibraryRecoveryError) backupsRef.current = error.backups;
+      setRestoreBackup(backupsRef.current);
+      setIsToastVisible(true);
+      setRecoveryFailed(true);
       Alert.alert(
         translate('Error'),
-        error instanceof Error ? error.message : 'Failed to restore card'
+        error instanceof Error ? translate(error.message) : translate('Failed to restore card')
       );
+    } finally {
+      if (isCurrent()) {
+        restoringRef.current = false;
+        setRestoring(false);
+      }
     }
-  }, [pendingDeletes, restoreBackup, restoreItems]);
+  }, [pendingDeletes, restoreItems, sourceId]);
 
   const handleDismissToast = useCallback(() => {
+    if (recoveryFailed || restoringRef.current || pendingDeletes.length) return;
+    releaseDeletedItemBackups(source, backupsRef.current);
+    backupsRef.current = [];
     setIsToastVisible(false);
     setRestoreBackup(null);
-  }, []);
+  }, [source, recoveryFailed, pendingDeletes.length]);
 
   const openDetails = useCallback((item: LibraryItem) => {
     router.push({ pathname: '/card/[id]', params: { id: item.id } });
@@ -503,6 +570,8 @@ export default function ReviewScreen() {
 
         <RestoreToast
           visible={isToastVisible}
+          persistent={recoveryFailed || pendingDeletes.length > 0}
+          restoring={restoring}
           count={(restoreBackup?.length ?? 0) + pendingDeletes.length}
           bottomOffset={160 + insets.bottom}
           onRestore={() => void handleRestore()}

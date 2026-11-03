@@ -1,11 +1,13 @@
 import {
   setRelatedItemsInLibrary,
+  addTextItemToLibrary,
   updateItemInLibrary,
   updateItemsInLibrary,
 } from '@/lib/library/storage';
 import { clearSourceCache, upsertCachedItems } from '@/lib/library/cache';
 
 const mockFiles = new Map<string, string>();
+let mockReadGate: Promise<void> | undefined;
 let mockWriteFailure: ((name: string, text: string) => boolean) | undefined;
 
 jest.mock('@react-native-async-storage/async-storage', () => ({}));
@@ -31,6 +33,7 @@ jest.mock('expo-file-system', () => {
       mockFiles.delete(this.name);
     }
     async text() {
+      if (this.name === 'a.json' && mockReadGate) await mockReadGate;
       return mockFiles.get(this.name);
     }
     write(text: string) {
@@ -70,6 +73,7 @@ const read = (id: string) => JSON.parse(mockFiles.get(`${id}.json`)!);
 beforeEach(() => {
   mockFiles.clear();
   mockWriteFailure = undefined;
+  mockReadGate = undefined;
   jest.clearAllMocks();
   put('a');
   put('b', ['c']);
@@ -118,4 +122,24 @@ it('rolls back both JSON and Markdown after a single cache/write failure', async
   expect(mockFiles.get('a.json')).toBe(original);
   expect(mockFiles.get('a.md')).toBe('Original Markdown');
   expect(clearSourceCache).toHaveBeenCalledWith('local');
+});
+
+it('queues imports behind an edit even when two sources alias the same physical folder', async () => {
+  let release!: () => void;
+  mockReadGate = new Promise((resolve) => {
+    release = resolve;
+  });
+  const edit = updateItemInLibrary(source, 'a', { title: 'First edit' });
+  await Promise.resolve();
+  const imported = addTextItemToLibrary(
+    { kind: 'folder', uri: 'file:///library' },
+    'Imported note'
+  );
+  await Promise.resolve();
+  expect([...mockFiles.keys()].filter((name) => name.endsWith('.json'))).toHaveLength(3);
+  release();
+  await edit;
+  const item = await imported;
+  expect(read('a').title).toBe('First edit');
+  expect(mockFiles.has(`${item.id}.json`)).toBe(true);
 });
