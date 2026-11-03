@@ -26,7 +26,7 @@ import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import {
   extractReleaseYear,
   getRawgGameDetails,
@@ -58,7 +58,7 @@ export function NewGameModal({
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
-  const { addGameItem, getTags } = useLibrary();
+  const { addGameItem, getTags } = useLibraryData();
   const insets = useSafeAreaInsets();
 
   const inputRef = useRef<TextInput>(null);

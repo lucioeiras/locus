@@ -24,7 +24,7 @@ import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { BookCover } from '@/components/effects/BookCover';
 import { TagsBox } from '@/components/TagsBox';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { fetchBookByIsbn, normalizeIsbn, type BookMetadata } from '@/lib/books/isbn';
 import type { BookItem } from '@/lib/library/types';
 import { LocalizedText } from '@/components/LocalizedText';
@@ -50,7 +50,7 @@ export function NewBookModal({
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
-  const { addBookItem, getTags } = useLibrary();
+  const { addBookItem, getTags } = useLibraryData();
   const insets = useSafeAreaInsets();
 
   const inputRef = useRef<TextInput>(null);

@@ -4,9 +4,12 @@ import { generateAutoTagsAsync } from '@/lib/tags/autoTags';
 
 const mockGetTags = jest.fn(() => []);
 const mockAddImage = jest.fn();
-jest.mock('@/hooks/useLibrary', () => ({
-  useLibrary: () => ({ addImage: mockAddImage, getTags: mockGetTags }),
-}));
+jest.mock('@/hooks/useLibrary', () => {
+  const hooks = {
+    useLibrary: () => ({ addImage: mockAddImage, getTags: mockGetTags }),
+  };
+  return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
+});
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));

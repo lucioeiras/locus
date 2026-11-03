@@ -7,7 +7,7 @@ import { CompletionChart } from '@/components/profile/CompletionChart';
 import { CompletionTypeFilters } from '@/components/profile/CompletionTypeFilters';
 import { LogActivityCalendarSection } from '@/components/profile/LogActivityCalendarSection';
 import { ProfileSelect } from '@/components/profile/ProfileSelect';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData, useLibrarySearchActions } from '@/hooks/useLibrary';
 import { translate, useLocalization } from '@/lib/i18n';
 import {
   getLibraryActivity,
@@ -24,8 +24,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function ProfileScreen() {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
-  const { state, source, currentFolderName, setSearchQuery, clearSearchTag, refresh } =
-    useLibrary();
+  const { state, source, currentFolderName, refresh } = useLibraryData();
+  const { setSearchQuery, clearSearchTag } = useLibrarySearchActions();
   const currentYear = new Date().getFullYear();
   const [month, setMonth] = useState(() => new Date(currentYear, new Date().getMonth(), 1));
   const [selectedYear, setYear] = useState(currentYear);

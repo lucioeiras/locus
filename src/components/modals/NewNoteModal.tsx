@@ -51,7 +51,7 @@ import { SourcePicker } from '@/components/SourcePicker';
 import { SourcePreview } from '@/components/SourcePreview';
 import { TagsBox } from '@/components/TagsBox';
 
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { isLinkableItem } from '@/lib/library/links';
 import { isQuoteText } from '@/lib/library/quotes';
 import type { NoteItem, QuoteItem } from '@/lib/library/types';
@@ -86,7 +86,7 @@ export function NewNoteModal({
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
-  const { addMusicItem, addTextItem, updateItem, getTags, state, source } = useLibrary();
+  const { addMusicItem, addTextItem, updateItem, getTags, state, source } = useLibraryData();
   const insets = useSafeAreaInsets();
 
   const inputRef = useRef<NoteRichTextInputHandle>(null);

@@ -22,7 +22,7 @@ import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { type ResolvedMetadata, resolveUrlMetadata } from '@/lib/library/metadata';
 import type { LinkUploadItem } from '@/lib/library/storage';
 import { generateAutoTags } from '@/lib/tags/autoTags';
@@ -51,7 +51,7 @@ export function NewLinkModal({
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
-  const { addLinkItem, getTags } = useLibrary();
+  const { addLinkItem, getTags } = useLibraryData();
   const insets = useSafeAreaInsets();
   const inputRef = useRef<TextInput>(null);
   const titleInputRef = useRef<TextInput>(null);

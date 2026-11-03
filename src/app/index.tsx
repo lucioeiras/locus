@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import type { LibrarySource, SavedFolder } from '@/lib/library/storage';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
@@ -22,7 +22,7 @@ export default function FolderSelectScreen() {
     isInitialized,
     shouldAutoOpenBoard,
     consumeAutoOpen,
-  } = useLibrary();
+  } = useLibraryData();
 
   const [opening, setOpening] = useState(false);
 

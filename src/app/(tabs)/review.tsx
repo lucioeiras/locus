@@ -30,7 +30,7 @@ import { Button } from '@/components/Button';
 import { ItemCard } from '@/components/cards/ItemCard';
 import { useFloatingTabOverlay } from '@/components/menus/FloatingTabOverlay';
 import { RestoreToast } from '@/components/menus/RestoreToast';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { advanceReviewQueue, createReviewQueue, getReviewSwipeAction } from '@/lib/library/review';
 import { isArchived } from '@/lib/library/archive';
 import { getSourceId, type DeletedItemBackup } from '@/lib/library/storage';
@@ -43,7 +43,7 @@ type ReviewQueueState = { sourceId: string; ids: string[] };
 export default function ReviewScreen() {
   const { colors: themeColors, isDark } = useAppTheme();
   useLocalization();
-  const { source, state, deleteItems, restoreItems } = useLibrary();
+  const { source, state, deleteItems, restoreItems } = useLibraryData();
   const setFloatingTabOverlay = useFloatingTabOverlay();
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();

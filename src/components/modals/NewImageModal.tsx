@@ -27,7 +27,7 @@ import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { TagsBox } from '@/components/TagsBox';
 
 import { LocalizedText } from '@/components/LocalizedText';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { translate, useLocalization } from '@/lib/i18n';
 import type { PickedImageAsset } from '@/lib/library/storage';
 import type { ImageItem } from '@/lib/library/types';
@@ -82,7 +82,7 @@ export function NewImageModal({
   const [autoTags, setAutoTags] = useState<string[]>([]);
   const autoTagsRef = useRef<string[]>([]);
 
-  const { addImage, getTags } = useLibrary();
+  const { addImage, getTags } = useLibraryData();
   const incomingAssets = useMemo(
     () =>
       imageAssets?.length

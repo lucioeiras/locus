@@ -9,7 +9,7 @@ import { ActionFooter } from '@/components/ActionFooter';
 import { Button } from '@/components/Button';
 import { NewFolderModal } from '@/components/modals/NewFolderModal';
 import { FolderTile } from '@/components/organize/FolderTile';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { getTagGroups } from '@/lib/library/organize';
 import { getLibraryFolders, getSourceId, saveLibraryFolders } from '@/lib/library/storage';
 import type { LibraryItem } from '@/lib/library/types';
@@ -26,7 +26,7 @@ type Props = {
 export function AddToFolderModal({ visible, items, onClose, onAdded }: Props) {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
-  const { source, state, updateItems } = useLibrary();
+  const { source, state, updateItems } = useLibraryData();
   const insets = useSafeAreaInsets();
   const storageKey = `locus:folders:${getSourceId(source)}`;
   const [saved, setSaved] = useState<{ key: string; names: string[] } | null>(null);

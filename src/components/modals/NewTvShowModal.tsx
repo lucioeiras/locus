@@ -24,7 +24,7 @@ import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { AddItemModalShell } from '@/components/modals/AddItemModalShell';
 import { TagsBox } from '@/components/TagsBox';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import type { TvShowItem } from '@/lib/library/types';
 import {
   getBackdropUrl,
@@ -60,7 +60,7 @@ export function NewTvShowModal({
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
-  const { addTvShowItem, getTags } = useLibrary();
+  const { addTvShowItem, getTags } = useLibraryData();
   const insets = useSafeAreaInsets();
   const searchInputRef = useRef<TextInput>(null);
   const tagsInputRef = useRef<TextInput>(null);

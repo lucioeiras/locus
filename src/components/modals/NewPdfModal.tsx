@@ -23,7 +23,7 @@ import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { PdfPreview } from '@/components/PdfPreview';
 import { TagsBox } from '@/components/TagsBox';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import type { PickedPdfAsset } from '@/lib/library/storage';
 import type { PdfItem } from '@/lib/library/types';
 import { isGibberishOrMachineId } from '@/lib/tags/autoTags';
@@ -69,7 +69,7 @@ export function NewPdfModal({
   const [autoTags, setAutoTags] = useState<string[]>([]);
   const autoTagsRef = useRef<string[]>([]);
 
-  const { addPdf, getTags } = useLibrary();
+  const { addPdf, getTags } = useLibraryData();
   const insets = useSafeAreaInsets();
 
   const {

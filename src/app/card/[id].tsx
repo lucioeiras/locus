@@ -16,7 +16,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CardDetailContent } from '@/components/card/CardDetailContent';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData, useLibrarySearchActions } from '@/hooks/useLibrary';
 import type { LibraryItemType } from '@/lib/library/types';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -25,7 +25,8 @@ export default function CardDetailScreen() {
   const { colors: themeColors, isDark } = useAppTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { state, selectTag, selectCardType, setSearchQuery, clearSearchTag } = useLibrary();
+  const { state } = useLibraryData();
+  const { selectTag, selectCardType, setSearchQuery, clearSearchTag } = useLibrarySearchActions();
 
   const item = useMemo(() => {
     if (state.status !== 'ready') return null;

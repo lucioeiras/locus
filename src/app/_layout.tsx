@@ -16,7 +16,7 @@ import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import '@/global.css';
-import { LibraryProvider, useLibrary } from '@/hooks/useLibrary';
+import { LibraryProvider, useLibraryData } from '@/hooks/useLibrary';
 import { AppThemeProvider, useAppTheme } from '@/lib/theme';
 import { LocalizationProvider } from '@/lib/i18n';
 
@@ -76,7 +76,7 @@ function RootNavigator() {
       primary: colors.blue,
     },
   };
-  const { isInitialized } = useLibrary();
+  const { isInitialized } = useLibraryData();
   const linkingURL = Linking.useLinkingURL();
 
   useEffect(() => {

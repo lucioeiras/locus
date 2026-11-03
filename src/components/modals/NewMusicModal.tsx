@@ -25,7 +25,7 @@ import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import type { MusicItem } from '@/lib/library/types';
 import {
   formatDuration,
@@ -57,7 +57,7 @@ export function NewMusicModal({
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
-  const { addMusicItem, getTags } = useLibrary();
+  const { addMusicItem, getTags } = useLibraryData();
   const insets = useSafeAreaInsets();
   const searchInputRef = useRef<TextInput>(null);
   const tagsInputRef = useRef<TextInput>(null);

@@ -61,7 +61,10 @@ jest.mock('@/components/modals/NewNoteModal', () => ({
 jest.mock('@/components/modals/NewLinkModal', () => ({
   NewLinkModal: (props: Parameters<typeof mockForm>[0]) => mockForm(props),
 }));
-jest.mock('@/hooks/useLibrary', () => ({ useLibrary: () => ({ source: { kind: mockSource } }) }));
+jest.mock('@/hooks/useLibrary', () => {
+  const hooks = { useLibrary: () => ({ source: { kind: mockSource } }) };
+  return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
+});
 jest.mock('@/lib/library/storage', () => ({
   getSourceId: (source: { kind: string }) => source.kind,
 }));

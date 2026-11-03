@@ -26,7 +26,7 @@ import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
 
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import type { PickedVideoAsset } from '@/lib/library/storage';
 import type { VideoItem } from '@/lib/library/types';
 import { isGibberishOrMachineId } from '@/lib/tags/autoTags';
@@ -126,7 +126,7 @@ export function NewVideoModal({
   const [autoTags, setAutoTags] = useState<string[]>([]);
   const autoTagsRef = useRef<string[]>([]);
 
-  const { addVideo, getTags } = useLibrary();
+  const { addVideo, getTags } = useLibraryData();
   const insets = useSafeAreaInsets();
 
   const {

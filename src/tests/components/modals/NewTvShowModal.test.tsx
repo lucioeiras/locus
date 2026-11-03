@@ -7,9 +7,12 @@ const mockAddTvShowItem = jest.fn();
 const mockSearch = jest.fn();
 const mockDetails = jest.fn();
 
-jest.mock('@/hooks/useLibrary', () => ({
-  useLibrary: () => ({ addTvShowItem: mockAddTvShowItem, getTags: () => [] }),
-}));
+jest.mock('@/hooks/useLibrary', () => {
+  const hooks = {
+    useLibrary: () => ({ addTvShowItem: mockAddTvShowItem, getTags: () => [] }),
+  };
+  return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
+});
 jest.mock('@/lib/movies/tmdb', () => ({
   getBackdropUrl: (path: string) => `backdrop:${path}`,
   getPosterUrl: (path: string) => (path ? `poster:${path}` : ''),

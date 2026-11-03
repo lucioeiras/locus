@@ -23,7 +23,7 @@ import { ReviewCardsSettings } from '@/components/ReviewCardsSettings';
 import { Button } from '@/components/Button';
 import { LinkOpeningSettings } from '@/components/LinkOpeningSettings';
 import { LocalizedText } from '@/components/LocalizedText';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { localLlamaEngine } from '@/lib/ai/localLlamaEngine';
 import type { TagAISettings as AISettings } from '@/lib/ai/tagSettings';
 import { useLocalAI } from '@/lib/ai/useLocalAI';
@@ -36,7 +36,7 @@ import { ARCHIVE_RETENTION_OPTIONS, ARCHIVE_RETENTION_STORAGE_KEY } from '@/lib/
 export default function SettingsScreen() {
   const { colors: themeColors } = useAppTheme();
   const { preference, setPreference, t } = useLocalization();
-  const { currentFolderName, pickAndOpenFolder, refresh } = useLibrary();
+  const { currentFolderName, pickAndOpenFolder, refresh } = useLibraryData();
   const [openingFolder, setOpeningFolder] = useState(false);
   const [archiveRetention, setArchiveRetention] = useState<ArchiveRetentionDays>(0);
   useEffect(() => {

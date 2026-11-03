@@ -17,9 +17,12 @@ jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
-jest.mock('@/hooks/useLibrary', () => ({
-  useLibrary: () => ({ addVideo: mockAddVideo, getTags: () => [] }),
-}));
+jest.mock('@/hooks/useLibrary', () => {
+  const hooks = {
+    useLibrary: () => ({ addVideo: mockAddVideo, getTags: () => [] }),
+  };
+  return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
+});
 jest.mock('@/lib/tags/autoTags', () => ({
   normalizeTag: (tag: string) => tag.toLowerCase().replace(/ /g, '-'),
   generateAutoTagsAsync: jest.fn().mockResolvedValue([]),

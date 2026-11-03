@@ -12,6 +12,6 @@ name: Delete and restore a card
 - longPressOn: 'E2E restore candidate'
 - assertVisible: '1   selected'
 - tapOn: 'Delete selected cards'
-- assertVisible: 'You deleted'
+- assertVisible: 'You deleted 1 card'
 - tapOn: 'Restore deleted cards'
 - assertVisible: 'E2E restore candidate'

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { RefreshCw, X } from 'lucide-react-native';
 import { Button } from './Button';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { useAppTheme } from '@/lib/theme';
 import { TAG_FAILURE_MESSAGES } from '@/lib/ai/tagErrors';
 import type { CardReviewWait } from '@/lib/ai/reviewRateLimit';
@@ -30,7 +30,7 @@ export function ReviewCardsSettings({
 }) {
   const { t } = useLocalization();
   const { colors } = useAppTheme();
-  const { source, state, getTags, updateItems } = useLibrary();
+  const { source, state, getTags, updateItems } = useLibraryData();
   const sourceId = getSourceId(source);
   const latest = useRef({ state, sourceId });
   const mounted = useRef(false);

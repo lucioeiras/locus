@@ -8,14 +8,14 @@ import { NewImageModal } from '@/components/modals/NewImageModal';
 import { NewLinkModal } from '@/components/modals/NewLinkModal';
 import { NewNoteModal } from '@/components/modals/NewNoteModal';
 import { NewPdfModal } from '@/components/modals/NewPdfModal';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { getSourceId } from '@/lib/library/storage';
 import { translate, useLocalization } from '@/lib/i18n';
 import { cardFromPayload } from '@/lib/sharing/incoming';
 
 function ShareBatch({ payloads, clear }: { payloads: SharePayload[]; clear: () => void }) {
   useLocalization();
-  const { source } = useLibrary();
+  const { source } = useLibraryData();
   const [destination] = useState(() => getSourceId(source));
   const wrongSource = destination !== getSourceId(source);
   const cards = useMemo(

@@ -6,14 +6,17 @@ import type { CardReviewResult } from '@/lib/ai/reviewCards';
 
 const mockItems = [{ id: 'one', type: 'note', title: 'Saved note', text: 'Content' }];
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
-jest.mock('@/hooks/useLibrary', () => ({
-  useLibrary: () => ({
-    source: { kind: 'local' },
-    state: { status: 'ready', result: { items: mockItems } },
-    getTags: () => [],
-    updateItems: jest.fn(),
-  }),
-}));
+jest.mock('@/hooks/useLibrary', () => {
+  const hooks = {
+    useLibrary: () => ({
+      source: { kind: 'local' },
+      state: { status: 'ready', result: { items: mockItems } },
+      getTags: () => [],
+      updateItems: jest.fn(),
+    }),
+  };
+  return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
+});
 jest.mock('@/lib/library/storage', () => ({ getSourceId: () => 'local' }));
 jest.mock('@/lib/ai/reviewCards', () => ({ reviewCards: jest.fn() }));
 jest.mock('@/lib/ai/tagSettings', () => ({

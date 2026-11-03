@@ -26,14 +26,17 @@ jest.mock('expo-router', () => {
     useFocusEffect: (callback: () => void | (() => void)) => React.useEffect(callback, [callback]),
   };
 });
-jest.mock('@/hooks/useLibrary', () => ({
-  useLibrary: () => ({
-    source: { kind: 'local', name: 'Test library' },
-    state: mockState,
-    deleteItems: (...args: unknown[]) => mockDeleteItems(...args),
-    restoreItems: (...args: unknown[]) => mockRestoreItems(...args),
-  }),
-}));
+jest.mock('@/hooks/useLibrary', () => {
+  const hooks = {
+    useLibrary: () => ({
+      source: { kind: 'local', name: 'Test library' },
+      state: mockState,
+      deleteItems: (...args: unknown[]) => mockDeleteItems(...args),
+      restoreItems: (...args: unknown[]) => mockRestoreItems(...args),
+    }),
+  };
+  return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
+});
 jest.mock('@/lib/library/storage', () => ({ getSourceId: () => 'test-source' }));
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (callback: (...args: unknown[]) => unknown, ...args: unknown[]) =>

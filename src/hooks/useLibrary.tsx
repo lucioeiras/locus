@@ -1,9 +1,11 @@
+import { LibrarySearchProvider, useLibrarySearch, type LibrarySearchValue } from './librarySearch';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -73,6 +75,8 @@ import type {
   TvShowItem,
   VideoItem,
 } from '@/lib/library/types';
+
+export { useLibrarySearch, useLibrarySearchActions } from './librarySearch';
 
 export type LibraryState =
   | { status: 'loading' }
@@ -206,29 +210,16 @@ export type LibraryContextValue = {
   consumeAutoOpen: () => void;
 };
 
-const LibraryContext = createContext<LibraryContextValue | null>(null);
+export type LibraryDataValue = Omit<LibraryContextValue, keyof LibrarySearchValue>;
+const LibraryContext = createContext<LibraryDataValue | null>(null);
 
 export function LibraryProvider({ children }: { children: React.ReactNode }) {
   const [source, setSourceInternal] = useState<LibrarySource | null>(null);
+  const sourceRef = useRef(source);
+  useLayoutEffect(() => {
+    sourceRef.current = source;
+  }, [source]);
   const [loaded, setLoaded] = useState<{ source: LibrarySource; state: LibraryState } | null>(null);
-  const [searchQuery, setSearchQueryState] = useState('');
-  const [searchTag, setSearchTag] = useState<string | null>(null);
-  const [searchType, setSearchType] = useState<LibraryItemType | null>(null);
-  const setSearchQuery = useCallback((query: string) => {
-    setSearchType(null);
-    setSearchQueryState(query);
-  }, []);
-  const selectTag = useCallback((tag: string) => {
-    setSearchType(null);
-    setSearchQueryState('');
-    setSearchTag(tag);
-  }, []);
-  const clearSearchTag = useCallback(() => setSearchTag(null), []);
-  const selectCardType = useCallback((type: LibraryItemType, label: string) => {
-    setSearchTag(null);
-    setSearchType(type);
-    setSearchQueryState(label);
-  }, []);
   const [refreshing, setRefreshing] = useState(false);
   const [recentFolders, setRecentFolders] = useState<SavedFolder[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -238,6 +229,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   const requestId = useRef(0);
 
   const load = useCallback(async (src: LibrarySource) => {
+    if (sourceRef.current && getSourceId(sourceRef.current) !== getSourceId(src)) return;
     const id = ++requestId.current;
     let state: LibraryState;
     try {
@@ -249,6 +241,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // Retention is optional; unreadable preferences preserve archived cards.
       }
+      if (!sourceRef.current || getSourceId(sourceRef.current) !== getSourceId(src)) return;
       const expiredIds = getExpiredArchivedIds(result.items, retentionDays);
       if (expiredIds.length > 0) {
         await deleteItemsFromLibrary(src, expiredIds);
@@ -258,7 +251,12 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {
       state = { status: 'error', error: e instanceof Error ? e.message : String(e) };
     }
-    if (id === requestId.current) setLoaded({ source: src, state });
+    if (
+      id === requestId.current &&
+      sourceRef.current &&
+      getSourceId(sourceRef.current) === getSourceId(src)
+    )
+      setLoaded({ source: src, state });
   }, []);
 
   useEffect(() => {
@@ -805,7 +803,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     [source, itemsById]
   );
 
-  const value: LibraryContextValue = {
+  const value: LibraryDataValue = {
     source: activeSource,
     setSource,
     state,
@@ -836,13 +834,6 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     setRelatedItems,
     getTags,
     searchItems,
-    searchQuery,
-    setSearchQuery,
-    searchTag,
-    selectTag,
-    clearSearchTag,
-    searchType,
-    selectCardType,
     isInitialized,
     hasSavedSource,
     shouldAutoOpenBoard,
@@ -850,20 +841,27 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <LibraryContext.Provider value={value}>
-      <LibraryAssetContext.Provider
-        value={Platform.OS === 'web' ? null : getLibraryDirectory(activeSource).uri}
-      >
-        {children}
-      </LibraryAssetContext.Provider>
-    </LibraryContext.Provider>
+    <LibrarySearchProvider sourceKey={getSourceId(activeSource)}>
+      <LibraryContext.Provider value={value}>
+        <LibraryAssetContext.Provider
+          value={Platform.OS === 'web' ? null : getLibraryDirectory(activeSource).uri}
+        >
+          {children}
+        </LibraryAssetContext.Provider>
+      </LibraryContext.Provider>
+    </LibrarySearchProvider>
   );
 }
 
-export function useLibrary(): LibraryContextValue {
+export function useLibraryData(): LibraryDataValue {
   const context = useContext(LibraryContext);
   if (!context) {
     throw new Error('useLibrary must be used within a LibraryProvider');
   }
   return context;
+}
+
+/** Compatibility API; data-only consumers should use useLibraryData. */
+export function useLibrary(): LibraryContextValue {
+  return { ...useLibraryData(), ...useLibrarySearch() };
 }

@@ -23,7 +23,7 @@ import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import type { PickedAudioAsset } from '@/lib/library/storage';
 import type { AudioItem } from '@/lib/library/types';
 import { LocalizedText } from '@/components/LocalizedText';
@@ -41,7 +41,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
-  const { addAudio, getTags } = useLibrary();
+  const { addAudio, getTags } = useLibraryData();
   const insets = useSafeAreaInsets();
   const titleInputRef = useRef<TextInput>(null);
   const tagsInputRef = useRef<TextInput>(null);

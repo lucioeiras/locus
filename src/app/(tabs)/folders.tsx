@@ -12,7 +12,7 @@ import {
 } from '@/components/menus/FloatingTabOverlay';
 import { NewFolderModal } from '@/components/modals/NewFolderModal';
 import { FolderTile } from '@/components/organize/FolderTile';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData, useLibrarySearchActions } from '@/hooks/useLibrary';
 import { getTagGroups } from '@/lib/library/organize';
 import { getLibraryFolders, getSourceId, saveLibraryFolders } from '@/lib/library/storage';
 import { translate, useLocalization } from '@/lib/i18n';
@@ -20,7 +20,8 @@ import { translate, useLocalization } from '@/lib/i18n';
 export default function OrganizeScreen() {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
-  const { source, state, setSearchQuery, clearSearchTag, updateItems } = useLibrary();
+  const { source, state, updateItems } = useLibraryData();
+  const { setSearchQuery, clearSearchTag } = useLibrarySearchActions();
   const [saved, setSaved] = useState<{
     source: string;
     names: string[];

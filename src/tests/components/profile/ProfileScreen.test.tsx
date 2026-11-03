@@ -17,16 +17,19 @@ jest.mock('expo-router', () => ({
     push: (...args: unknown[]) => mockPush(...args),
   },
 }));
-jest.mock('@/hooks/useLibrary', () => ({
-  useLibrary: () => ({
-    state: mockState,
-    source: mockSource,
-    currentFolderName: 'Test library',
-    setSearchQuery: mockSearch,
-    clearSearchTag: mockClearTag,
-    refresh: mockRefresh,
-  }),
-}));
+jest.mock('@/hooks/useLibrary', () => {
+  const hooks = {
+    useLibrary: () => ({
+      state: mockState,
+      source: mockSource,
+      currentFolderName: 'Test library',
+      setSearchQuery: mockSearch,
+      clearSearchTag: mockClearTag,
+      refresh: mockRefresh,
+    }),
+  };
+  return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
+});
 jest.mock('@/components/Button', () => ({
   Button: ({
     accessibilityLabel,

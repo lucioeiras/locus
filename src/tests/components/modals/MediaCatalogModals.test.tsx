@@ -19,13 +19,16 @@ const mockTagSession = {
   cancel: jest.fn(),
 };
 
-jest.mock('@/hooks/useLibrary', () => ({
-  useLibrary: () => ({
-    addMovieItem: mockSaveMovie,
-    addTvShowItem: mockSaveShow,
-    getTags: mockGetTags,
-  }),
-}));
+jest.mock('@/hooks/useLibrary', () => {
+  const hooks = {
+    useLibrary: () => ({
+      addMovieItem: mockSaveMovie,
+      addTvShowItem: mockSaveShow,
+      getTags: mockGetTags,
+    }),
+  };
+  return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
+});
 jest.mock('@/lib/ai/useAutoTagSession', () => ({
   useAutoTagSession: () => mockTagSession,
 }));

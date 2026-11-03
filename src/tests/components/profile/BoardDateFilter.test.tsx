@@ -42,23 +42,27 @@ jest.mock('expo-router', () => ({
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn().mockResolvedValue(null),
 }));
-jest.mock('@/hooks/useLibrary', () => ({
-  useLibrary: () => ({
-    state: { status: 'ready', result: { items: mockItems, issues: [], pendingDownloads: 0 } },
-    searchQuery: mockQuery,
-    searchTag: mockTag,
-    searchType: null,
-    setSearchQuery: mockSetQuery,
-    clearSearchTag: mockClearTag,
-    setItemsPinned: (...args: unknown[]) => mockSetItemsPinned(...args),
-    searchItems: ({ type, searchQuery }: { type?: string; searchQuery?: string }) =>
-      mockItems.filter(
-        (item) =>
-          (!type || item.type === type) &&
-          (!searchQuery || ('text' in item && (item.text ?? '').includes(searchQuery)))
-      ),
-  }),
-}));
+jest.mock('@/hooks/useLibrary', () => {
+  const hooks = {
+    useLibrary: () => ({
+      source: { kind: 'local' },
+      state: { status: 'ready', result: { items: mockItems, issues: [], pendingDownloads: 0 } },
+      searchQuery: mockQuery,
+      searchTag: mockTag,
+      searchType: null,
+      setSearchQuery: mockSetQuery,
+      clearSearchTag: mockClearTag,
+      setItemsPinned: (...args: unknown[]) => mockSetItemsPinned(...args),
+      searchItems: ({ type, searchQuery }: { type?: string; searchQuery?: string }) =>
+        mockItems.filter(
+          (item) =>
+            (!type || item.type === type) &&
+            (!searchQuery || ('text' in item && (item.text ?? '').includes(searchQuery)))
+        ),
+    }),
+  };
+  return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
+});
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
