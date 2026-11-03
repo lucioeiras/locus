@@ -428,6 +428,8 @@ const portugueseCatalog = {
   "You can record audio, add notes, to-do's, quotes, links, movies, TV shows, games, PDFs, songs, X posts and Reddit posts, articles, books or YouTube videos":
     'Você pode gravar áudio ou adicionar notas, tarefas, citações, links, filmes, séries, jogos, PDFs, músicas, publicações do X e Reddit, artigos, livros ou vídeos do YouTube',
   'You deleted': 'Você excluiu',
+  'You deleted %{count} card': 'Você excluiu %{count} cartão',
+  'You deleted %{count} cards': 'Você excluiu %{count} cartões',
   'Your Markdown preview will appear here.': 'A prévia do Markdown aparecerá aqui.',
   'completed card(s) have no completion date and are not included in this chart.':
     'cartão(ões) concluído(s) não têm data de conclusão e não aparecem neste gráfico.',
@@ -572,6 +574,7 @@ const portugueseCatalog = {
   'Search TV shows': 'Buscar séries',
   'Search game title...': 'Buscar título do jogo...',
   'Search movie title...': 'Buscar título do filme...',
+  'Search movies': 'Buscar filmes',
   'Search related cards': 'Buscar cartões relacionados',
   'Search song or artist...': 'Buscar música ou artista...',
   'Search song, album, or artist...': 'Buscar música, álbum ou artista...',

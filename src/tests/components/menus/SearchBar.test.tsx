@@ -55,10 +55,11 @@ describe('SearchBar', () => {
 
   it('clears the query', async () => {
     const onChangeText = jest.fn();
-    const { getByLabelText } = await render(
+    const { getByLabelText, getByRole } = await render(
       <SearchBar value="hello" onChangeText={onChangeText} />
     );
-    await fireEvent.press(getByLabelText('Clear search'));
+    expect(getByLabelText('Search cards, tags, notes...').props.value).toBe('hello');
+    await fireEvent.press(getByRole('button', { name: 'Clear search' }));
 
     expect(onChangeText).toHaveBeenCalledWith('');
   });
@@ -83,10 +84,11 @@ describe('SearchBar', () => {
 
   it('localizes both the default and scoped placeholders', async () => {
     setActiveLanguage('pt');
-    const { getByPlaceholderText, rerender } = await render(
+    const { getByPlaceholderText, getByLabelText, rerender } = await render(
       <SearchBar value="" onChangeText={jest.fn()} />
     );
     expect(getByPlaceholderText('Buscar cartões, tags e notas...')).toBeTruthy();
+    expect(getByLabelText('Buscar cartões, tags e notas...')).toBeTruthy();
     await rerender(
       <SearchBar
         value=""

@@ -78,6 +78,22 @@ export function NewTvShowModal({
   const [saving, setSaving] = useState(false);
   const [autoTags, setAutoTags] = useState<string[]>([]);
 
+  const requestRef = useRef(0);
+  const invalidateRequests = useCallback(() => {
+    requestRef.current += 1;
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    searchTimerRef.current = null;
+  }, []);
+
+  useEffect(() => invalidateRequests, [visible, invalidateRequests]);
+  // A parent can hide the form without invoking its close action.
+  const [previousVisible, setPreviousVisible] = useState(visible);
+  if (previousVisible !== visible) {
+    setPreviousVisible(visible);
+    setIsSearching(false);
+    setIsLoadingDetails(false);
+  }
+
   const {
     generate: generateSessionTags,
     status: tagStatus,
@@ -129,33 +145,41 @@ export function NewTvShowModal({
   }, [visible]);
 
   const handleQueryChange = (text: string) => {
+    invalidateRequests();
+    const request = requestRef.current;
+    setIsLoadingDetails(false);
+    setResults([]);
     setQuery(text);
     setSelectedShow(null);
     if (!text.trim()) {
       setResults([]);
       setIsSearching(false);
-      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
       return;
     }
 
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     setIsSearching(true);
     searchTimerRef.current = setTimeout(async () => {
       try {
-        setResults(await searchTmdbTvShows(text.trim()));
+        const found = await searchTmdbTvShows(text.trim());
+        if (request === requestRef.current) setResults(found);
       } catch (error) {
+        if (request !== requestRef.current) return;
         console.warn('TV show search error:', error);
         setResults([]);
       } finally {
-        setIsSearching(false);
+        if (request === requestRef.current) setIsSearching(false);
       }
     }, 350);
   };
 
   const handleSelectShow = async (result: TmdbTvShowResult) => {
+    invalidateRequests();
+    const request = requestRef.current;
+    setIsSearching(false);
     setIsLoadingDetails(true);
     try {
       const details = await getTmdbTvShowDetails(result.id);
+      if (request !== requestRef.current) return;
       setSelectedShow(details);
       const generated = generateAutoTags({
         title: details.name,
@@ -170,17 +194,20 @@ export function NewTvShowModal({
       );
       updateAutoTags(Array.from(new Set([...generated, ...genreTags].filter(Boolean))));
     } catch (error) {
+      if (request !== requestRef.current) return;
       console.warn('Failed to load TV show details:', error);
       Alert.alert(
         translate('Error'),
         error instanceof Error ? error.message : 'Could not fetch TV show details'
       );
     } finally {
-      setIsLoadingDetails(false);
+      if (request === requestRef.current) setIsLoadingDetails(false);
     }
   };
 
   const handleClearSearch = () => {
+    invalidateRequests();
+    setIsLoadingDetails(false);
     setQuery('');
     setResults([]);
     setSelectedShow(null);
@@ -188,8 +215,9 @@ export function NewTvShowModal({
     searchInputRef.current?.focus();
   };
 
-  const handleClose = () => {
-    if (saving) return;
+  const resetAndClose = () => {
+    invalidateRequests();
+    setIsLoadingDetails(false);
     cancelTagGeneration();
     setQuery('');
     setResults([]);
@@ -201,6 +229,10 @@ export function NewTvShowModal({
     setTagInput('');
     setNote('');
     onClose();
+  };
+
+  const handleClose = () => {
+    if (!saving) resetAndClose();
   };
 
   useEffect(() => {
@@ -221,7 +253,7 @@ export function NewTvShowModal({
     cancelTagGeneration();
     setSaving(true);
     try {
-      const details = await getTmdbTvShowDetails(selectedShow.id);
+      const details = selectedShow;
       const finalTags = [...tags];
       const pending = tagInput.replace(/^#/, '').trim();
       if (pending && !finalTags.includes(pending)) finalTags.push(pending);
@@ -256,7 +288,7 @@ export function NewTvShowModal({
           note: note.trim() || undefined,
         }
       );
-      handleClose();
+      resetAndClose();
       onSaved?.(item);
     } catch (error) {
       console.error('Failed to save TV show:', error);

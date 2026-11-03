@@ -165,6 +165,7 @@ export function SearchBar({
                 value={value}
                 onChangeText={onChangeText}
                 placeholder={translate(filters.length > 0 ? 'Search within...' : placeholder)}
+                accessibilityLabel={translate(placeholder)}
                 placeholderTextColor={themeColors.muted}
                 className="min-w-0 flex-1 font-sans text-2xl text-theme-foreground leading-tight"
                 returnKeyType="search"
@@ -181,6 +182,7 @@ export function SearchBar({
                 hitSlop={10}
                 className="p-1.5 rounded-full bg-theme-border items-center justify-center active:opacity-70"
                 accessibilityLabel={translate('Clear search')}
+                accessibilityRole="button"
               >
                 <X size={12} color={themeColors.heading} strokeWidth={2} />
               </Pressable>

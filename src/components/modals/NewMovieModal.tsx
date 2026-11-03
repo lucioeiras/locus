@@ -82,6 +82,22 @@ export function NewMovieModal({
 
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const requestRef = useRef(0);
+  const invalidateRequests = useCallback(() => {
+    requestRef.current += 1;
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    searchTimerRef.current = null;
+  }, []);
+
+  useEffect(() => invalidateRequests, [visible, invalidateRequests]);
+  // A parent can hide the form without invoking its close action.
+  const [previousVisible, setPreviousVisible] = useState(visible);
+  if (previousVisible !== visible) {
+    setPreviousVisible(visible);
+    setIsSearching(false);
+    setIsLoadingDetails(false);
+  }
+
   const {
     generate: generateSessionTags,
     status: tagStatus,
@@ -145,34 +161,41 @@ export function NewMovieModal({
   }, [visible]);
 
   const handleQueryChange = (text: string) => {
+    invalidateRequests();
+    const request = requestRef.current;
+    setIsLoadingDetails(false);
+    setResults([]);
     setQuery(text);
     if (!text.trim()) {
       setResults([]);
       setIsSearching(false);
-      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
       return;
     }
 
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     setIsSearching(true);
 
     searchTimerRef.current = setTimeout(async () => {
       try {
         const found = await searchTmdbMovies(text.trim());
-        setResults(found);
+        if (request === requestRef.current) setResults(found);
       } catch (err) {
+        if (request !== requestRef.current) return;
         console.warn('Movie search error:', err);
         setResults([]);
       } finally {
-        setIsSearching(false);
+        if (request === requestRef.current) setIsSearching(false);
       }
     }, 350);
   };
 
   const handleSelectMovie = async (movieResult: TmdbMovieResult) => {
+    invalidateRequests();
+    const request = requestRef.current;
+    setIsSearching(false);
     setIsLoadingDetails(true);
     try {
       const details = await getTmdbMovieDetails(movieResult.id);
+      if (request !== requestRef.current) return;
       setSelectedMovie(details);
 
       const generated = generateAutoTags({
@@ -208,25 +231,29 @@ export function NewMovieModal({
       const merged = Array.from(new Set([...generated, ...additionalTags].filter(Boolean)));
       updateAutoTags(merged);
     } catch (e) {
+      if (request !== requestRef.current) return;
       console.warn('Failed to load movie details:', e);
       Alert.alert(
         translate('Error'),
         e instanceof Error ? e.message : 'Could not fetch movie details'
       );
     } finally {
-      setIsLoadingDetails(false);
+      if (request === requestRef.current) setIsLoadingDetails(false);
     }
   };
 
   const handleClearSearch = () => {
+    invalidateRequests();
+    setIsLoadingDetails(false);
     setQuery('');
     setResults([]);
     setIsSearching(false);
     searchInputRef.current?.focus();
   };
 
-  const handleClose = () => {
-    if (saving) return;
+  const resetAndClose = () => {
+    invalidateRequests();
+    setIsLoadingDetails(false);
     cancelTagGeneration();
     setQuery('');
     setResults([]);
@@ -238,6 +265,10 @@ export function NewMovieModal({
     setTagInput('');
     setNote('');
     onClose();
+  };
+
+  const handleClose = () => {
+    if (!saving) resetAndClose();
   };
 
   useEffect(() => {
@@ -259,7 +290,7 @@ export function NewMovieModal({
     cancelTagGeneration();
     setSaving(true);
     try {
-      const movieDetails = await getTmdbMovieDetails(selectedMovie.id);
+      const movieDetails = selectedMovie;
       const finalTags = [...tags];
       const pending = tagInput.replace(/^#/, '').trim();
       if (pending && !finalTags.includes(pending)) {
@@ -301,7 +332,7 @@ export function NewMovieModal({
         }
       );
 
-      handleClose();
+      resetAndClose();
       onSaved?.(item);
     } catch (e) {
       console.error('Failed to save movie item:', e);
@@ -417,6 +448,7 @@ export function NewMovieModal({
                   value={query}
                   onChangeText={handleQueryChange}
                   placeholder={translate('Search movie title...')}
+                  accessibilityLabel={translate('Search movies')}
                   placeholderTextColor={themeColors.muted}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -459,6 +491,7 @@ export function NewMovieModal({
                   results.map((item) => (
                     <Pressable
                       key={item.id}
+                      accessibilityRole="button"
                       onPress={() => handleSelectMovie(item)}
                       className="flex-row items-center gap-5 px-8 py-5 border-b border-theme-surface active:bg-theme-surface"
                     >

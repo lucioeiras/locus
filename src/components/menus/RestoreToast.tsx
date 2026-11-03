@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
 type RestoreToastProps = {
@@ -73,16 +72,17 @@ export function RestoreToast({
         bottom: bottomOffset,
         left: 0,
         alignItems: 'center',
+        paddingHorizontal: 16,
       }}
     >
       <View
-        className="relative flex-row items-center gap-32 overflow-hidden rounded-full border border-theme-foreground/10 px-2 py-2"
-        style={{ backgroundColor: colorWithAlpha(themeColors.surface, 'e0') }}
+        className="relative flex-row flex-wrap items-center justify-center gap-3 overflow-hidden rounded-3xl border border-theme-foreground/10 px-2 py-2"
+        style={{ backgroundColor: colorWithAlpha(themeColors.surface, 'e0'), maxWidth: '100%' }}
       >
-        <Text className="pl-2 font-sans-medium text-base text-theme-body ml-2">
-          <LocalizedText>You deleted </LocalizedText>
-          <Text className="font-sans-bold text-theme-foreground">{count}</Text>{' '}
-          {count === 1 ? 'card' : 'cards'}
+        <Text className="px-2 font-sans-medium text-base text-theme-body" style={{ flexShrink: 1 }}>
+          {translate(count === 1 ? 'You deleted %{count} card' : 'You deleted %{count} cards', {
+            count,
+          })}
         </Text>
 
         <Button
