@@ -114,7 +114,7 @@ export function FolderTile({
           accessibilityLabel={
             highlighted ? `Remove ${title} from highlights` : `Highlight ${title}`
           }
-          className={`absolute right-10 top-[104px] h-9 w-9 items-center justify-center rounded-full p-1.5 ${highlighted ? ' bg-theme-foreground' : ' bg-theme-raised'}`}
+          className={`absolute right-10 top-[104px] h-9 w-9 items-center justify-center rounded-2xl p-1.5 ${highlighted ? ' bg-theme-foreground' : ' bg-theme-raised'}`}
         >
           <Text
             className={`text-xl leading-tight ${highlighted ? 'text-theme-canvas' : 'text-theme-secondary'}`}

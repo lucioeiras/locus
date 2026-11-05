@@ -5,7 +5,7 @@ export type PreparedTagImage = { data: string; mimeType: 'image/jpeg' };
 export { TagProviderError } from './tagErrors';
 export type ExternalTagError = TagFailureCode;
 
-export async function requestProviderTags(params: {
+export async function requestProviderJSON(params: {
   provider: AIProvider;
   model: string;
   apiKey: string;
@@ -162,3 +162,6 @@ export async function requestProviderTags(params: {
     throw new TagProviderError('response');
   }
 }
+
+// Compatibility for existing tag generation callers.
+export const requestProviderTags = requestProviderJSON;

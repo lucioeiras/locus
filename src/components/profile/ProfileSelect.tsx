@@ -28,7 +28,7 @@ export function ProfileSelect({ label, value, options, onSelect, align = 'left' 
         onPress={() => setOpen((current) => !current)}
         onAccessibilityEscape={() => setOpen(false)}
         hitSlop={{ top: 5, bottom: 5 }}
-        className="h-[42px] flex-row items-center gap-2 rounded-full border border-theme-raised px-4"
+        className="h-[42px] flex-row items-center gap-2 rounded-2xl border border-theme-raised px-4"
       >
         <Text className="font-sans-medium text-sm text-theme-body">
           {translate(options.find((o) => o.value === value)?.label ?? value)}

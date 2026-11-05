@@ -76,9 +76,8 @@ export function EntertainmentTabs({
           selected={selectedType === tab.id}
           onPress={() => onSelect(tab.id)}
           size="small"
-          variant={selectedType === tab.id ? 'primary' : 'secondary'}
-          backgroundColor={themeColors.foreground}
-          contentColor={selectedType === tab.id ? themeColors.inverse : themeColors.foreground}
+          variant="secondary"
+          selectedColor={selectedType === tab.id ? themeColors.foreground : undefined}
           text={translate(tab.label)}
           icon={tab.icon}
         />

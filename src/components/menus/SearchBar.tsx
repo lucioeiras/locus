@@ -88,7 +88,7 @@ export function SearchBar({
     >
       <View className="mx-4 my-3 w-auto flex-row items-center gap-3">
         <View
-          className="flex-1 rounded-full"
+          className="flex-1 rounded-2xl"
           style={{
             shadowColor: '#A1A1AA',
             shadowOffset: { width: 0, height: 4 },
@@ -98,7 +98,7 @@ export function SearchBar({
           }}
         >
           <View
-            className="h-full flex-row items-center overflow-hidden rounded-full border border-theme-foreground/15 px-6 py-4 gap-4"
+            className="h-full flex-row items-center overflow-hidden rounded-2xl border border-theme-foreground/15 px-6 py-4 gap-4"
             style={{ backgroundColor: colorWithAlpha(themeColors.canvas, '33') }}
           >
             <BlurView
@@ -145,8 +145,11 @@ export function SearchBar({
                       kind: translate(filter.kind),
                       label: filter.label,
                     })}
-                    className={`max-w-full flex-row items-center gap-1.5 rounded-full px-3 py-1.5 active:opacity-70 ${status ? '' : isTag ? 'bg-blue-500/15' : isDate ? 'bg-amber-500/15' : 'bg-violet-500/15'}`}
-                    style={status ? { backgroundColor: `${status.color}26` } : undefined}
+                    className="max-w-full flex-row items-center gap-1.5 rounded-2xl border px-3 py-1.5 active:opacity-70"
+                    style={{
+                      backgroundColor: colorWithAlpha(iconColor, '1F'),
+                      borderColor: colorWithAlpha(iconColor, '66'),
+                    }}
                   >
                     <Icon size={16} color={iconColor} strokeWidth={2} />
                     <Text
@@ -166,7 +169,7 @@ export function SearchBar({
                 onChangeText={onChangeText}
                 placeholder={translate(filters.length > 0 ? 'Search within...' : placeholder)}
                 accessibilityLabel={translate(placeholder)}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.body}
                 className="min-w-0 flex-1 font-sans text-2xl text-theme-foreground leading-tight"
                 returnKeyType="search"
                 multiline={false}
@@ -180,7 +183,7 @@ export function SearchBar({
               <Pressable
                 onPress={handleClear}
                 hitSlop={10}
-                className="p-1.5 rounded-full bg-theme-border items-center justify-center active:opacity-70"
+                className="p-1.5 rounded-2xl bg-theme-border items-center justify-center active:opacity-70"
                 accessibilityLabel={translate('Clear search')}
                 accessibilityRole="button"
               >

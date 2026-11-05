@@ -308,7 +308,7 @@ export function TagsBox({
             onPress={priorityTag.onPress}
             accessibilityRole={priorityTag.onPress ? 'button' : undefined}
             accessibilityLabel={priorityTag.accessibilityLabel ?? priorityTag.label}
-            className="flex-row items-center gap-1.5 rounded-full px-3 py-1 active:opacity-70"
+            className="flex-row items-center gap-1.5 rounded-2xl px-3 py-1 active:opacity-70"
             style={{ backgroundColor: `${priorityTagStyles[priorityTag.tone].containerColor}26` }}
           >
             <PriorityTagIcon
@@ -333,7 +333,7 @@ export function TagsBox({
             accessibilityLabel={translate('Search %{type} cards', {
               type: translate(cardTypeTag.label),
             })}
-            className="flex-row items-center gap-2 rounded-full bg-theme-muted/15 px-3 py-1 active:opacity-70"
+            className="flex-row items-center gap-2 rounded-2xl bg-theme-muted/15 px-3 py-1 active:opacity-70"
           >
             <CardTypeIcon
               size={12}
@@ -370,7 +370,7 @@ export function TagsBox({
               delayLongPress={250}
               accessibilityRole="button"
               accessibilityLabel={isFolder ? `Folder ${tag}` : `Tag ${tag}`}
-              className={`flex-row items-center gap-2 rounded-full px-3 py-1 active:opacity-70 ${
+              className={`flex-row items-center gap-2 rounded-2xl px-3 py-1 active:opacity-70 ${
                 isFolder ? 'bg-violet-500/15' : isAuto ? 'bg-theme-muted/15' : 'bg-blue-500/15'
               }`}
             >

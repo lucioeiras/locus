@@ -18,7 +18,7 @@ export default function TabLayout() {
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: themeColors.foreground, // tailwind blue-500
-          tabBarInactiveTintColor: themeColors.strongBorder, // tailwind zinc-500
+          tabBarInactiveTintColor: themeColors.body,
           tabBarBackground: () => <ProgressiveBlur height={160} darkLayerOpacity={0.9} />,
           tabBarStyle: {
             position: 'absolute',

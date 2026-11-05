@@ -6,6 +6,7 @@ import {
 } from '@/lib/library/storage';
 import { parseItem } from '@/lib/library/parse';
 import type { ArticleItem } from '@/lib/library/types';
+import { articleContentId } from '@/lib/library/articleSummary';
 const mockFiles = new Map<string, string>();
 let mockWriteFailure: ((name: string, text: string) => boolean) | undefined;
 
@@ -65,6 +66,74 @@ const original = {
   progressStatus: 'want',
 };
 const read = () => JSON.parse(mockFiles.get('book.json')!);
+
+it('persists an article summary alongside its Markdown and preserves unrelated fields', async () => {
+  const raw = {
+    ...original,
+    id: 'article',
+    type: 'article',
+    url: 'https://example.com',
+    thumbnail: 'image.jpg',
+    origin: 'example.com',
+    readingContentFile: 'article.md',
+    readingContentVersion: 5,
+    tags: ['manual'],
+  };
+  mockFiles.set('article.json', JSON.stringify(raw));
+  mockFiles.set('article.md', 'Full article text');
+  const summary = {
+    language: 'en' as const,
+    contentId: articleContentId('Full article text'),
+    points: ['First', 'Second', 'Third'],
+  };
+  await updateItemInLibrary(
+    source,
+    'article',
+    { aiSummary: summary },
+    { article: { url: raw.url, contentId: summary.contentId } }
+  );
+  expect(JSON.parse(mockFiles.get('article.json')!)).toMatchObject({
+    aiSummary: summary,
+    tags: ['manual'],
+    readingContentFile: 'article.md',
+  });
+  expect(mockFiles.get('article.md')).toBe('Full article text');
+});
+
+it('rejects stale summaries and cancelled writes without changing existing data', async () => {
+  const raw = {
+    ...original,
+    id: 'article',
+    type: 'article',
+    url: 'https://example.com',
+    thumbnail: 'image.jpg',
+    readingContentFile: 'article.md',
+    readingContentVersion: 5,
+  };
+  const json = JSON.stringify(raw);
+  mockFiles.set('article.json', json);
+  mockFiles.set('article.md', 'Changed article');
+  await expect(
+    updateItemInLibrary(
+      source,
+      'article',
+      {
+        aiSummary: {
+          language: 'en',
+          contentId: articleContentId('Old article'),
+          points: ['a', 'b', 'c'],
+        },
+      },
+      { article: { url: raw.url, contentId: articleContentId('Old article') } }
+    )
+  ).rejects.toThrow('Article content changed');
+  const controller = new AbortController();
+  controller.abort();
+  await expect(
+    updateItemInLibrary(source, 'article', { note: 'cancelled' }, { signal: controller.signal })
+  ).rejects.toThrow();
+  expect(mockFiles.get('article.json')).toBe(json);
+});
 beforeEach(() => {
   mockFiles.clear();
   mockFiles.set('book.json', JSON.stringify(original));

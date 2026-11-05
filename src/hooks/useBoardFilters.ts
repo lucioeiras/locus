@@ -84,21 +84,23 @@ export function useBoardFilters({
     showArchived;
 
   const handleTypeFilter = useCallback(
-    (type: LibraryItemType) => {
+    (type: LibraryItemType | null) => {
       if (searchType) setSearchQuery('');
-      setSelectedType(activeType === type ? null : { type, folderId });
+      setSelectedType(type && activeType !== type ? { type, folderId } : null);
     },
     [activeType, folderId, searchType, setSearchQuery]
   );
 
   const handleStatusFilter = useCallback(
-    (status: MediaProgressStatus) => {
+    (status: MediaProgressStatus | null) => {
       const targetFolderId =
         activeFolderKind === 'status' ? `${sourceKey}::${activityToken ?? ''}` : folderId;
       if (activeFolderKind === 'status') {
         router.setParams({ folderKind: '', folderKey: '' });
       }
-      setSelectedStatus(activeStatus === status ? null : { status, folderId: targetFolderId });
+      setSelectedStatus(
+        status && activeStatus !== status ? { status, folderId: targetFolderId } : null
+      );
     },
     [activeFolderKind, activeStatus, activityToken, folderId, sourceKey]
   );

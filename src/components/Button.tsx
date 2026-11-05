@@ -22,6 +22,7 @@ type ButtonProps = {
   size?: 'default' | 'small';
   variant?: 'primary' | 'secondary';
   backgroundColor?: string;
+  selectedColor?: string;
   contentColor?: string;
   shadowColor?: string;
   shadowOpacity?: number;
@@ -42,6 +43,7 @@ export function Button({
   size,
   variant = 'secondary',
   backgroundColor,
+  selectedColor,
   contentColor,
   shadowColor,
   shadowOpacity = 0,
@@ -54,7 +56,9 @@ export function Button({
   const { colors: themeColors, isDark } = useAppTheme();
   const inheritedSize = useContext(ButtonSizeContext);
   const foreground =
-    contentColor ?? (variant === 'primary' ? themeColors.canvas : themeColors.foreground);
+    selectedColor && selected
+      ? selectedColor
+      : (contentColor ?? (variant === 'primary' ? themeColors.canvas : themeColors.foreground));
   const isSmall = (size ?? inheritedSize) === 'small';
   const iconElement = isValidElement<{ size?: number; color?: string }>(icon) ? icon : undefined;
   const normalizedIcon =
@@ -67,7 +71,7 @@ export function Button({
 
   return (
     <View
-      className="rounded-full"
+      className="rounded-2xl"
       style={{
         flexGrow: 0,
         flexShrink: 0,
@@ -82,11 +86,16 @@ export function Button({
       <Pressable
         onPress={onPress}
         disabled={disabled}
-        className={`flex-row items-center justify-center overflow-hidden rounded-full active:opacity-80 disabled:opacity-50 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : 'px-6 py-4') : isSmall ? 'p-3' : 'p-4'} ${variant === 'secondary' && 'border border-theme-raised'}`}
+        className={`flex-row items-center justify-center overflow-hidden rounded-2xl active:opacity-80 disabled:opacity-50 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : 'px-6 py-4') : isSmall ? 'p-3' : 'p-4'} ${variant === 'secondary' && 'border border-theme-raised'}`}
         style={
-          variant === 'primary'
-            ? { backgroundColor: backgroundColor ?? themeColors.foreground }
-            : undefined
+          selectedColor && selected
+            ? {
+                backgroundColor: colorWithAlpha(selectedColor, '1F'),
+                borderColor: colorWithAlpha(selectedColor, '66'),
+              }
+            : variant === 'primary'
+              ? { backgroundColor: backgroundColor ?? themeColors.foreground }
+              : undefined
         }
         accessibilityRole={accessibilityRole}
         accessibilityLabel={accessibilityLabel}
@@ -95,7 +104,7 @@ export function Button({
           ...(selected === undefined ? {} : { selected }),
         }}
       >
-        {variant === 'secondary' && (
+        {variant === 'secondary' && !(selectedColor && selected) && (
           <>
             <BlurView
               intensity={48}
@@ -117,7 +126,7 @@ export function Button({
                 right: 0,
                 bottom: 0,
                 left: 0,
-                borderRadius: 999,
+                borderRadius: 16,
                 backgroundColor: colorWithAlpha(themeColors.canvas, '33'),
               }}
             />

@@ -126,7 +126,7 @@ export function TvShowSeasons({
                           progressStatus: nextStatus,
                         })
                       }
-                      className="flex-row items-center gap-1 rounded-full px-2.5 py-1 active:opacity-70"
+                      className="flex-row items-center gap-1 rounded-2xl px-2.5 py-1 active:opacity-70"
                       style={{ backgroundColor: `${statusTag.color}26` }}
                       hitSlop={4}
                     >

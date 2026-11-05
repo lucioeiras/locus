@@ -39,6 +39,8 @@ Em jogos com status **Playing**, a ação de registrar sessão de jogo salva uma
 
 Os metadados externos dependem da disponibilidade dos serviços e, em alguns casos, de chaves de API. Os itens já salvos continuam disponíveis na biblioteca local.
 
+Nos detalhes de artigos, **Resumo da IA** apresenta de 3 a 5 pontos no idioma do aplicativo. Com IA local disponível ou IA externa configurada, o resumo é gerado automaticamente ao abrir os detalhes e salvo no JSON do cartão para consulta offline, mesmo após desligar a IA. O app reutiliza o texto do modo de leitura ou busca e extrai a página quando necessário. No modo externo, esse conteúdo é enviado ao provedor escolhido e pode consumir créditos; falhas permitem tentar novamente sem bloquear o artigo. Alterações no conteúdo ou no idioma exigem um novo resumo.
+
 ## Armazenamento da biblioteca
 
 Cada item é um arquivo `<id>.json` na raiz da biblioteca. Notas e o conteúdo extraído de artigos ficam em arquivos Markdown `<id>.md` ao lado do JSON correspondente; o JSON guarda os metadados e a referência ao conteúdo. Arquivos de mídia locais ficam em `images/` e `pdfs/`; os itens apontam para eles com caminhos relativos, como `images/capa.jpg`. As pastas personalizadas também são gravadas na biblioteca, em `.locus-folders.json`.

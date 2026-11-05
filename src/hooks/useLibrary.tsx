@@ -189,7 +189,8 @@ export type LibraryContextValue = {
   restoreItems: (backups: DeletedItemBackup[]) => Promise<void>;
   updateItem: (
     itemId: string,
-    updates: Partial<import('@/lib/library/types').LibraryItem>
+    updates: Partial<import('@/lib/library/types').LibraryItem>,
+    guard?: import('@/lib/library/storage').ItemUpdateGuard
   ) => Promise<import('@/lib/library/types').LibraryItem>;
   updateItems: (
     updates: { itemId: string; updates: Partial<LibraryItem> }[]
@@ -654,9 +655,13 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateItem = useCallback(
-    async (itemId: string, updates: Partial<import('@/lib/library/types').LibraryItem>) => {
+    async (
+      itemId: string,
+      updates: Partial<import('@/lib/library/types').LibraryItem>,
+      guard?: import('@/lib/library/storage').ItemUpdateGuard
+    ) => {
       const targetSource = source ?? { kind: 'local', name: 'App Library' };
-      const updated = await updateItemInLibrary(targetSource, itemId, updates);
+      const updated = await updateItemInLibrary(targetSource, itemId, updates, guard);
 
       setLoaded((prev) => {
         if (

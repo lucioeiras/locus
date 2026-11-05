@@ -7,7 +7,6 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   TextInput,
@@ -15,8 +14,10 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ActionFooter } from '@/components/ActionFooter';
+import { Button } from '@/components/Button';
 import { LogCalendarGrid } from '@/components/activity/LogCalendarGrid';
-import { monthFromKey } from '@/components/books/bookLogDates';
+import { localDateKey, monthFromKey } from '@/components/books/bookLogDates';
 import type { GamePlayLog } from '@/lib/library/types';
 import { LocalizedText } from '@/components/LocalizedText';
 import { parseDayKey } from '@/lib/library/activity';
@@ -63,6 +64,10 @@ export function GameLogModal({
     try {
       if (!parseDayKey(date)) {
         setError(translate('Choose a valid date.'));
+        return;
+      }
+      if (date > localDateKey(new Date())) {
+        setError(translate('Choose a date that is not in the future.'));
         return;
       }
       await onSave(date, note.trim(), existingLog);
@@ -116,7 +121,7 @@ export function GameLogModal({
         <View className="flex-1" style={{ paddingTop: Math.max(insets.top, 16) }}>
           <ScrollView
             className="flex-1"
-            contentContainerStyle={{ paddingTop: 20, paddingBottom: 40 }}
+            contentContainerStyle={{ paddingTop: 20, paddingBottom: 120 }}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
@@ -172,53 +177,41 @@ export function GameLogModal({
             )}
           </ScrollView>
 
-          <View className="flex-row border-t border-theme-raised bg-theme-canvas">
-            <Pressable
+          <ActionFooter bottomInset={insets.bottom} buttonSize="small" overlay>
+            <Button
+              accessibilityLabel={translate('Cancel')}
               onPress={close}
               disabled={saving}
-              accessibilityRole="button"
-              accessibilityLabel={translate('Cancel')}
-              className="flex-1 flex-row items-center justify-center gap-3 border-r border-theme-raised pt-6 active:bg-theme-surface"
-              style={{ paddingBottom: Math.max(insets.bottom, 24) }}
-            >
-              <X size={20} color={themeColors.foreground} strokeWidth={2} />
-              <Text className="font-sans-bold text-lg text-theme-foreground">
-                <LocalizedText>Cancel</LocalizedText>
-              </Text>
-            </Pressable>
+              icon={<X size={20} color={themeColors.foreground} strokeWidth={2} />}
+              text={translate('Cancel')}
+            />
             {existingLog && (
-              <Pressable
+              <Button
+                accessibilityLabel={translate('Remove play log')}
                 onPress={confirmDelete}
                 disabled={saving}
-                accessibilityRole="button"
-                accessibilityLabel={translate('Remove play log')}
-                className="flex-1 flex-row items-center justify-center gap-3 border-r border-theme-raised pt-6 active:bg-theme-surface"
-                style={{ paddingBottom: Math.max(insets.bottom, 24) }}
-              >
-                <Trash2 size={20} color={themeColors.red} />
-                <Text className="font-sans-semibold text-lg text-theme-pink">
-                  <LocalizedText>Remove</LocalizedText>
-                </Text>
-              </Pressable>
+                icon={<Trash2 size={20} color={themeColors.red} />}
+                contentColor={themeColors.red}
+                text={translate('Remove')}
+              />
             )}
-            <Pressable
-              onPress={save}
-              disabled={saving}
-              accessibilityRole="button"
+            <Button
               accessibilityLabel={translate('Save play log')}
-              className="flex-1 flex-row items-center justify-center gap-3 pt-6 active:bg-theme-surface"
-              style={{ paddingBottom: Math.max(insets.bottom, 24) }}
-            >
-              {saving ? (
-                <ActivityIndicator size={20} color="#F59E0B" />
-              ) : (
-                <Check size={20} color="#F59E0B" strokeWidth={2} />
-              )}
-              <Text className="font-sans-semibold text-lg text-theme-amber">
-                <LocalizedText>Save log</LocalizedText>
-              </Text>
-            </Pressable>
-          </View>
+              onPress={() => void save()}
+              disabled={saving}
+              variant="primary"
+              backgroundColor={themeColors.amber}
+              contentColor={themeColors.inverse}
+              icon={
+                saving ? (
+                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                ) : (
+                  <Check size={20} color={themeColors.inverse} strokeWidth={2} />
+                )
+              }
+              text={translate('Save log')}
+            />
+          </ActionFooter>
         </View>
       </KeyboardAvoidingView>
     </Modal>

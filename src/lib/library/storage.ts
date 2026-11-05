@@ -1,3 +1,4 @@
+import { assertRequestActive } from '@/lib/cancellation';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 
@@ -6,6 +7,7 @@ import { coordinateLibraryOperation } from './operations';
 import { mapLimited, mapSettledLimited } from './concurrency';
 import { createReloadCoordinator } from './reloads';
 import { parseArticleMarkdown, serializeArticleMarkdown } from './articleMarkdown';
+import { articleContentId, articleSummaryText } from './articleSummary';
 import { TRACKABLE_TYPES } from './activity';
 import { normalizeRelatedIds } from './related';
 import { parseAudioWaveform } from './audioWaveform';
@@ -1970,11 +1972,18 @@ export async function deleteItemFromLibrary(source: LibrarySource, itemId: strin
 /**
  * Updates an existing card's JSON file in the library folder and returns the resolved item.
  */
+export type ItemUpdateGuard = {
+  signal?: AbortSignal;
+  article?: { url: string; contentId: string };
+};
+
 async function updateItemUnqueued(
   source: LibrarySource,
   itemId: string,
-  updates: Partial<LibraryItem>
+  updates: Partial<LibraryItem>,
+  guard?: ItemUpdateGuard
 ): Promise<LibraryItem> {
+  assertRequestActive(guard?.signal);
   const root = getLibraryDirectory(source);
   if (!root.exists) {
     throw new Error('Library directory not found');
@@ -1987,6 +1996,20 @@ async function updateItemUnqueued(
 
   const text = await jsonFile.text();
   const rawItem = JSON.parse(text);
+
+  if (guard?.article) {
+    const parsed = parseItem(rawItem);
+    if (parsed.type !== 'article' || parsed.url !== guard.article.url)
+      throw new Error('Article changed');
+    let blocks = parsed.readingContent;
+    if (parsed.readingContentFile) {
+      const markdown = new File(root, parsed.readingContentFile);
+      blocks = markdown.exists ? parseArticleMarkdown(await markdown.text()) : undefined;
+    }
+    if (articleContentId(articleSummaryText(blocks)) !== guard.article.contentId)
+      throw new Error('Article content changed');
+  }
+  assertRequestActive(guard?.signal);
 
   const now = new Date().toISOString();
   const updatedRaw = {
@@ -2084,7 +2107,12 @@ async function updateItemUnqueued(
   }
 
   const jsonText = JSON.stringify(updatedRaw, null, 2);
-
+  if (guard) {
+    // Do not overwrite edits or resurrect a card removed while reading its content.
+    if (!jsonFile.exists || (await jsonFile.text()) !== text)
+      throw new Error('Card changed during update');
+    assertRequestActive(guard.signal);
+  }
   jsonFile.write(jsonText);
 
   // Update SQLite cache
@@ -2115,10 +2143,11 @@ type FileSnapshot = { file: File; existed: boolean; text?: string };
 export function updateItemInLibrary(
   source: LibrarySource,
   itemId: string,
-  updates: Partial<LibraryItem>
+  updates: Partial<LibraryItem>,
+  guard?: ItemUpdateGuard
 ): Promise<LibraryItem> {
   return coordinateLibraryOperation(getLibraryOperationKey(source), async () => {
-    const items = await updateItemsUnqueued(source, [{ itemId, updates }]);
+    const items = await updateItemsUnqueued(source, [{ itemId, updates }], guard);
     return items[0];
   });
 }
@@ -2134,7 +2163,8 @@ export function updateItemsInLibrary(
 
 async function updateItemsUnqueued(
   source: LibrarySource,
-  updates: LibraryItemUpdate[]
+  updates: LibraryItemUpdate[],
+  guard?: ItemUpdateGuard
 ): Promise<LibraryItem[]> {
   if (updates.length === 0) return [];
   const root = getLibraryDirectory(source);
@@ -2167,7 +2197,7 @@ async function updateItemsUnqueued(
   try {
     const updated: LibraryItem[] = [];
     for (const { itemId, updates: itemUpdates } of updates) {
-      updated.push(await updateItemUnqueued(source, itemId, itemUpdates));
+      updated.push(await updateItemUnqueued(source, itemId, itemUpdates, guard));
     }
     return updated;
   } catch (error) {

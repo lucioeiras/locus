@@ -1,3 +1,4 @@
+import { parseArticleSummary } from './articleSummary';
 import { decodeHTML } from 'entities';
 import { TRACKABLE_TYPES, validDate, parseDayKey } from './activity';
 import {
@@ -95,6 +96,9 @@ export function parseItem(raw: unknown): LibraryItem {
     delete item.progressStatus;
   }
   if (item.type === 'article') {
+    const summary = parseArticleSummary(item.aiSummary);
+    if (summary) item.aiSummary = summary;
+    else delete item.aiSummary;
     if (item.readingContentFile !== `${id}.md`) delete item.readingContentFile;
     if (typeof item.author === 'string' && item.author.trim()) {
       item.author = decodeHTML(item.author.trim().slice(0, 500));

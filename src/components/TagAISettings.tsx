@@ -143,7 +143,7 @@ export function TagAISettings({
         <>
           <Text className="font-sans text-base leading-relaxed text-theme-secondary">
             {t(
-              'External AI automatically sends card text, selected images and reference tags to your provider and may consume API credits. Settings are saved automatically when the model and API key are filled in.'
+              'External AI automatically sends card text, selected images and reference tags to your provider, including article content for automatic summaries, and may consume API credits. Settings are saved automatically when the model and API key are filled in.'
             )}
           </Text>
           <Text className="font-sans text-sm leading-relaxed text-theme-secondary">

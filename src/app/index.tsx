@@ -116,7 +116,7 @@ export default function FolderSelectScreen() {
         <Pressable
           onPress={handlePickFolder}
           disabled={opening}
-          className="w-full max-w-80 py-3 flex-row items-center justify-center gap-2 bg-theme-foreground rounded-full mt-8"
+          className="w-full max-w-80 py-3 flex-row items-center justify-center gap-2 bg-theme-foreground rounded-2xl mt-8"
         >
           {opening ? (
             <ActivityIndicator size={20} color={themeColors.inverse} />

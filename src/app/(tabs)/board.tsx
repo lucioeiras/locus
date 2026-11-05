@@ -155,7 +155,6 @@ export default function BoardScreen() {
     sourceKey: getSourceId(source),
   });
   const [archiveRetentionDays, setArchiveRetentionDays] = useState<ArchiveRetentionDays>(0);
-  const typeFilterScrollOffsetRef = useRef(0);
   useEffect(() => {
     AsyncStorage.getItem(ARCHIVE_RETENTION_STORAGE_KEY)
       .then((stored) => {
@@ -344,7 +343,6 @@ export default function BoardScreen() {
           onSelectStatus={handleStatusFilter}
           showArchived={showArchived}
           onToggleArchived={() => setShowArchived((value) => !value)}
-          scrollOffsetRef={typeFilterScrollOffsetRef}
         />
         {showArchived && (
           <Text className="mx-4 mt-5 text-center font-sans text-sm text-theme-secondary">
@@ -466,7 +464,7 @@ export default function BoardScreen() {
               clearFolderFilter();
               clearDateFilter();
             }}
-            className="mt-6 rounded-full bg-theme-raised px-5 py-2.5 active:opacity-80"
+            className="mt-6 rounded-2xl bg-theme-raised px-5 py-2.5 active:opacity-80"
           >
             <Text className="font-sans-medium text-sm text-theme-heading">
               <LocalizedText>Clear filters</LocalizedText>
@@ -483,7 +481,7 @@ export default function BoardScreen() {
       >
         <Pressable
           onPress={() => router.push('/add')}
-          className="mt-8 flex-row items-center justify-center gap-2 rounded-full bg-theme-foreground px-5 py-3"
+          className="mt-8 flex-row items-center justify-center gap-2 rounded-2xl bg-theme-foreground px-5 py-3"
         >
           <Plus size={18} color={themeColors.inverse} />
           <Text className="font-sans-semibold text-base text-theme-inverse">
@@ -651,7 +649,7 @@ export default function BoardScreen() {
             <Centered title={translate("Couldn't open the library")} message={state.error}>
               <Pressable
                 onPress={goBack}
-                className="mt-6 rounded-full bg-theme-raised px-5 py-2.5 active:opacity-80"
+                className="mt-6 rounded-2xl bg-theme-raised px-5 py-2.5 active:opacity-80"
               >
                 <Text className="font-sans-medium text-sm text-theme-heading">
                   <LocalizedText>Choose another folder</LocalizedText>

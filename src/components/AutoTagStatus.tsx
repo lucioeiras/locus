@@ -57,7 +57,7 @@ export function AutoTagStatus({ status }: { status: TagGenerationStatus }) {
         accessibilityLabel={t('Generating tags...')}
         accessibilityState={{ busy: true }}
         pointerEvents="none"
-        className="max-w-full flex-row items-center gap-2 rounded-full bg-theme-muted/15 px-3 py-1"
+        className="max-w-full flex-row items-center gap-2 rounded-2xl bg-theme-muted/15 px-3 py-1"
         style={{
           opacity: reduceMotion
             ? 1

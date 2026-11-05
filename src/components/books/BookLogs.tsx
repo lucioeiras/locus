@@ -47,6 +47,7 @@ export function BookLogs({
   const [formSession, setFormSession] = useState(0);
   const [logToEdit, setLogToEdit] = useState<BookReadingLog>();
   const [noteToEdit, setNoteToEdit] = useState<string>();
+  const [newLogDate, setNewLogDate] = useState<string>();
   const [selectedLogDate, setSelectedLogDate] = useState<string | null>(null);
 
   return (
@@ -133,6 +134,7 @@ export function BookLogs({
           selectedDate={selectedLogDate ?? undefined}
           onChangeMonth={setCalendarMonth}
           onPressDate={(key) => {
+            if (key > localDateKey(new Date())) return;
             const dayLogs = logs.filter((log) => log.date === key);
             setSelectedLogDate(key);
             if (dayLogs.length > 0) {
@@ -141,6 +143,12 @@ export function BookLogs({
               )[0];
               setLogToEdit(targetLog);
               setNoteToEdit(targetLog.noteId ? getNoteText(targetLog.noteId) : undefined);
+              setFormSession((session) => session + 1);
+              setFormOpen(true);
+            } else if (!readOnly && key <= localDateKey(new Date())) {
+              setLogToEdit(undefined);
+              setNoteToEdit(undefined);
+              setNewLogDate(key);
               setFormSession((session) => session + 1);
               setFormOpen(true);
             }
@@ -152,6 +160,7 @@ export function BookLogs({
         key={formSession}
         visible={formOpen}
         book={book}
+        initialDate={newLogDate}
         latestPage={latest?.page}
         existingLog={logToEdit}
         initialNote={noteToEdit}

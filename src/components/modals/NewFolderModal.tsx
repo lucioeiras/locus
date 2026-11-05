@@ -130,7 +130,7 @@ export function NewFolderModal({ visible, onClose, onCreate }: NewFolderModalPro
                 <Pressable
                   onPress={() => setName('')}
                   hitSlop={10}
-                  className="p-1.5 rounded-full bg-theme-raised items-center justify-center active:opacity-70"
+                  className="p-1.5 rounded-2xl bg-theme-raised items-center justify-center active:opacity-70"
                   accessibilityRole="button"
                   accessibilityLabel={translate('Clear folder name')}
                 >

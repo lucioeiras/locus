@@ -38,6 +38,7 @@ type Props = {
   article: ArticleItem;
   visible: boolean;
   onClose: () => void;
+  loadContent?: () => Promise<ArticleReaderExtraction>;
   onSaveSelection: (text: string) => Promise<void>;
   onSaveContent: (
     blocks: ArticleReadingBlock[],
@@ -107,17 +108,26 @@ export function ArticleReaderModal({
   onClose,
   onSaveContent,
   onSaveSelection,
+  loadContent,
 }: Props) {
   const { colors, isDark } = useAppTheme();
   const { width: windowWidth } = useWindowDimensions();
   const { language } = useLocalization();
   const insets = useSafeAreaInsets();
   const [html, setHtml] = useState<string | null>(null);
-  const [blocks, setBlocks] = useState<ArticleReadingBlock[]>(
+  const [sessionBlocks, setBlocks] = useState<ArticleReadingBlock[]>(
     deduplicateArticleImages(article.readingContent ?? [])
   );
-  const [author, setAuthor] = useState(article.author ?? '');
-  const [publishedAt, setPublishedAt] = useState(article.publishedAt ?? '');
+  const blocks =
+    loadContent && article.readingContent?.length
+      ? deduplicateArticleImages(article.readingContent)
+      : sessionBlocks;
+  const [sessionAuthor, setAuthor] = useState(article.author ?? '');
+  const [sessionPublishedAt, setPublishedAt] = useState(article.publishedAt ?? '');
+  const author = loadContent ? (article.author ?? sessionAuthor) : sessionAuthor;
+  const publishedAt = loadContent
+    ? (article.publishedAt ?? sessionPublishedAt)
+    : sessionPublishedAt;
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const [readerPreferences, setReaderPreferences] = useState<ArticleReaderPreferences>(
@@ -152,6 +162,14 @@ export function ArticleReaderModal({
     setFailed(false);
     setLoading(true);
     try {
+      if (loadContent) {
+        const extraction = await loadContent();
+        setBlocks(deduplicateArticleImages(extraction.blocks));
+        setAuthor(extraction.author ?? '');
+        setPublishedAt(extraction.publishedAt ?? '');
+        setLoading(false);
+        return;
+      }
       const response = await fetch(article.url, {
         headers: {
           Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -165,12 +183,13 @@ export function ArticleReaderModal({
       setFailed(true);
       setLoading(false);
     }
-  }, [article.url]);
+  }, [article.url, loadContent]);
 
   useEffect(() => {
     if (
       !visible ||
       failed ||
+      (loadContent && blocks.length > 0) ||
       (article.readingContentVersion === 5 && blocks.length > 0) ||
       html ||
       loading
@@ -178,7 +197,16 @@ export function ArticleReaderModal({
       return;
     const timer = setTimeout(() => void loadArticle(), 0);
     return () => clearTimeout(timer);
-  }, [article.readingContentVersion, blocks.length, failed, html, loadArticle, loading, visible]);
+  }, [
+    article.readingContentVersion,
+    blocks.length,
+    failed,
+    html,
+    loadArticle,
+    loadContent,
+    loading,
+    visible,
+  ]);
 
   const handleExtracted = useCallback(
     async (extraction: ArticleReaderExtraction) => {
@@ -299,7 +327,7 @@ export function ArticleReaderModal({
                 </Text>
                 <Pressable
                   onPress={() => void loadArticle()}
-                  className="flex-row items-center gap-2 rounded-full bg-theme-raised px-4 py-3"
+                  className="flex-row items-center gap-2 rounded-2xl bg-theme-raised px-4 py-3"
                 >
                   <RotateCw size={16} color={colors.foreground} />
                   <Text className="font-sans-medium text-theme-foreground">
@@ -416,7 +444,7 @@ export function ArticleReaderModal({
                       fontSize: Math.max(16, readerPreferences.fontSize - 2),
                     })
                   }
-                  className="rounded-full border border-theme-border p-2 disabled:opacity-40"
+                  className="rounded-2xl border border-theme-border p-2 disabled:opacity-40"
                 >
                   <Minus size={16} color={colors.foreground} />
                 </Pressable>
@@ -435,7 +463,7 @@ export function ArticleReaderModal({
                       fontSize: Math.min(30, readerPreferences.fontSize + 2),
                     })
                   }
-                  className="rounded-full border border-theme-border p-2 disabled:opacity-40"
+                  className="rounded-2xl border border-theme-border p-2 disabled:opacity-40"
                 >
                   <Plus size={16} color={colors.foreground} />
                 </Pressable>
@@ -451,7 +479,7 @@ export function ArticleReaderModal({
                   accessibilityRole="button"
                   accessibilityState={{ selected: readerPreferences.fontFamily === fontFamily }}
                   onPress={() => updateReaderPreferences({ fontFamily })}
-                  className={`flex-1 items-center rounded-full px-4 py-3 ${readerPreferences.fontFamily === fontFamily ? '' : 'border border-theme-border'}`}
+                  className={`flex-1 items-center rounded-2xl px-4 py-3 ${readerPreferences.fontFamily === fontFamily ? '' : 'border border-theme-border'}`}
                   style={
                     readerPreferences.fontFamily === fontFamily
                       ? { backgroundColor: colors.foreground }
@@ -482,7 +510,7 @@ export function ArticleReaderModal({
                   accessibilityRole="button"
                   accessibilityState={{ selected: readerPreferences.lineHeight === lineHeight }}
                   onPress={() => updateReaderPreferences({ lineHeight })}
-                  className={`flex-1 items-center rounded-full px-3 py-3 ${readerPreferences.lineHeight === lineHeight ? '' : 'border border-theme-border'}`}
+                  className={`flex-1 items-center rounded-2xl px-3 py-3 ${readerPreferences.lineHeight === lineHeight ? '' : 'border border-theme-border'}`}
                   style={
                     readerPreferences.lineHeight === lineHeight
                       ? { backgroundColor: colors.foreground }

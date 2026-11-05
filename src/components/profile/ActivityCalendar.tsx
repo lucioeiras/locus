@@ -70,7 +70,9 @@ export function ActivityCalendar({ month, byDay, onChangeMonth, onPressDate }: P
               ? isDark
                 ? `rgb(${Math.round(30 + 117 * intensity)}, ${Math.round(58 + 139 * intensity)}, ${Math.round(138 + 115 * intensity)})`
                 : `rgb(${Math.round(219 - 126 * intensity)}, ${Math.round(234 - 37 * intensity)}, ${Math.round(254 - intensity)})`
-              : themeColors.surface;
+              : key < today
+                ? themeColors.raised
+                : themeColors.surface;
           return (
             <Pressable
               key={i}
@@ -92,7 +94,7 @@ export function ActivityCalendar({ month, byDay, onChangeMonth, onPressDate }: P
                 className={`flex-1 overflow-hidden rounded-lg p-1 ${key === today ? 'border border-theme-foreground' : ''}`}
               >
                 <Text
-                  className={`font-sans-medium text-xs ${isDark && count >= 5 ? 'text-theme-canvas' : count > 0 ? 'text-theme-foreground' : 'text-theme-muted'}`}
+                  className={`font-sans-medium text-xs ${isDark && count >= 5 ? 'text-theme-canvas' : count > 0 ? 'text-theme-foreground' : key < today ? 'text-theme-secondary' : 'text-theme-muted'}`}
                 >
                   {day}
                 </Text>

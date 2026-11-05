@@ -1,5 +1,7 @@
+import { assertRequestActive } from '@/lib/cancellation';
 import { Platform } from 'react-native';
 import { localModelManager } from './localModelManager';
+import { splitSummaryTextByTokens } from './summaryTextChunks';
 import { normalizeTag, matchExistingTag } from '@/lib/tags/autoTags';
 
 // Dynamic import holder for llama.rn to avoid crashes in unsupported environments
@@ -17,6 +19,74 @@ class LocalLlamaEngine {
   private context: LlamaContext | null = null;
   private isLoading = false;
   private lastInferenceTime = 0;
+  private inferenceBusy = false;
+  private inferenceQueue: (() => void)[] = [];
+
+  private enqueue<T>(operation: () => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      const run = () => {
+        const advance = () => {
+          const next = this.inferenceQueue.shift();
+          if (next) next();
+          else this.inferenceBusy = false;
+        };
+        void operation().then(
+          (value) => {
+            advance();
+            resolve(value);
+          },
+          (error) => {
+            advance();
+            reject(error);
+          }
+        );
+      };
+      if (this.inferenceBusy) this.inferenceQueue.push(run);
+      else {
+        this.inferenceBusy = true;
+        run();
+      }
+    });
+  }
+
+  public async splitSummaryText(text: string, signal: AbortSignal): Promise<string[]> {
+    return this.enqueue(async () => {
+      assertRequestActive(signal);
+      const ctx = await this.getContext();
+      if (!ctx) throw new Error('Local model unavailable');
+      return splitSummaryTextByTokens(text, async (chunk) => {
+        assertRequestActive(signal);
+        return (await ctx.tokenize(JSON.stringify({ article: chunk }))).tokens.length;
+      });
+    });
+  }
+
+  public async generateSummary(prompt: string, signal: AbortSignal): Promise<unknown> {
+    return this.enqueue(async () => {
+      assertRequestActive(signal);
+      const ctx = await this.getContext();
+      if (!ctx) throw new Error('Local model unavailable');
+      const formatted = `<|im_start|>user\n${prompt}<|im_end|>\n<|im_start|>assistant\n`;
+      if ((await ctx.tokenize(formatted)).tokens.length > 1500)
+        throw new Error('Summary context exceeded');
+      assertRequestActive(signal);
+      const stop = () => void ctx.stopCompletion().catch(() => {});
+      signal.addEventListener('abort', stop, { once: true });
+      try {
+        this.lastInferenceTime = Date.now();
+        const result = await ctx.completion({
+          prompt: formatted,
+          n_predict: 500,
+          temperature: 0.1,
+          response_format: { type: 'json_object' },
+        });
+        assertRequestActive(signal);
+        return JSON.parse(result.text.trim());
+      } finally {
+        signal.removeEventListener('abort', stop);
+      }
+    });
+  }
 
   public isAvailable(): boolean {
     return Boolean(llamaRnModule && localModelManager.isModelDownloaded());
@@ -68,7 +138,11 @@ class LocalLlamaEngine {
     }
   }
 
-  public async generateTags(params: {
+  public generateTags(params: Parameters<LocalLlamaEngine['generateTagsNow']>[0]) {
+    return this.enqueue(() => this.generateTagsNow(params));
+  }
+
+  private async generateTagsNow(params: {
     title?: string;
     text?: string;
     note?: string;

@@ -36,6 +36,11 @@ const portugueseCatalog = {
   'Skip shared item': 'Pular item compartilhado',
   'Discard remaining shared items': 'Descartar itens compartilhados restantes',
 
+  'AI summary': 'Resumo da IA',
+  'Preparing AI summary…': 'Preparando resumo da IA…',
+  'Could not prepare or save the AI summary. Check your connection and AI settings.':
+    'Não foi possível preparar ou salvar o resumo da IA. Confira a conexão e as configurações de IA.',
+
   'Generating tags...': 'Gerando tags...',
   'Temporary request limit. Retrying this card in %{seconds}s.':
     'Limite temporário de solicitações. Nova tentativa neste cartão em %{seconds}s.',
@@ -131,8 +136,8 @@ const portugueseCatalog = {
   'View %{provider} model identifiers': 'Consultar nomes dos modelos de %{provider}',
   'Get a %{provider} API key': 'Obter chave da API de %{provider}',
   'Could not open this link.': 'Não foi possível abrir este link.',
-  'External AI automatically sends card text, selected images and reference tags to your provider and may consume API credits. Settings are saved automatically when the model and API key are filled in.':
-    'A IA externa envia automaticamente textos dos cartões, imagens selecionadas e tags de referência ao provedor e pode consumir créditos da API. As configurações são salvas automaticamente ao preencher o modelo e a chave da API.',
+  'External AI automatically sends card text, selected images and reference tags to your provider, including article content for automatic summaries, and may consume API credits. Settings are saved automatically when the model and API key are filled in.':
+    'A IA externa envia automaticamente textos dos cartões, imagens selecionadas e tags de referência ao provedor, incluindo o conteúdo de artigos para resumos automáticos, e pode consumir créditos da API. As configurações são salvas automaticamente ao preencher o modelo e a chave da API.',
   'Changes saved automatically.': 'Alterações salvas automaticamente.',
   'Fill in the model and API key to enable this provider.':
     'Preencha o modelo e a chave da API para habilitar este provedor.',
@@ -273,6 +278,8 @@ const portugueseCatalog = {
     'Escolha quando os cartões arquivados serão excluídos automaticamente.',
   Never: 'Nunca',
   'Show archived cards': 'Mostrar cartões arquivados',
+  Status: 'Status',
+  Type: 'Tipo',
   'Archive selected cards': 'Arquivar cartões selecionados',
   'Unarchive selected cards': 'Desarquivar cartões selecionados',
   'Archived cards are not deleted automatically.':

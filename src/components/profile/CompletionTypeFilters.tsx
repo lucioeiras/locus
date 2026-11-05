@@ -4,6 +4,7 @@ import { ScrollView } from 'react-native';
 import { Button } from '@/components/Button';
 import { CARD_TYPE_LABELS, TRACKABLE_TYPES, type TrackableType } from '@/lib/library/activity';
 import { translate, useLocalization } from '@/lib/i18n';
+import { useAppTheme } from '@/lib/theme';
 
 const ICONS = {
   book: BookOpen,
@@ -24,6 +25,7 @@ export function CompletionTypeFilters({
   onSelect: (type: TrackableType | null) => void;
 }) {
   useLocalization();
+  const { colors } = useAppTheme();
   return (
     <ScrollView
       horizontal
@@ -41,7 +43,8 @@ export function CompletionTypeFilters({
         compact
         iconSize={16}
         textWeight={selectedType === null ? 'semibold' : 'medium'}
-        variant={selectedType === null ? 'primary' : 'secondary'}
+        variant="secondary"
+        selectedColor={selectedType === null ? colors.foreground : undefined}
         selected={selectedType === null}
         onPress={() => onSelect(null)}
       />
@@ -63,7 +66,8 @@ export function CompletionTypeFilters({
             compact
             iconSize={16}
             textWeight={selected ? 'semibold' : 'medium'}
-            variant={selected ? 'primary' : 'secondary'}
+            variant="secondary"
+            selectedColor={selected ? colors.foreground : undefined}
             selected={selected}
             onPress={() => onSelect(selected ? null : type)}
           />

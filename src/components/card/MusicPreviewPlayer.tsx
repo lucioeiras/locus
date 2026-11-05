@@ -58,7 +58,7 @@ export function MusicPreviewPlayer({
   return (
     <Pressable
       onPress={togglePlay}
-      className="flex-row items-center gap-2.5 px-5 py-2.5 rounded-full bg-rose-600/20 border border-rose-500/40 active:opacity-80 mt-3"
+      className="flex-row items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-rose-600/20 border border-rose-500/40 active:opacity-80 mt-3"
     >
       {isPlaying ? (
         <Pause size={16} color={themeColors.pink} fill={themeColors.pink} />

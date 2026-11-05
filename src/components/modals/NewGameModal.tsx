@@ -413,7 +413,7 @@ export function NewGameModal({
                     clearAutoTags();
                   }}
                   hitSlop={10}
-                  className="p-2 rounded-full bg-theme-raised active:opacity-70"
+                  className="p-2 rounded-2xl bg-theme-raised active:opacity-70"
                   accessibilityRole="button"
                   accessibilityLabel={translate('Change game')}
                 >
@@ -446,7 +446,7 @@ export function NewGameModal({
                   <Pressable
                     onPress={handleClearSearch}
                     hitSlop={10}
-                    className="p-1.5 rounded-full bg-theme-raised items-center justify-center active:opacity-70"
+                    className="p-1.5 rounded-2xl bg-theme-raised items-center justify-center active:opacity-70"
                     accessibilityRole="button"
                     accessibilityLabel={translate('Clear search')}
                   >

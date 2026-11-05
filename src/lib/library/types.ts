@@ -101,6 +101,12 @@ export type LinkItem = BaseItem & {
   title?: string;
 };
 
+export type ArticleSummary = {
+  points: string[];
+  language: 'pt' | 'en';
+  contentId: string;
+};
+
 export type ArticleItem = BaseItem & {
   type: 'article';
   /** ISO timestamp of the current completion; absent for legacy cards. */
@@ -114,6 +120,7 @@ export type ArticleItem = BaseItem & {
   publishedAt?: string;
   /** Formatted content extracted from the page for offline reading. */
   readingContent?: ArticleReadingBlock[];
+  aiSummary?: ArticleSummary;
   /** Relative companion Markdown file in the library folder. */
   readingContentFile?: string;
   readingContentVersion?: 1 | 2 | 3 | 4 | 5;

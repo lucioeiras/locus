@@ -94,7 +94,7 @@ export const AudioCard = memo(function AudioCard({
       ) : (
         <View
           pointerEvents="none"
-          className="h-1 w-full overflow-hidden rounded-full bg-theme-border"
+          className="h-1 w-full overflow-hidden rounded-2xl bg-theme-border"
         >
           <View className="h-full bg-theme-foreground" style={{ width: `${progress * 100}%` }} />
         </View>
@@ -139,7 +139,7 @@ export const AudioCard = memo(function AudioCard({
       accessibilityLabel={translate('Playback speed %{speed}', {
         speed: rateLabel,
       })}
-      className="min-w-16 items-center rounded-full bg-theme-canvas/80 px-2 py-1 active:opacity-70"
+      className="min-w-16 items-center rounded-2xl bg-theme-canvas/80 px-2 py-1 active:opacity-70"
     >
       <Text className="font-sans-semibold text-lg text-theme-heading">{rateLabel}</Text>
     </Pressable>

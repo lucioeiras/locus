@@ -341,7 +341,7 @@ export function ImageViewerModal({
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={translate('Close image')}
-            className="absolute right-4 h-11 w-11 items-center justify-center rounded-full bg-black/60"
+            className="absolute right-4 h-11 w-11 items-center justify-center rounded-xl bg-black/60"
             style={{ top: insets.top + 12 }}
           >
             <X size={24} color="#FFFFFF" />
@@ -352,7 +352,7 @@ export function ImageViewerModal({
             pointerEvents="none"
             accessibilityRole="text"
             accessibilityLabel={`${currentImageIndex + 1} / ${images.length}`}
-            className="absolute bottom-8 self-center rounded-full bg-black/65 px-3 py-1.5"
+            className="absolute bottom-8 self-center rounded-2xl bg-black/65 px-3 py-1.5"
           >
             <Text className="font-sans-medium text-sm text-white">
               {currentImageIndex + 1} / {images.length}

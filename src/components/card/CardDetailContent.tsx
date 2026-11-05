@@ -51,6 +51,8 @@ import {
 } from '@/lib/library/types';
 import { CardActions } from './CardActions';
 import { ArticleReaderModal } from './ArticleReaderModal';
+import { ArticleAISummary } from './ArticleAISummary';
+import { useArticleContent } from '@/hooks/useArticleContent';
 import { CardInfo } from './CardInfo';
 import { CardMediaDetails } from './CardMediaDetails';
 import { CardPdfReader } from './CardPdfReader';
@@ -165,6 +167,27 @@ export function CardDetailContent({
     };
   }, [folderStorageKey, source]);
   const libraryItems = state.status === 'ready' ? state.result.items : [];
+  const articleContent = useArticleContent(
+    item.type === 'article' ? item : undefined,
+    getSourceId(source),
+    async (article, extraction, signal) => {
+      const current = libraryItems.find((entry) => entry.id === article.id);
+      if (current?.type !== 'article' || current.url !== article.url)
+        throw new Error('Article changed or removed');
+      // Prefer content saved by another reader while this extraction was running.
+      if (current.readingContent?.length) return;
+      await updateItem(
+        article.id,
+        {
+          readingContent: extraction.blocks,
+          readingContentVersion: 5,
+          author: extraction.author,
+          publishedAt: extraction.publishedAt,
+        },
+        { signal }
+      );
+    }
+  );
   const linkedContent =
     item.type === 'note' || item.type === 'quote'
       ? libraryItems.find((candidate) => candidate.id === item.linkedItemId)
@@ -1051,6 +1074,14 @@ export function CardDetailContent({
               </View>
             )}
 
+            {item.type === 'article' && (
+              <ArticleAISummary
+                key={`${getSourceId(source)}:${item.id}`}
+                article={item}
+                libraryKey={getSourceId(source)}
+                loadContent={articleContent.load}
+              />
+            )}
             {/* Tags section */}
             <TagsBox
               containerClassName="py-6 px-6 border-b border-theme-raised gap-4"
@@ -1290,6 +1321,7 @@ export function CardDetailContent({
         <ArticleReaderModal
           key={item.id}
           article={item}
+          loadContent={articleContent.load}
           visible={isArticleReaderOpen}
           onClose={() => setIsArticleReaderOpen(false)}
           onSaveSelection={async (text) => {
@@ -1307,6 +1339,8 @@ export function CardDetailContent({
           }}
         />
       )}
+
+      {articleContent.loader}
 
       {isRelatedPickerOpen && (
         <RelatedCardsPicker

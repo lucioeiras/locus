@@ -74,7 +74,8 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
                 compact
                 iconSize={16}
                 textWeight={selected ? 'semibold' : 'medium'}
-                variant={selected ? 'primary' : 'secondary'}
+                variant="secondary"
+                selectedColor={selected ? themeColors.foreground : undefined}
                 selected={selected}
                 onPress={() => {
                   setSelectedDay(null);
@@ -155,7 +156,9 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
             ? COLORS(themeColors, isDark).streak
             : books.length
               ? COLORS(themeColors, isDark).reading
-              : COLORS(themeColors, isDark).empty;
+              : key < today
+                ? themeColors.raised
+                : COLORS(themeColors, isDark).empty;
           return (
             <Pressable
               key={key}
@@ -172,7 +175,7 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
               >
                 <View className="flex-row items-center justify-between gap-0.5">
                   <Text
-                    className={`font-sans-medium text-xs ${streak ? 'text-theme-canvas' : books.length ? 'text-theme-foreground' : 'text-theme-muted'}`}
+                    className={`font-sans-medium text-xs ${streak ? 'text-theme-canvas' : books.length ? 'text-theme-foreground' : key < today ? 'text-theme-secondary' : 'text-theme-muted'}`}
                   >
                     {day}
                   </Text>

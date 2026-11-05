@@ -21,6 +21,12 @@ export async function saveGameLog(
   if (!existingLog && game.progressStatus !== 'in-progress') {
     throw new Error('Set this game to Playing to add a log.');
   }
+  const hasDateConflict = (game.playLogs ?? []).some(
+    (entry) => entry.date === date && entry.id !== existingLog?.id
+  );
+  if (hasDateConflict && (!existingLog || existingLog.date !== date)) {
+    throw new Error('A play log already exists for this date.');
+  }
   const noteText = text.trim();
   const previousNote = operations.items.find(
     (item): item is NoteItem => item.type === 'note' && item.id === existingLog?.noteId

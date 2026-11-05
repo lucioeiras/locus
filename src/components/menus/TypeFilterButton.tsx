@@ -1,6 +1,7 @@
 import { YoutubeLogoIcon } from 'phosphor-react-native';
 import type { ComponentType } from 'react';
 import { useAppTheme } from '@/lib/theme';
+import { colorWithAlpha } from '@/lib/theme/palette';
 import { Pressable, Text } from 'react-native';
 
 export function TypeFilterButton({
@@ -21,15 +22,23 @@ export function TypeFilterButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
-      className={`flex-row items-center gap-1.5 rounded-full border px-4 py-2 ${selected ? 'border-theme-foreground bg-theme-foreground' : 'border-theme-border'}`}
+      className="flex-row items-center gap-1.5 rounded-2xl border border-theme-border px-4 py-2"
+      style={
+        selected
+          ? {
+              backgroundColor: colorWithAlpha(themeColors.foreground, '1F'),
+              borderColor: colorWithAlpha(themeColors.foreground, '66'),
+            }
+          : undefined
+      }
     >
       <Icon
         size={16}
-        color={selected ? themeColors.inverse : themeColors.secondary}
+        color={selected ? themeColors.foreground : themeColors.secondary}
         {...(Icon === YoutubeLogoIcon ? { weight: 'regular' as const } : { strokeWidth: 2 })}
       />
       <Text
-        className={`font-sans-medium text-sm ${selected ? 'text-theme-inverse' : 'text-theme-body'}`}
+        className={`font-sans-medium text-sm ${selected ? 'text-theme-foreground' : 'text-theme-body'}`}
       >
         {label}
       </Text>
