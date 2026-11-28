@@ -4,7 +4,15 @@ name: Create and find a note
 - launchApp:
     clearState: true
 - assertVisible: 'Start your collection here'
-- tapOn: 'Add new item'
+- tapOn:
+    id: board-add-button
+- assertVisible: 'Note, quote or to-do'
+- tapOn:
+    point: '5%, 15%'
+- assertNotVisible: 'Note, quote or to-do'
+- assertVisible: 'Start your collection here'
+- tapOn:
+    id: board-add-button
 - tapOn: 'Note, quote or to-do'
 - assertVisible: 'Type here...'
 - tapOn:

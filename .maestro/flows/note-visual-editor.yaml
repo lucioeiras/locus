@@ -4,7 +4,7 @@ name: Visual note formatting and reopening
 - launchApp:
     clearState: true
 - tapOn: 'Add new item'
-- tapOn: 'A thought to remember'
+- tapOn: 'Note, quote or to-do'
 # The keyboard must open without touching the document.
 - extendedWaitUntil:
     visible: 'Hide keyboard'

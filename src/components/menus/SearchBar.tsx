@@ -15,6 +15,7 @@ import {
 import { type ReactNode, type RefObject, useRef } from 'react';
 import {
   KeyboardAvoidingView,
+  type LayoutChangeEvent,
   Platform,
   Pressable,
   StyleSheet,
@@ -34,6 +35,8 @@ const statusIcons = {
   abandoned: Ban,
 } satisfies Record<MediaProgressStatus, typeof Folder>;
 
+export const SEARCH_BAR_VERTICAL_MARGIN = 12;
+
 type SearchFilter = {
   kind: 'tag' | 'folder' | 'date';
   label: string;
@@ -50,6 +53,7 @@ type SearchBarProps = {
   blurTarget?: RefObject<View | null>;
   trailingAction?: ReactNode;
   bottomOffset?: number;
+  onRowLayout?: (event: LayoutChangeEvent) => void;
 };
 
 export function SearchBar({
@@ -61,6 +65,7 @@ export function SearchBar({
   blurTarget,
   trailingAction,
   bottomOffset = 0,
+  onRowLayout,
 }: SearchBarProps) {
   const { colors: themeColors, isDark } = useAppTheme();
   useLocalization();
@@ -86,7 +91,11 @@ export function SearchBar({
         elevation: 1000,
       }}
     >
-      <View className="mx-4 my-3 w-auto flex-row items-center gap-3">
+      <View
+        className="mx-4 w-auto flex-row items-center gap-3"
+        style={{ marginVertical: SEARCH_BAR_VERTICAL_MARGIN }}
+        onLayout={onRowLayout}
+      >
         <View
           className="flex-1 rounded-2xl"
           style={{

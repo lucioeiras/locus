@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Platform } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { parseAudioWaveform } from '@/lib/library/audioWaveform';
@@ -23,12 +23,17 @@ type AddControlItem =
   | 'audio'
   | 'all';
 
-type AddControlAction = {
-  item: AddControlItem;
-  token?: string;
+type AddModalItem = Exclude<AddControlItem, 'all'> | 'entertainment';
+
+export type CaptureInput = { item: 'image' | 'pdf' | 'video' | 'audio' };
+
+export type BoardCaptureAction = {
+  item: AddModalItem | 'all';
   imageAsset?: PickedImageAsset;
   imageAssets?: PickedImageAsset[];
   pdfAsset?: PickedPdfAsset;
+  videoAsset?: PickedVideoAsset;
+  audioAsset?: PickedAudioAsset;
 };
 
 export function useBoardCapture(sourceKey = 'local') {
@@ -113,6 +118,8 @@ export function useBoardCapture(sourceKey = 'local') {
   const [pendingVideo, setPendingVideo] = useState<PickedVideoAsset | null>(null);
   const [isAudioModalOpen, setIsAudioModalOpen] = useState(false);
   const [pendingAudio, setPendingAudio] = useState<PickedAudioAsset | null>(null);
+  const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
+  const [captureInput, setCaptureInput] = useState<CaptureInput | null>(null);
   const lastOpenedNoteRef = useRef<string | null>(null);
   const lastOpenedLinkRef = useRef<string | null>(null);
   const lastOpenedBookRef = useRef<string | null>(null);
@@ -127,95 +134,87 @@ export function useBoardCapture(sourceKey = 'local') {
   const lastOpenedAudioRef = useRef<string | null>(null);
   const lastOpenedControlRef = useRef<string | null>(null);
 
-  const activeAddModalRef = useRef<Exclude<AddControlItem, 'all'> | null>(null);
-  const queuedControlActionRef = useRef<AddControlAction | null>(null);
+  const activeAddModalRef = useRef<AddModalItem | null>(null);
+  const queuedControlActionRef = useRef<BoardCaptureAction | null>(null);
 
-  const openControlAction = useCallback((action: AddControlAction) => {
-    if (action.item === 'all') {
-      activeAddModalRef.current = null;
-      router.replace('/add');
-      return;
-    }
-
-    activeAddModalRef.current = action.item;
-    switch (action.item) {
-      case 'note':
-        setIsNoteDrawerOpen(true);
-        break;
-      case 'link':
-        setIsLinkModalOpen(true);
-        break;
-      case 'book':
-        setIsBookModalOpen(true);
-        break;
-      case 'music':
-        setIsMusicModalOpen(true);
-        break;
-      case 'movie':
-        setIsMovieModalOpen(true);
-        break;
-      case 'tvshow':
-        setIsTvShowModalOpen(true);
-        break;
-      case 'game':
-        setIsGameModalOpen(true);
-        break;
-      case 'image':
-        if (!action.imageAsset && !action.imageAssets?.length) {
-          activeAddModalRef.current = null;
-          router.replace({
-            pathname: '/add',
-            params: {
-              controlItem: 'image',
-              controlToken: action.token ?? Date.now().toString(),
-            },
-          });
-          break;
-        }
-        setPendingImages(action.imageAssets ?? (action.imageAsset ? [action.imageAsset] : []));
-        setPendingImage(action.imageAsset ?? action.imageAssets?.[0] ?? null);
-        setIsImageModalOpen(true);
-        break;
-      case 'pdf':
-        if (!action.pdfAsset) {
-          activeAddModalRef.current = null;
-          router.replace({
-            pathname: '/add',
-            params: {
-              controlItem: 'pdf',
-              controlToken: action.token ?? Date.now().toString(),
-            },
-          });
-          break;
-        }
-        setPendingPdf(action.pdfAsset ?? null);
-        setIsPdfModalOpen(true);
-        break;
-      case 'video':
-        activeAddModalRef.current = null;
-        router.replace({
-          pathname: '/add',
-          params: {
-            controlItem: 'video',
-            controlToken: action.token ?? Date.now().toString(),
-          },
-        });
-        break;
-      case 'audio':
-        activeAddModalRef.current = null;
-        router.replace({
-          pathname: '/add',
-          params: {
-            controlItem: 'audio',
-            controlToken: action.token ?? Date.now().toString(),
-          },
-        });
-        break;
-    }
+  const closeAddMenu = useCallback(() => {
+    setIsAddMenuOpen(false);
+    setCaptureInput(null);
   }, []);
 
+  const openControlAction = useCallback(
+    (action: BoardCaptureAction) => {
+      const { item } = action;
+      if (item === 'all') {
+        activeAddModalRef.current = null;
+        setCaptureInput(null);
+        setIsAddMenuOpen(true);
+        return;
+      }
+
+      if (
+        (item === 'image' && !action.imageAsset && !action.imageAssets?.length) ||
+        (item === 'pdf' && !action.pdfAsset) ||
+        (item === 'video' && !action.videoAsset) ||
+        (item === 'audio' && !action.audioAsset)
+      ) {
+        activeAddModalRef.current = null;
+        setCaptureInput({ item });
+        setIsAddMenuOpen(true);
+        return;
+      }
+
+      closeAddMenu();
+      activeAddModalRef.current = item;
+      switch (item) {
+        case 'note':
+          setIsNoteDrawerOpen(true);
+          break;
+        case 'link':
+          setIsLinkModalOpen(true);
+          break;
+        case 'book':
+          setIsBookModalOpen(true);
+          break;
+        case 'music':
+          setIsMusicModalOpen(true);
+          break;
+        case 'movie':
+          setIsMovieModalOpen(true);
+          break;
+        case 'tvshow':
+          setIsTvShowModalOpen(true);
+          break;
+        case 'game':
+          setIsGameModalOpen(true);
+          break;
+        case 'entertainment':
+          setIsEntertainmentModalOpen(true);
+          break;
+        case 'image':
+          setPendingImages(action.imageAssets ?? (action.imageAsset ? [action.imageAsset] : []));
+          setPendingImage(action.imageAsset ?? action.imageAssets?.[0] ?? null);
+          setIsImageModalOpen(true);
+          break;
+        case 'pdf':
+          setPendingPdf(action.pdfAsset ?? null);
+          setIsPdfModalOpen(true);
+          break;
+        case 'video':
+          setPendingVideo(action.videoAsset ?? null);
+          setIsVideoModalOpen(true);
+          break;
+        case 'audio':
+          setPendingAudio(action.audioAsset ?? null);
+          setIsAudioModalOpen(true);
+          break;
+      }
+    },
+    [closeAddMenu]
+  );
+
   const requestControlAction = useCallback(
-    (action: AddControlAction) => {
+    (action: BoardCaptureAction) => {
       if (!activeAddModalRef.current) {
         openControlAction(action);
         return;
@@ -287,7 +286,7 @@ export function useBoardCapture(sourceKey = 'local') {
     sourceKey,
   ]);
 
-  const closeAddModal = useCallback((item: Exclude<AddControlItem, 'all'>) => {
+  const closeAddModal = useCallback((item: AddModalItem) => {
     if (!queuedControlActionRef.current) {
       activeAddModalRef.current = null;
     }
@@ -315,6 +314,9 @@ export function useBoardCapture(sourceKey = 'local') {
       case 'game':
         setIsGameModalOpen(false);
         break;
+      case 'entertainment':
+        setIsEntertainmentModalOpen(false);
+        break;
       case 'image':
         setIsImageModalOpen(false);
         setPendingImage(null);
@@ -338,6 +340,7 @@ export function useBoardCapture(sourceKey = 'local') {
   useEffect(() => {
     if (previousSource.current === sourceKey) return;
     previousSource.current = sourceKey;
+    closeAddMenu();
     activeAddModalRef.current = null;
     queuedControlActionRef.current = null;
     setIsNoteDrawerOpen(false);
@@ -357,26 +360,23 @@ export function useBoardCapture(sourceKey = 'local') {
     setPendingPdf(null);
     setPendingVideo(null);
     setPendingAudio(null);
-  }, [sourceKey]);
+  }, [sourceKey, closeAddMenu]);
 
   useEffect(() => {
     const token = newAudioTimestamp || newAudioUri;
     if (!newAudioUri || !token || token === lastOpenedAudioRef.current) return;
     lastOpenedAudioRef.current = token;
-    activeAddModalRef.current = 'audio';
     let waveform: number[] | undefined;
     try {
       waveform = parseAudioWaveform(newAudioWaveform ? JSON.parse(newAudioWaveform) : undefined);
     } catch {
       waveform = undefined;
     }
-    setPendingAudio({
-      uri: newAudioUri,
-      durationMs: Number(newAudioDuration) || undefined,
-      waveform,
+    requestControlAction({
+      item: 'audio',
+      audioAsset: { uri: newAudioUri, durationMs: Number(newAudioDuration) || undefined, waveform },
     });
-    setIsAudioModalOpen(true);
-  }, [newAudioUri, newAudioDuration, newAudioWaveform, newAudioTimestamp]);
+  }, [newAudioUri, newAudioDuration, newAudioWaveform, newAudioTimestamp, requestControlAction]);
 
   useEffect(() => {
     if (!controlAddItem || !controlToken) return;
@@ -400,7 +400,6 @@ export function useBoardCapture(sourceKey = 'local') {
       ].includes(controlAddItem)
         ? controlAddItem
         : 'all',
-      token: controlToken,
     });
   }, [controlAddItem, controlToken, requestControlAction]);
 
@@ -456,10 +455,9 @@ export function useBoardCapture(sourceKey = 'local') {
   useEffect(() => {
     if (newEntertainment && newEntertainment !== lastOpenedEntertainmentRef.current) {
       lastOpenedEntertainmentRef.current = newEntertainment;
-      activeAddModalRef.current = 'book';
-      setIsEntertainmentModalOpen(true);
+      requestControlAction({ item: 'entertainment' });
     }
-  }, [newEntertainment]);
+  }, [newEntertainment, requestControlAction]);
 
   useEffect(() => {
     const pdfToken = newPdfTimestamp || newPdfUri;
@@ -528,20 +526,21 @@ export function useBoardCapture(sourceKey = 'local') {
     const token = newVideoTimestamp || newVideoUri;
     if (!newVideoUri || !token || token === lastOpenedVideoRef.current) return;
     lastOpenedVideoRef.current = token;
-    activeAddModalRef.current = 'video';
-    setPendingVideo({
-      uri: newVideoUri,
-      fileName: newVideoFileName,
-      fileSize: Number(newVideoFileSize) || undefined,
+    requestControlAction({
+      item: 'video',
+      videoAsset: {
+        uri: newVideoUri,
+        fileName: newVideoFileName,
+        fileSize: Number(newVideoFileSize) || undefined,
+      },
     });
-    setIsVideoModalOpen(true);
-  }, [newVideoUri, newVideoFileName, newVideoFileSize, newVideoTimestamp]);
+  }, [newVideoUri, newVideoFileName, newVideoFileSize, newVideoTimestamp, requestControlAction]);
 
-  const closeEntertainment = useCallback(() => {
-    if (!queuedControlActionRef.current) activeAddModalRef.current = null;
-    setIsEntertainmentModalOpen(false);
-  }, []);
   return {
+    isAddMenuOpen,
+    captureInput,
+    closeAddMenu,
+    requestControlAction,
     isNoteDrawerOpen,
     isLinkModalOpen,
     isBookModalOpen,
@@ -561,7 +560,6 @@ export function useBoardCapture(sourceKey = 'local') {
     pendingAudio,
     closeAddModal,
     handleAddModalDismiss,
-    closeEntertainment,
     folderKind,
     folderKey,
     addedOn,

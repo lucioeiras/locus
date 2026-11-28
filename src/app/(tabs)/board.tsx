@@ -21,6 +21,8 @@ import {
 import {
   ActivityIndicator,
   Alert,
+  Keyboard,
+  type LayoutChangeEvent,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -36,6 +38,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Sortable from 'react-native-sortables';
 
+import { BoardAddMenu } from '@/components/board/BoardAddMenu';
 import { BoardAddModals } from '@/components/board/BoardAddModals';
 import { BoardPinnedItems } from '@/components/board/BoardPinnedItems';
 import { BoardTypeFilters } from '@/components/board/BoardTypeFilters';
@@ -48,7 +51,7 @@ import {
   useFloatingTabOverlay,
 } from '@/components/menus/FloatingTabOverlay';
 import { RestoreToast } from '@/components/menus/RestoreToast';
-import { SearchBar } from '@/components/menus/SearchBar';
+import { SEARCH_BAR_VERTICAL_MARGIN, SearchBar } from '@/components/menus/SearchBar';
 import { useLibrary } from '@/hooks/useLibrary';
 import { translate, useLocalization } from '@/lib/i18n';
 import { CARD_TYPE_LABELS, parseDayKey } from '@/lib/library/activity';
@@ -97,7 +100,13 @@ export default function BoardScreen() {
   const searchBlurTargetRef = useRef<View>(null);
   const insets = useSafeAreaInsets();
   const setFloatingTabOverlay = useFloatingTabOverlay();
+  const [searchRowHeight, setSearchRowHeight] = useState(56);
+  const searchBarBottom = 48 + insets.bottom;
   const {
+    isAddMenuOpen,
+    captureInput,
+    closeAddMenu,
+    requestControlAction,
     isNoteDrawerOpen,
     isLinkModalOpen,
     isBookModalOpen,
@@ -117,12 +126,19 @@ export default function BoardScreen() {
     pendingAudio,
     closeAddModal,
     handleAddModalDismiss,
-    closeEntertainment,
     folderKind,
     folderKey,
     addedOn,
     activityToken,
   } = useBoardCapture(getSourceId(source));
+  const openAddMenu = useCallback(() => {
+    Keyboard.dismiss();
+    requestControlAction({ item: 'all' });
+  }, [requestControlAction]);
+  const handleSearchRowLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
+    setSearchRowHeight(nativeEvent.layout.height);
+  }, []);
+  useFocusEffect(useCallback(() => closeAddMenu, [closeAddMenu]));
   const {
     isSearching,
     showArchived,
@@ -480,7 +496,8 @@ export default function BoardScreen() {
         message={translate('Keep everything you want to revisit here')}
       >
         <Pressable
-          onPress={() => router.push('/add')}
+          onPress={openAddMenu}
+          accessibilityRole="button"
           className="mt-8 flex-row items-center justify-center gap-2 rounded-2xl bg-theme-foreground px-5 py-3"
         >
           <Plus size={18} color={themeColors.inverse} />
@@ -508,6 +525,7 @@ export default function BoardScreen() {
     clearDateFilter,
     locale,
     themeColors.inverse,
+    openAddMenu,
   ]);
 
   useFocusEffect(
@@ -518,15 +536,18 @@ export default function BoardScreen() {
             value={searchQuery}
             onChangeText={handleSearchChange}
             blurTarget={searchBlurTargetRef}
-            bottomOffset={48 + insets.bottom}
+            bottomOffset={searchBarBottom}
+            onRowLayout={handleSearchRowLayout}
             trailingAction={
               <Button
+                testID="board-add-button"
                 accessibilityLabel={translate('Add new item')}
+                expanded={isAddMenuOpen}
                 variant="primary"
                 shadowColor={themeColors.foreground}
                 shadowOpacity={0.24}
                 icon={<Plus size={24} color={themeColors.canvas} strokeWidth={2} />}
-                onPress={() => router.push('/add')}
+                onPress={openAddMenu}
               />
             }
             filters={[
@@ -594,6 +615,16 @@ export default function BoardScreen() {
             onRestore={handleRestore}
             onDismiss={handleDismissToast}
           />
+          {isAddMenuOpen && state.status === 'ready' && !isEditing && (
+            <BoardAddMenu
+              top={insets.top + 8}
+              bottom={searchBarBottom + SEARCH_BAR_VERTICAL_MARGIN + searchRowHeight + 8}
+              blurTarget={searchBlurTargetRef}
+              input={captureInput}
+              onCapture={requestControlAction}
+              onClose={closeAddMenu}
+            />
+          )}
         </>
       );
       setFloatingTabOverlay(overlay);
@@ -604,6 +635,10 @@ export default function BoardScreen() {
       setIsFolderPickerOpen,
       searchQuery,
       handleSearchChange,
+      searchBarBottom,
+      searchRowHeight,
+      handleSearchRowLayout,
+      insets.top,
       insets.bottom,
       activeFolderKind,
       locale,
@@ -632,6 +667,11 @@ export default function BoardScreen() {
       restoring,
       themeColors.foreground,
       themeColors.canvas,
+      isAddMenuOpen,
+      captureInput,
+      openAddMenu,
+      closeAddMenu,
+      requestControlAction,
     ])
   );
 
@@ -718,7 +758,6 @@ export default function BoardScreen() {
             selectedItems={selectedItems}
             onClose={closeAddModal}
             onDismiss={handleAddModalDismiss}
-            onCloseEntertainment={closeEntertainment}
             onCloseFolderPicker={() => setIsFolderPickerOpen(false)}
             onAddedToFolder={handleCancelEdition}
           />

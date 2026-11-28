@@ -25,7 +25,7 @@ function LanguageProbe() {
     <View>
       <Text testID="language">{language}</Text>
       <Text testID="preference">{preference}</Text>
-      <LocalizedText>A photo or video</LocalizedText>
+      <LocalizedText>Photos and videos</LocalizedText>
       <LocalizedText>Imported title from an article</LocalizedText>
       <Pressable testID="select-english" onPress={() => void setPreference('en')}>
         <Text>English</Text>
@@ -68,12 +68,12 @@ describe('app localization', () => {
     );
 
     await waitFor(() => expect(view.getByTestId('language').props.children).toBe('pt'));
-    expect(view.getByText('Uma foto ou vídeo')).toBeTruthy();
+    expect(view.getByText('Fotos e vídeos')).toBeTruthy();
     expect(view.getByText('Imported title from an article')).toBeTruthy();
 
     fireEvent.press(view.getByTestId('select-english'));
     await waitFor(() => expect(view.getByTestId('language').props.children).toBe('en'));
-    expect(view.getByText('A photo or video')).toBeTruthy();
+    expect(view.getByText('Photos and videos')).toBeTruthy();
     expect(mockAsyncStorage.setItem).toHaveBeenCalledWith('@locus_language_preference', 'en');
 
     fireEvent.press(view.getByTestId('select-system'));

@@ -31,11 +31,14 @@ import {
 import { useState, type ComponentType } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { DROPDOWN_ROW_CLASS, DropdownPanel } from '@/components/menus/DropdownPanel';
 import { translate, useLocalization } from '@/lib/i18n';
 import { CARD_TYPE_LABELS } from '@/lib/library/activity';
 import { ITEM_TYPES, type LibraryItemType, type MediaProgressStatus } from '@/lib/library/types';
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
+
+const FILTER_DROPDOWN_WIDTH = 280;
 
 const CARD_TYPE_ICONS = {
   note: SquarePen,
@@ -155,32 +158,20 @@ function FilterDropdown<T extends string>({
         <ChevronDown size={14} color={foreground} />
       </Pressable>
       {open && (
-        <View
+        <DropdownPanel
           testID={`${label.toLowerCase()}-dropdown`}
-          accessibilityRole="menu"
           onAccessibilityEscape={onClose}
-          className="absolute top-full mt-2 w-[280px] overflow-hidden rounded-[26px] border border-theme-raised"
+          className="absolute top-full mt-2"
           style={{
             ...(align === 'right'
               ? { right: 0 }
               : align === 'center'
-                ? { left: '50%', transform: [{ translateX: -140 }] }
+                ? { left: '50%', transform: [{ translateX: -FILTER_DROPDOWN_WIDTH / 2 }] }
                 : { left: 0 }),
+            width: FILTER_DROPDOWN_WIDTH,
             zIndex: 30,
-            elevation: 10,
-            shadowColor: '#000000',
-            shadowOpacity: 0.12,
-            shadowRadius: 24,
-            shadowOffset: { width: 0, height: 12 },
-            backgroundColor: colorWithAlpha(themeColors.surface, isDark ? 'B3' : 'A6'),
           }}
         >
-          <BlurView
-            intensity={88}
-            tint={isDark ? 'dark' : 'light'}
-            pointerEvents="none"
-            style={{ position: 'absolute', inset: 0 }}
-          />
           <ScrollView
             contentContainerClassName="p-2.5"
             style={{ maxHeight: 320 }}
@@ -196,7 +187,7 @@ function FilterDropdown<T extends string>({
                   accessibilityRole="menuitem"
                   accessibilityLabel={translate(option.label)}
                   accessibilityState={{ selected: optionSelected }}
-                  className="min-h-12 flex-row items-center justify-between gap-3 rounded-2xl px-4 py-3 active:bg-theme-raised"
+                  className={`${DROPDOWN_ROW_CLASS} justify-between gap-3`}
                   style={
                     optionSelected
                       ? {
@@ -228,7 +219,7 @@ function FilterDropdown<T extends string>({
               );
             })}
           </ScrollView>
-        </View>
+        </DropdownPanel>
       )}
     </View>
   );

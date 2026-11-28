@@ -15,6 +15,7 @@ export const ButtonSizeContext = createContext<'default' | 'small'>('default');
 
 type ButtonProps = {
   accessibilityLabel: string;
+  testID?: string;
   icon?: ReactNode;
   text?: string;
   onPress: () => void;
@@ -28,6 +29,7 @@ type ButtonProps = {
   shadowOpacity?: number;
   accessibilityRole?: 'button' | 'tab';
   selected?: boolean;
+  expanded?: boolean;
   iconSize?: number;
   textWeight?: 'medium' | 'semibold';
   compact?: boolean;
@@ -36,6 +38,7 @@ type ButtonProps = {
 /** Rounded floating action with optional icon and text. */
 export function Button({
   accessibilityLabel,
+  testID,
   icon,
   text,
   onPress,
@@ -49,6 +52,7 @@ export function Button({
   shadowOpacity = 0,
   accessibilityRole = 'button',
   selected,
+  expanded,
   iconSize,
   textWeight = 'semibold',
   compact = false,
@@ -84,6 +88,7 @@ export function Button({
       }}
     >
       <Pressable
+        testID={testID}
         onPress={onPress}
         disabled={disabled}
         className={`flex-row items-center justify-center overflow-hidden rounded-2xl active:opacity-80 disabled:opacity-50 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : 'px-6 py-4') : isSmall ? 'p-3' : 'p-4'} ${variant === 'secondary' && 'border border-theme-raised'}`}
@@ -102,6 +107,7 @@ export function Button({
         accessibilityState={{
           disabled,
           ...(selected === undefined ? {} : { selected }),
+          ...(expanded === undefined ? {} : { expanded }),
         }}
       >
         {variant === 'secondary' && !(selectedColor && selected) && (
