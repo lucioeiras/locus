@@ -62,7 +62,7 @@ export function CardReview({
           step="half"
           starSize={36}
           color={themeColors.gray13}
-          emptyColor={themeColors.gray5}
+          emptyColor={themeColors.gray4}
           StarIconComponent={FilledRatingStar}
           animationConfig={{ scale: 1.05, duration: 100, delay: 1 }}
           starStyle={{ marginHorizontal: 0 }}

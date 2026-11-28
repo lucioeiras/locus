@@ -32,7 +32,7 @@ export function CompletionTypeFilters({
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="always"
       accessibilityLabel={translate('Filter completed cards by type')}
-      className="min-w-0 flex-1"
+      className="w-full"
       contentContainerClassName="items-center gap-2 pr-8 pl-1"
     >
       <Button

@@ -1,8 +1,8 @@
 import { ScrollView } from 'react-native';
 import { getYearWeeks, localDayKey } from '@/lib/library/activity';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { AdditionHeatmap } from '@/components/profile/AdditionHeatmap';
-import { CompletionTimeline } from '@/components/profile/CompletionTimeline';
+import { CompletionTimeline, getStickyMonthLabel } from '@/components/profile/CompletionTimeline';
 import type { BookItem } from '@/lib/library/types';
 
 const mockPush = jest.fn();
@@ -36,12 +36,34 @@ it('shows reviews, undated cards, image fallback, and opens the card', async () 
       items={[book, { ...book, id: 'undated', completedAt: undefined, review: undefined }]}
     />
   );
-  expect(screen.getByLabelText('4.5 out of 5 stars')).toBeTruthy();
+  const reviewStars = screen.getByLabelText('4.5 out of 5 stars');
+  const unselectedStar = reviewStars.props.children[4];
+  const starIcon = unselectedStar.props.children[0];
+  expect(starIcon.props.fill).toBe(starIcon.props.color);
+  const entryText = within(screen.getByTestId('timeline-entry-book'))
+    .getAllByText(/A book|Book/)
+    .map((text) => text.props.children);
+  expect(entryText).toEqual(['A book', 'Book', 'A book']);
+  expect(screen.getByTestId('completion-month-header-2024-01').props.className).toContain(
+    'bg-gray3 px-8 py-3'
+  );
   expect(screen.getByText('Complete review text')).toBeTruthy();
   expect(screen.getByText('Undated')).toBeTruthy();
   expect(screen.getByTestId('completion-cover-fallback-book')).toBeTruthy();
   await fireEvent.press(screen.getAllByLabelText('Open A book')[0]);
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/card/[id]', params: { id: 'book' } });
+});
+
+it('keeps the current month label pinned until the next header reaches it', () => {
+  const headers = [
+    { label: 'November 2026', y: 200 },
+    { label: 'October 2026', y: 600 },
+  ];
+  const pinnedHeaderHeight = 120;
+  expect(getStickyMonthLabel(headers, 79, pinnedHeaderHeight)).toBeNull();
+  expect(getStickyMonthLabel(headers, 80, pinnedHeaderHeight)).toBe('November 2026');
+  expect(getStickyMonthLabel(headers, 479, pinnedHeaderHeight)).toBe('November 2026');
+  expect(getStickyMonthLabel(headers, 480, pinnedHeaderHeight)).toBe('October 2026');
 });
 it('loads more entries and resets the limit when the filter changes', async () => {
   const items = Array.from({ length: 32 }, (_, i) => ({
