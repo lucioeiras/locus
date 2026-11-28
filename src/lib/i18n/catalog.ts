@@ -404,6 +404,7 @@ const portugueseCatalog = {
   'Could not extract this article. Check your connection and try again.':
     'Não foi possível extrair este artigo. Verifique sua conexão e tente novamente.',
   'My review': 'Minha avaliação',
+  'Written review': 'Comentário',
   'No TV shows found for "': 'Nenhuma série encontrada para "',
   'No cards to review yet': 'Ainda não há cartões para revisar',
   'No completions recorded for this selection.': 'Não há conclusões registradas para esta seleção.',

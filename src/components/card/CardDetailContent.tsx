@@ -245,7 +245,7 @@ export function CardDetailContent({
     }, 350);
 
     return () => clearTimeout(timer);
-  }, [item, progressStatus, reviewRating, reviewComments, updateItem]);
+  }, [item.id, item.type, progressStatus, reviewRating, reviewComments, updateItem]);
   const [tagInput, setTagInput] = useState('');
   const [note, setNote] = useState(item.note || '');
   const [transcript, setTranscript] = useState(

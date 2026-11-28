@@ -1,16 +1,54 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { CardReview } from '@/components/card/CardReview';
+import { CardReview, FilledRatingStar } from '@/components/card/CardReview';
 
 jest.mock('lucide-react-native', () => ({
+  MessageSquareText: () => null,
   Smile: () => null,
-  Star: (props: object) =>
-    jest
-      .requireActual('react')
-      .createElement(jest.requireActual('react-native').View, { ...props, testID: 'star' }),
+}));
+
+jest.mock('react-native-star-rating-widget', () => ({
+  __esModule: true,
+  StarIcon: () => null,
+  default: (props: {
+    rating: number;
+    onChange: (rating: number) => void;
+    onRatingEnd: (rating: number) => void;
+    maxStars: number;
+    step: string;
+    starSize: number;
+    color: string;
+    emptyColor: string;
+  }) =>
+    jest.requireActual('react').createElement(
+      jest.requireActual('react-native').Pressable,
+      {
+        testID: 'card-review-rating',
+        accessibilityRole: 'adjustable',
+        accessibilityLabel: 'Set rating to three and a half stars',
+        onPress: () => {
+          props.onChange(3.5);
+          props.onRatingEnd(3.5);
+        },
+      },
+      jest
+        .requireActual('react')
+        .createElement(
+          jest.requireActual('react-native').Text,
+          null,
+          `${props.rating}|${props.maxStars}|${props.step}|${props.starSize}|${props.color}|${props.emptyColor}`
+        )
+    ),
 }));
 
 describe('CardReview', () => {
-  it('renders empty comments and updates rating and comments', async () => {
+  it('renders empty stars as filled gray stars', () => {
+    const icon = FilledRatingStar({ index: 0, size: 36, color: '#52525b', type: 'empty' });
+
+    expect(icon.props.type).toBe('full');
+    expect(icon.props.color).toBe('#52525b');
+  });
+
+  it('updates the rating and comments', async () => {
     const onRatingChange = jest.fn();
     const onCommentsChange = jest.fn();
     const { getByLabelText, getByPlaceholderText } = await render(
@@ -22,45 +60,24 @@ describe('CardReview', () => {
       />
     );
 
-    await fireEvent.press(getByLabelText('3.5 out of 5 stars'));
+    await fireEvent.press(getByLabelText('Set rating to three and a half stars'));
     await fireEvent.changeText(getByPlaceholderText('What is your opinion on this?'), 'Great');
     expect(onRatingChange).toHaveBeenCalledWith(3.5);
     expect(onCommentsChange).toHaveBeenCalledWith('Great');
   });
 
-  it('reflects a selected full-star rating', async () => {
-    const { getByLabelText } = await render(
+  it('uses half-star steps and passes the saved decimal rating to the widget', async () => {
+    const { getByText } = await render(
       <CardReview
-        rating={4}
+        rating={3.5}
         comments="Worth reading"
         onRatingChange={jest.fn()}
         onCommentsChange={jest.fn()}
       />
     );
 
-    expect(getByLabelText('4 out of 5 stars').props.accessibilityState.selected).toBe(true);
-    expect(getByLabelText('3.5 out of 5 stars').props.accessibilityState.selected).toBe(false);
+    expect(getByText(/^3\.5\|5\|half\|36\|.+\|.+$/)).toBeTruthy();
+    expect(getByText('My review')).toBeTruthy();
+    expect(getByText('Written review')).toBeTruthy();
   });
-});
-
-it.each([
-  [null, []],
-  [0, []],
-  [0.5, [12]],
-  [3.5, [24, 24, 24, 12]],
-  [5, [24, 24, 24, 24, 24]],
-] as const)('renders the filled portion of a %s-star rating', async (rating, widths) => {
-  const view = await render(
-    <CardReview
-      rating={rating}
-      comments=""
-      onRatingChange={jest.fn()}
-      onCommentsChange={jest.fn()}
-    />
-  );
-  const stars = view.getAllByTestId('star');
-  expect(stars.filter((star) => star.props.strokeWidth === 1.5)).toHaveLength(5);
-  const filled = stars.filter((star) => star.props.fill);
-  expect(filled.map((star) => star.parent?.props.style.width)).toEqual(widths);
-  filled.forEach((star) => expect(star.props.fill).toBe(star.props.color));
 });
