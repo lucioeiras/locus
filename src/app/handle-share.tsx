@@ -63,27 +63,24 @@ function ShareBatch({ payloads, clear }: { payloads: SharePayload[]; clear: () =
     );
   const visible = editing && !wrongSource;
   return (
-    <View className="flex-1 bg-theme-canvas items-center justify-center px-8 gap-4">
+    <View className="flex-1 bg-gray2 items-center justify-center px-8 gap-4">
       <Text
         accessibilityLiveRegion="polite"
-        className="font-sans-semibold text-xl text-theme-foreground text-center"
+        className="font-sans-semibold text-xl text-gray13 text-center"
       >
         {card
           ? progress
           : translate(cards.length ? 'Shared items processed' : 'Nothing to add from this share')}
       </Text>
       {unsupported > 0 && (
-        <Text className="font-sans text-base text-theme-secondary text-center">
+        <Text className="font-sans text-base text-gray9 text-center">
           {translate('%{count} shared item(s) are unsupported and cannot be imported.', {
             count: unsupported,
           })}
         </Text>
       )}
       {wrongSource && (
-        <Text
-          accessibilityRole="alert"
-          className="font-sans text-base text-theme-secondary text-center"
-        >
+        <Text accessibilityRole="alert" className="font-sans text-base text-gray9 text-center">
           {translate(
             'The library changed. Return to the original space to continue importing these items.'
           )}

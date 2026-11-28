@@ -24,8 +24,8 @@ export function CompletionTimeline({ items }: { items: LibraryItem[] }) {
   const entries = useMemo(() => getCompletionTimeline(items, type), [items, type]);
   const visible = entries.slice(0, limit);
   return (
-    <View className="border-t border-theme-raised py-6">
-      <Text className="px-8 font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+    <View className="border-t border-gray4 py-6">
+      <Text className="px-8 font-sans-semibold text-sm uppercase tracking-wider text-gray11">
         {translate('Completion history')}
       </Text>
       <View className="my-4 pl-7">
@@ -46,7 +46,7 @@ export function CompletionTimeline({ items }: { items: LibraryItem[] }) {
           return (
             <Fragment key={entry.id}>
               {(index === 0 || previousMonth !== month) && (
-                <Text className="mb-3 mt-4 font-sans-semibold text-sm text-theme-secondary">
+                <Text className="mb-3 mt-4 font-sans-semibold text-sm text-gray9">
                   {entry.day
                     ? parseDayKey(entry.day)!.toLocaleDateString(locale, {
                         month: 'long',
@@ -62,9 +62,9 @@ export function CompletionTimeline({ items }: { items: LibraryItem[] }) {
                       ? parseDayKey(entry.day)!.toLocaleDateString(locale)
                       : translate('Undated')
                   }
-                  className="h-10 w-10 items-center justify-center rounded-full bg-theme-surface"
+                  className="h-10 w-10 items-center justify-center rounded-full bg-gray3"
                 >
-                  <Text className="font-sans-medium text-base text-theme-strongBorder">
+                  <Text className="font-sans-medium text-base text-gray6">
                     {entry.day ? parseDayKey(entry.day)!.getDate() : '—'}
                   </Text>
                 </View>
@@ -77,22 +77,20 @@ export function CompletionTimeline({ items }: { items: LibraryItem[] }) {
                       router.push({ pathname: '/card/[id]', params: { id: entry.item.id } })
                     }
                   >
-                    <Text className="font-sans-semibold text-base text-theme-foreground">
-                      {title}
-                    </Text>
+                    <Text className="font-sans-semibold text-base text-gray13">{title}</Text>
                     {entry.seasonNumber !== undefined && (
-                      <Text className="font-sans text-sm text-theme-secondary">
+                      <Text className="font-sans text-sm text-gray9">
                         {translate('Season %{number}', { number: entry.seasonNumber })}
                         {entry.seasonName ? ` · ${entry.seasonName}` : ''}
                       </Text>
                     )}
                   </Pressable>
-                  <Text className="font-sans text-xs text-theme-muted">
+                  <Text className="font-sans text-xs text-gray7">
                     {translate(CARD_TYPE_LABELS[entry.item.type])}
                   </Text>
                   {entry.rating !== undefined && <ReviewStars rating={entry.rating} />}
                   {!!entry.comments?.trim() && (
-                    <Text className="font-sans text-base leading-relaxed text-theme-body">
+                    <Text className="font-sans text-base leading-relaxed text-gray10">
                       {entry.comments}
                     </Text>
                   )}
@@ -102,7 +100,7 @@ export function CompletionTimeline({ items }: { items: LibraryItem[] }) {
           );
         })}
         {entries.length === 0 && (
-          <Text className="font-sans text-sm text-theme-muted">
+          <Text className="font-sans text-sm text-gray7">
             {translate('No completions recorded for this selection.')}
           </Text>
         )}
@@ -137,15 +135,10 @@ function ReviewStars({ rating }: { rating: number }) {
             importantForAccessibility="no-hide-descendants"
             accessibilityElementsHidden
           >
-            <Star size={16} color={colors.strongBorder} strokeWidth={1.5} />
+            <Star size={16} color={colors.gray6} strokeWidth={1.5} />
             {width > 0 && (
               <View style={{ position: 'absolute', width, height: 16, overflow: 'hidden' }}>
-                <Star
-                  size={16}
-                  color={colors.foreground}
-                  fill={colors.foreground}
-                  strokeWidth={1.5}
-                />
+                <Star size={16} color={colors.gray13} fill={colors.gray13} strokeWidth={1.5} />
               </View>
             )}
           </View>

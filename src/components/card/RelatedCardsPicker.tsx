@@ -72,21 +72,21 @@ export function RelatedCardsPicker({
 
   return (
     <Modal visible animationType="slide" onRequestClose={close}>
-      <View className="flex-1 bg-theme-canvas" style={{ paddingTop: insets.top + 16 }}>
+      <View className="flex-1 bg-gray2" style={{ paddingTop: insets.top + 16 }}>
         <View className="flex-row items-center justify-between px-6 mb-5">
-          <Text className="font-sans-semibold text-2xl text-theme-foreground">
+          <Text className="font-sans-semibold text-2xl text-gray13">
             <LocalizedText>Select related cards</LocalizedText>
           </Text>
         </View>
-        <View className="flex-row items-center gap-4 border-t border-b border-theme-raised px-6 mb-4 py-5">
-          <Search size={20} color={themeColors.heading} />
+        <View className="flex-row items-center gap-4 border-t border-b border-gray4 px-6 mb-4 py-5">
+          <Search size={20} color={themeColors.gray11} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder={translate('Search your library')}
             accessibilityLabel={translate('Search related cards')}
-            placeholderTextColor={themeColors.muted}
-            className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+            placeholderTextColor={themeColors.gray7}
+            className="flex-1 font-sans text-xl text-gray13 leading-tight"
             autoCorrect={false}
             autoCapitalize="none"
           />
@@ -97,12 +97,12 @@ export function RelatedCardsPicker({
               accessibilityLabel={translate('Clear search')}
               hitSlop={12}
             >
-              <X size={20} color={themeColors.heading} />
+              <X size={20} color={themeColors.gray11} />
             </Pressable>
           )}
         </View>
         {error && (
-          <Text accessibilityRole="alert" className="px-6 pb-4 font-sans text-sm text-theme-red">
+          <Text accessibilityRole="alert" className="px-6 pb-4 font-sans text-sm text-red1">
             {error}
           </Text>
         )}
@@ -131,7 +131,7 @@ export function RelatedCardsPicker({
             />
           )}
           ListEmptyComponent={
-            <Text className="font-sans text-sm text-theme-muted py-8 text-center">
+            <Text className="font-sans text-sm text-gray7 py-8 text-center">
               {query.trim() ? 'No matching cards' : 'No other cards available'}
             </Text>
           }
@@ -147,13 +147,13 @@ export function RelatedCardsPicker({
             <View className="flex-row items-center gap-2">
               <Button
                 accessibilityLabel={translate('Cancel related cards')}
-                icon={<X size={24} color={themeColors.foreground} strokeWidth={2} />}
+                icon={<X size={24} color={themeColors.gray13} strokeWidth={2} />}
                 disabled={saving}
                 onPress={close}
               />
               <Button
                 accessibilityLabel={translate('Save related cards')}
-                icon={<Check size={24} color={themeColors.foreground} strokeWidth={2} />}
+                icon={<Check size={24} color={themeColors.gray13} strokeWidth={2} />}
                 variant="primary"
                 disabled={saving}
                 onPress={() => {
@@ -161,12 +161,12 @@ export function RelatedCardsPicker({
                 }}
               />
             </View>
-            <Text className="font-sans-medium text-base text-theme-foreground">
+            <Text className="font-sans-medium text-base text-gray13">
               <Text className="font-sans-bold">
                 {selectedIdsToSave.length}
                 {'  '}
               </Text>
-              <Text className="font-sans-semibold text-theme-secondary">
+              <Text className="font-sans-semibold text-gray9">
                 <LocalizedText>selected</LocalizedText>
               </Text>
               {saving && (

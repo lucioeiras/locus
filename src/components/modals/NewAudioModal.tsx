@@ -201,11 +201,11 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -218,41 +218,41 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <View className="flex-row px-8 py-8 pt-0 gap-6 items-center max-h-48 border-b border-theme-raised">
+            <View className="flex-row px-8 py-8 pt-0 gap-6 items-center max-h-48 border-b border-gray4">
               <Pressable
                 onPress={() => (playerStatus.playing ? player.pause() : player.play())}
                 accessibilityRole="button"
                 accessibilityLabel={
                   playerStatus.playing ? 'Pause recording preview' : 'Play recording preview'
                 }
-                className="h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-theme-surface/80 border border-theme-raised active:opacity-70"
+                className="h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-gray3/80 border border-gray4 active:opacity-70"
               >
                 <Mic size={24} color="#EF4444" strokeWidth={2} />
-                <Text className="mt-2 font-sans-semibold text-xs text-theme-secondary">
+                <Text className="mt-2 font-sans-semibold text-xs text-gray9">
                   {playerStatus.playing ? 'Pause' : durationLabel}
                 </Text>
               </Pressable>
               <View className="flex-1 gap-3">
-                <Text className="font-sans-semibold text-2xl text-theme-foreground">
+                <Text className="font-sans-semibold text-2xl text-gray13">
                   <LocalizedText>Add a recording</LocalizedText>
                 </Text>
-                <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+                <Text className="font-sans text-base text-gray9 leading-relaxed">
                   <LocalizedText>Add a title, tags and note to this audio.</LocalizedText>
                 </Text>
               </View>
             </View>
 
-            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-theme-raised">
-              <Type size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+              <Type size={20} color={themeColors.gray10} />
               <TextInput
                 ref={titleInputRef}
                 value={title}
                 onChangeText={setTitle}
                 placeholder={translate('Add a title to this audio')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 returnKeyType="next"
                 onSubmitEditing={() => tagsInputRef.current?.focus()}
-                className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                className="flex-1 font-sans text-xl text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
               />
@@ -260,7 +260,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
 
             <TagsBox
               generationStatus={tagStatus}
-              containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
+              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}
@@ -277,8 +277,8 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
 
             <View className="flex-1 py-6 px-8 gap-4">
               <View className="flex-row items-center gap-2">
-                <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Note</LocalizedText>
                 </Text>
               </View>
@@ -288,10 +288,10 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
                   value={note}
                   onChangeText={setNote}
                   placeholder={translate('Add a text note to this audio...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   multiline
                   textAlignVertical="top"
-                  className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[96px]"
+                  className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
                   style={styles.borderlessInput}
                   underlineColorAndroid="transparent"
                 />
@@ -311,7 +311,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,

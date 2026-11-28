@@ -12,7 +12,7 @@ const geminiPath =
 
 export function AIProviderLogo({ provider, size = 16 }: { provider: AIProvider; size?: number }) {
   const { colors } = useAppTheme();
-  if (provider === 'openai') return <OpenAiLogoIcon size={size} color={colors.foreground} />;
+  if (provider === 'openai') return <OpenAiLogoIcon size={size} color={colors.gray13} />;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
       {provider === 'claude' ? (

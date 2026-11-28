@@ -89,14 +89,14 @@ function VideoAssetPreview({ uri }: { uri: string }) {
   return (
     <View
       testID="video-asset-preview"
-      className="overflow-hidden rounded-xl bg-theme-surface"
+      className="overflow-hidden rounded-xl bg-gray3"
       style={{ width: previewWidth, height: previewHeight }}
     >
       {thumbnail ? (
         <ExpoImage source={thumbnail} contentFit="contain" style={StyleSheet.absoluteFill} />
       ) : (
         <View className="flex-1 items-center justify-center">
-          <Text className="font-sans text-sm text-theme-secondary">
+          <Text className="font-sans text-sm text-gray9">
             <LocalizedText>Loading preview…</LocalizedText>
           </Text>
         </View>
@@ -312,11 +312,11 @@ export function NewVideoModal({
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -330,17 +330,17 @@ export function NewVideoModal({
             showsVerticalScrollIndicator={false}
           >
             {/* Header */}
-            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48 border-b border-theme-raised">
+            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48 border-b border-gray4">
               {videoAsset && (
-                <View className="self-center overflow-hidden bg-theme-surface border border-theme-raised">
+                <View className="self-center overflow-hidden bg-gray3 border border-gray4">
                   <VideoAssetPreview uri={videoAsset.uri} />
                 </View>
               )}
               <View className="flex-1 gap-3">
-                <Text className="font-sans-semibold text-2xl text-theme-foreground">
+                <Text className="font-sans-semibold text-2xl text-gray13">
                   <LocalizedText>Add a new video</LocalizedText>
                 </Text>
-                <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+                <Text className="font-sans text-base text-gray9 leading-relaxed">
                   <LocalizedText>
                     Save videos from your gallery to your board with a title, tags and note.
                   </LocalizedText>
@@ -349,20 +349,20 @@ export function NewVideoModal({
             </View>
 
             {/* Title Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-theme-raised">
-              <Type size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+              <Type size={20} color={themeColors.gray10} />
 
               <TextInput
                 ref={titleInputRef}
                 value={title}
                 onChangeText={setTitle}
                 placeholder={translate('Add a title to this video')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 returnKeyType="next"
                 onSubmitEditing={() => {
                   tagsInputRef.current?.focus();
                 }}
-                className="w-full font-sans text-xl text-theme-foreground leading-tight"
+                className="w-full font-sans text-xl text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
               />
@@ -371,7 +371,7 @@ export function NewVideoModal({
             {/* Tags section */}
             <TagsBox
               generationStatus={tagStatus}
-              containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
+              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}
@@ -391,8 +391,8 @@ export function NewVideoModal({
             {/* Notes section */}
             <View className="flex-1 py-6 px-8 gap-4">
               <View className="flex-row items-center gap-2">
-                <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Note</LocalizedText>
                 </Text>
               </View>
@@ -403,10 +403,10 @@ export function NewVideoModal({
                   value={note}
                   onChangeText={setNote}
                   placeholder={translate('Add a text note to this video...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   multiline
                   textAlignVertical="top"
-                  className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[96px]"
+                  className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
                   style={styles.borderlessInput}
                   underlineColorAndroid="transparent"
                 />
@@ -427,7 +427,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,

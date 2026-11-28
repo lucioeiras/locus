@@ -69,11 +69,11 @@ function RootNavigator() {
     ...baseTheme,
     colors: {
       ...baseTheme.colors,
-      background: colors.canvas,
-      card: colors.surface,
-      text: colors.foreground,
-      border: colors.border,
-      primary: colors.blue,
+      background: colors.gray2,
+      card: colors.gray3,
+      text: colors.gray13,
+      border: colors.gray5,
+      primary: colors.blue2,
     },
   };
   const { isInitialized } = useLibraryData();
@@ -130,7 +130,7 @@ function RootNavigator() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: colors.canvas },
+          contentStyle: { backgroundColor: colors.gray2 },
           animation: 'slide_from_right',
         }}
       >

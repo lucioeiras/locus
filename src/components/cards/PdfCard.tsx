@@ -36,7 +36,7 @@ export const PdfCard = memo(function PdfCard({
   return (
     <View className="w-full items-center">
       <View
-        className="w-full aspect-[0.72] items-center justify-center overflow-hidden rounded-xl bg-theme-surface"
+        className="w-full aspect-[0.72] items-center justify-center overflow-hidden rounded-xl bg-gray3"
         onLayout={(event) => {
           const { width, height } = event.nativeEvent.layout;
           if (width > 0 && height > 0) {
@@ -54,9 +54,9 @@ export const PdfCard = memo(function PdfCard({
       {!hideTitleAndAuthor && (
         <View className="w-full items-center my-3 px-5">
           <View className="flex-row items-center justify-center gap-2">
-            <FileText size={14} color={themeColors.red} strokeWidth={2} />
+            <FileText size={14} color={themeColors.red1} strokeWidth={2} />
             <Text
-              className="font-sans-medium text-sm leading-[1.4] text-theme-foreground text-center"
+              className="font-sans-medium text-sm leading-[1.4] text-gray13 text-center"
               numberOfLines={1}
             >
               {displayTitle}

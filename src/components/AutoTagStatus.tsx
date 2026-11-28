@@ -57,7 +57,7 @@ export function AutoTagStatus({ status }: { status: TagGenerationStatus }) {
         accessibilityLabel={t('Generating tags...')}
         accessibilityState={{ busy: true }}
         pointerEvents="none"
-        className="max-w-full flex-row items-center gap-2 rounded-2xl bg-theme-muted/15 px-3 py-1"
+        className="max-w-full flex-row items-center gap-2 rounded-2xl bg-gray7/15 px-3 py-1"
         style={{
           opacity: reduceMotion
             ? 1
@@ -67,14 +67,14 @@ export function AutoTagStatus({ status }: { status: TagGenerationStatus }) {
               }),
         }}
       >
-        <Sparkles size={12} color={colors.purple} strokeWidth={2} />
-        <Text className="shrink font-sans-medium text-base text-theme-purple">
+        <Sparkles size={12} color={colors.purple1} strokeWidth={2} />
+        <Text className="shrink font-sans-medium text-base text-purple1">
           {t('Generating tags...')}
         </Text>
       </Animated.View>
     );
   return (
-    <Text accessibilityLiveRegion="polite" className="font-sans text-xs text-theme-muted">
+    <Text accessibilityLiveRegion="polite" className="font-sans text-xs text-gray7">
       {`${t(TAG_FAILURE_MESSAGES[status])} ${t('Using local tags.')}`}
     </Text>
   );

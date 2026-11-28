@@ -88,7 +88,7 @@ export const MovieCard = ({
       >
         <ExpoImage
           source={{ uri: poster }}
-          className="w-full bg-theme-surface rounded-md"
+          className="w-full bg-gray3 rounded-md"
           style={{ aspectRatio }}
           contentFit="cover"
           transition={200}
@@ -107,7 +107,7 @@ export const MovieCard = ({
       {!hideTitleAndAuthor && (
         <View className="w-full gap-1.5 my-3 items-center">
           <Text
-            className="flex-1 font-sans-medium text-sm leading-[1.3] text-theme-foreground text-center"
+            className="flex-1 font-sans-medium text-sm leading-[1.3] text-gray13 text-center"
             numberOfLines={2}
           >
             {cleanTitle}
@@ -133,7 +133,7 @@ const createStyles = (themeColors: ThemeColors) =>
       width: 6,
       height: 8.5,
       borderRadius: 2,
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: 'rgba(255, 255, 255, 0.12)',
       shadowColor: '#000000',

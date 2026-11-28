@@ -6,7 +6,7 @@ import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
 
 export const DROPDOWN_ROW_CLASS =
-  'min-h-12 flex-row items-center rounded-2xl px-4 py-3 active:bg-theme-raised';
+  'min-h-12 flex-row items-center rounded-2xl px-4 py-3 active:bg-gray4';
 
 export function DropdownPanel({
   children,
@@ -21,10 +21,10 @@ export function DropdownPanel({
     <View
       {...props}
       accessibilityRole="menu"
-      className={`overflow-hidden rounded-[26px] border border-theme-raised ${className}`}
+      className={`overflow-hidden rounded-[26px] border border-gray4 ${className}`}
       style={[
         styles.panel,
-        { backgroundColor: colorWithAlpha(colors.surface, isDark ? 'B3' : 'A6') },
+        { backgroundColor: colorWithAlpha(colors.gray3, isDark ? 'B3' : 'A6') },
         style,
       ]}
     >

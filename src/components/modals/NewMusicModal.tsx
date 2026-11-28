@@ -327,11 +327,11 @@ export function NewMusicModal({
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -347,10 +347,10 @@ export function NewMusicModal({
             {typePicker && <View style={{ marginBottom: 20 }}>{typePicker}</View>}
             {/* Header */}
             <View className="gap-3 px-8 py-8 pt-0">
-              <Text className="font-sans-semibold text-2xl text-theme-foreground">
+              <Text className="font-sans-semibold text-2xl text-gray13">
                 <LocalizedText>Add music</LocalizedText>
               </Text>
-              <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+              <Text className="font-sans text-base text-gray9 leading-relaxed">
                 <LocalizedText>
                   Search songs or albums from the iTunes catalog to add to your library.
                 </LocalizedText>
@@ -359,33 +359,27 @@ export function NewMusicModal({
 
             {/* Selected music banner or search input */}
             {selectedMusic ? (
-              <View className="px-8 py-6 border-t border-b border-theme-raised flex-row items-center gap-6">
+              <View className="px-8 py-6 border-t border-b border-gray4 flex-row items-center gap-6">
                 <ExpoImage
                   source={{ uri: selectedMusic.cover }}
-                  className="w-24 h-24 rounded-lg bg-theme-raised"
+                  className="w-24 h-24 rounded-lg bg-gray4"
                   contentFit="cover"
                 />
                 <View className="flex-1 gap-2">
-                  <Text
-                    className="font-sans-semibold text-lg text-theme-foreground"
-                    numberOfLines={1}
-                  >
+                  <Text className="font-sans-semibold text-lg text-gray13" numberOfLines={1}>
                     {selectedMusic.title}
                   </Text>
-                  <Text className="font-sans text-base text-theme-body" numberOfLines={1}>
+                  <Text className="font-sans text-base text-gray10" numberOfLines={1}>
                     {selectedMusic.artist}
                   </Text>
                   {selectedMusic.kind === 'album' ? (
-                    <Text className="font-sans text-sm text-theme-secondary mt-0.5">
+                    <Text className="font-sans text-sm text-gray9 mt-0.5">
                       <LocalizedText>Album</LocalizedText>
                       {selectedMusic.releaseDate &&
                         ` • ${formatReleaseYear(selectedMusic.releaseDate)}`}
                     </Text>
                   ) : selectedMusic.album ? (
-                    <Text
-                      className="font-sans text-sm text-theme-secondary mt-0.5"
-                      numberOfLines={1}
-                    >
+                    <Text className="font-sans text-sm text-gray9 mt-0.5" numberOfLines={1}>
                       {selectedMusic.album}
                       {selectedMusic.releaseDate &&
                         ` • ${formatReleaseYear(selectedMusic.releaseDate)}`}
@@ -395,43 +389,43 @@ export function NewMusicModal({
                 <Pressable
                   onPress={() => setSelectedMusic(null)}
                   hitSlop={10}
-                  className="p-2 rounded-2xl bg-theme-raised active:opacity-70"
+                  className="p-2 rounded-2xl bg-gray4 active:opacity-70"
                   accessibilityRole="button"
                   accessibilityLabel={translate('Change music selection')}
                 >
-                  <X size={16} color={themeColors.heading} strokeWidth={2} />
+                  <X size={16} color={themeColors.gray11} strokeWidth={2} />
                 </Pressable>
               </View>
             ) : (
-              <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-theme-raised">
-                <Search size={20} color={themeColors.body} />
+              <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+                <Search size={20} color={themeColors.gray10} />
 
                 <TextInput
                   ref={searchInputRef}
                   value={query}
                   onChangeText={(text) => handleQueryChange(text)}
                   placeholder={translate('Search song, album, or artist...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   autoCapitalize="none"
                   autoCorrect={false}
                   returnKeyType="search"
-                  className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                  className="flex-1 font-sans text-xl text-gray13 leading-tight"
                   style={styles.borderlessInput}
                   underlineColorAndroid="transparent"
                   clearButtonMode="never"
                 />
 
                 {isSearching ? (
-                  <ActivityIndicator size={16} color={themeColors.secondary} />
+                  <ActivityIndicator size={16} color={themeColors.gray9} />
                 ) : query.length > 0 ? (
                   <Pressable
                     onPress={handleClearSearch}
                     hitSlop={10}
-                    className="p-1.5 rounded-2xl bg-theme-raised items-center justify-center active:opacity-70"
+                    className="p-1.5 rounded-2xl bg-gray4 items-center justify-center active:opacity-70"
                     accessibilityRole="button"
                     accessibilityLabel={translate('Clear search')}
                   >
-                    <X size={12} color={themeColors.heading} strokeWidth={2} />
+                    <X size={12} color={themeColors.gray11} strokeWidth={2} />
                   </Pressable>
                 ) : null}
               </View>
@@ -439,7 +433,7 @@ export function NewMusicModal({
 
             {searchError && (
               <View className="px-8 py-4 gap-3">
-                <Text accessibilityRole="alert" className="font-sans text-base text-theme-red">
+                <Text accessibilityRole="alert" className="font-sans text-base text-red1">
                   {translate(searchError)}
                 </Text>
                 <Button
@@ -456,7 +450,7 @@ export function NewMusicModal({
                   <Pressable
                     key={`${item.kind}-${item.id}`}
                     onPress={() => handleSelectMusic(item)}
-                    className="flex-row items-center gap-5 px-8 py-5 border-b border-theme-surface active:bg-theme-surface"
+                    className="flex-row items-center gap-5 px-8 py-5 border-b border-gray3 active:bg-gray3"
                     accessibilityRole="button"
                     accessibilityLabel={translate('%{kind}: %{title}, %{artist}', {
                       kind: translate(item.kind === 'album' ? 'Album' : 'Song'),
@@ -464,7 +458,7 @@ export function NewMusicModal({
                       artist: item.artist,
                     })}
                   >
-                    <View className="w-12 h-12 rounded-md bg-theme-raised overflow-hidden">
+                    <View className="w-12 h-12 rounded-md bg-gray4 overflow-hidden">
                       {item.cover ? (
                         <ExpoImage
                           source={{ uri: item.cover }}
@@ -473,19 +467,16 @@ export function NewMusicModal({
                         />
                       ) : (
                         <View className="w-full h-full items-center justify-center">
-                          <Disc size={24} color={themeColors.muted} />
+                          <Disc size={24} color={themeColors.gray7} />
                         </View>
                       )}
                     </View>
 
                     <View className="flex-1 gap-1">
-                      <Text
-                        className="font-sans-medium text-base text-theme-bright"
-                        numberOfLines={1}
-                      >
+                      <Text className="font-sans-medium text-base text-gray12" numberOfLines={1}>
                         {item.title}
                       </Text>
-                      <Text className="font-sans text-sm text-theme-secondary" numberOfLines={1}>
+                      <Text className="font-sans text-sm text-gray9" numberOfLines={1}>
                         {item.kind === 'album' ? 'Album' : 'Música'}{' '}
                         <LocalizedText>• </LocalizedText>
                         {item.artist}
@@ -497,7 +488,7 @@ export function NewMusicModal({
                     </View>
 
                     {item.durationMs && (
-                      <Text className="font-sans text-xs text-theme-muted">
+                      <Text className="font-sans text-xs text-gray7">
                         {formatDuration(item.durationMs)}
                       </Text>
                     )}
@@ -509,8 +500,8 @@ export function NewMusicModal({
                   !isSearching &&
                   !searchError && (
                     <View className="py-12 items-center justify-center">
-                      <Music2 size={32} color={themeColors.strongBorder} strokeWidth={2} />
-                      <Text className="font-sans text-sm text-theme-muted mt-3">
+                      <Music2 size={32} color={themeColors.gray6} strokeWidth={2} />
+                      <Text className="font-sans text-sm text-gray7 mt-3">
                         <LocalizedText>No songs or albums found for "</LocalizedText>
                         {query}
                         <LocalizedText>"</LocalizedText>
@@ -526,7 +517,7 @@ export function NewMusicModal({
                 {/* Tags section */}
                 <TagsBox
                   generationStatus={tagStatus}
-                  containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
+                  containerClassName="py-6 px-8 border-b border-gray4 gap-4"
                   tags={tags}
                   autoTags={autoTags}
                   onTagsChange={setTags}
@@ -544,10 +535,10 @@ export function NewMusicModal({
                 />
 
                 {/* Notes section */}
-                <View className="py-6 px-8 gap-4 border-t border-theme-raised">
+                <View className="py-6 px-8 gap-4 border-t border-gray4">
                   <View className="flex-row items-center gap-2">
-                    <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                    <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                    <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                    <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                       <LocalizedText>Note</LocalizedText>
                     </Text>
                   </View>
@@ -563,10 +554,10 @@ export function NewMusicModal({
                           item: translate(selectedMusic.kind === 'album' ? 'album' : 'song'),
                         }
                       )}
-                      placeholderTextColor={themeColors.muted}
+                      placeholderTextColor={themeColors.gray7}
                       multiline
                       textAlignVertical="top"
-                      className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[96px]"
+                      className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
                       style={styles.borderlessInput}
                       underlineColorAndroid="transparent"
                     />
@@ -589,7 +580,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,

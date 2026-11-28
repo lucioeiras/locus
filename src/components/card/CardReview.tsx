@@ -43,13 +43,11 @@ export function CardReview({
 
   return (
     <>
-      <View
-        className={compact ? 'gap-4 pt-4' : 'px-6 pt-6 pb-6 border-b border-theme-raised gap-6'}
-      >
+      <View className={compact ? 'gap-4 pt-4' : 'px-6 pt-6 pb-6 border-b border-gray4 gap-6'}>
         {!compact && (
           <View className="flex-row items-center gap-2">
-            <Smile size={16} color={themeColors.body} />
-            <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+            <Smile size={16} color={themeColors.gray10} />
+            <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
               <LocalizedText>My review</LocalizedText>
             </Text>
           </View>
@@ -63,8 +61,8 @@ export function CardReview({
           maxStars={5}
           step="half"
           starSize={36}
-          color={themeColors.foreground}
-          emptyColor={themeColors.border}
+          color={themeColors.gray13}
+          emptyColor={themeColors.gray5}
           StarIconComponent={FilledRatingStar}
           animationConfig={{ scale: 1.05, duration: 100, delay: 1 }}
           starStyle={{ marginHorizontal: 0 }}
@@ -73,13 +71,11 @@ export function CardReview({
         />
       </View>
 
-      <View
-        className={compact ? 'gap-3 pt-3' : 'px-6 pt-6 pb-6 border-b border-theme-raised gap-4'}
-      >
+      <View className={compact ? 'gap-3 pt-3' : 'px-6 pt-6 pb-6 border-b border-gray4 gap-4'}>
         {!compact && (
           <View className="flex-row items-center gap-2">
-            <MessageSquareText size={16} color={themeColors.body} />
-            <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+            <MessageSquareText size={16} color={themeColors.gray10} />
+            <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
               <LocalizedText>Written review</LocalizedText>
             </Text>
           </View>
@@ -89,9 +85,9 @@ export function CardReview({
           onChangeText={setReviewComments}
           multiline
           placeholder={translate('What is your opinion on this?')}
-          placeholderTextColor={themeColors.muted}
+          placeholderTextColor={themeColors.gray7}
           textAlignVertical="top"
-          className="min-h-24 font-sans text-base text-theme-foreground"
+          className="min-h-24 font-sans text-base text-gray13"
           style={{ padding: 0, backgroundColor: 'transparent' }}
           underlineColorAndroid="transparent"
         />

@@ -125,7 +125,7 @@ export function SourcePreview({
   const content = (
     <>
       <View
-        className="rounded-lg bg-theme-raised overflow-hidden items-center justify-center"
+        className="rounded-lg bg-gray4 overflow-hidden items-center justify-center"
         style={imageSize}
       >
         {image ? (
@@ -144,26 +144,26 @@ export function SourcePreview({
             }}
           />
         ) : pendingMusic ? (
-          <Music2 size={compact ? 16 : 24} color={themeColors.muted} />
+          <Music2 size={compact ? 16 : 24} color={themeColors.gray7} />
         ) : (
-          <Bookmark size={compact ? 16 : 24} color={themeColors.muted} />
+          <Bookmark size={compact ? 16 : 24} color={themeColors.gray7} />
         )}
       </View>
       <View className={`flex-1 ${compact ? 'gap-1.5' : 'gap-2'}`}>
         <Text
-          className={`font-sans-medium text-theme-secondary ${compact ? 'text-[10px]' : 'text-xs'}`}
+          className={`font-sans-medium text-gray9 ${compact ? 'text-[10px]' : 'text-xs'}`}
           numberOfLines={1}
         >
           {typeLabel}
         </Text>
         <Text
-          className={`font-sans-semibold text-theme-foreground ${compact ? 'text-xs' : 'text-lg'}`}
+          className={`font-sans-semibold text-gray13 ${compact ? 'text-xs' : 'text-lg'}`}
           numberOfLines={2}
         >
           {title}
         </Text>
         {subtitle && !compact ? (
-          <Text className="font-sans text-sm text-theme-secondary" numberOfLines={2}>
+          <Text className="font-sans text-sm text-gray9" numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}
@@ -190,11 +190,11 @@ export function SourcePreview({
         <Pressable
           onPress={onRemove}
           hitSlop={10}
-          className="p-2 rounded-2xl bg-theme-raised active:opacity-70"
+          className="p-2 rounded-2xl bg-gray4 active:opacity-70"
           accessibilityRole="button"
           accessibilityLabel={translate('Remove source')}
         >
-          <X size={16} color={themeColors.heading} strokeWidth={2} />
+          <X size={16} color={themeColors.gray11} strokeWidth={2} />
         </Pressable>
       )}
     </View>

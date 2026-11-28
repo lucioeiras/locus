@@ -291,12 +291,12 @@ export function BoardAddMenu({ top, bottom, blurTarget, input, onCapture, onClos
               >
                 <AddActionIconSlot>
                   {busy ? (
-                    <ActivityIndicator size="small" color={colors.foreground} />
+                    <ActivityIndicator size="small" color={colors.gray13} />
                   ) : (
-                    <Icon size={17} color={recording ? colors.red : colors.foreground} />
+                    <Icon size={17} color={recording ? colors.red1 : colors.gray13} />
                   )}
                 </AddActionIconSlot>
-                <Text className="min-w-0 shrink font-sans-medium text-base text-theme-heading">
+                <Text className="min-w-0 shrink font-sans-medium text-base text-gray11">
                   {recording
                     ? translate('Recording · %{seconds}s', {
                         seconds: Math.floor(durationMillis / 1000),

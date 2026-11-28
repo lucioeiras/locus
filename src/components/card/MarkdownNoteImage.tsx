@@ -21,11 +21,7 @@ export function MarkdownNoteImage({
       : undefined
     : uri;
   if (!resolved || failedUri === resolved) {
-    return (
-      <Text className="font-sans text-theme-secondary">
-        {alt || translate('Image unavailable')}
-      </Text>
-    );
+    return <Text className="font-sans text-gray9">{alt || translate('Image unavailable')}</Text>;
   }
   return (
     <Image

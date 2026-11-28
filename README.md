@@ -217,6 +217,6 @@ Consulte [LICENSE](LICENSE) para os termos de uso e distribuição.
 
 Em Configurações → Aparência, escolha Sistema, Claro ou Escuro. Sistema é o padrão e acompanha as mudanças do dispositivo. A preferência manual fica salva neste dispositivo e vale para todas as bibliotecas, sem modificar seus arquivos JSON.
 
-As cores compartilhadas ficam em `src/lib/theme/`: use as classes semânticas `*-theme-*` do NativeWind ou `useAppTheme().colors` em estilos JavaScript. Modais devem usar `ThemedModal` para propagar as variáveis também nos portais web. Preserve cores próprias de mídias e controles sobre imagens.
+As cores compartilhadas ficam em `src/lib/theme/colors.js` e usam famílias numeradas, como `gray1`, `blue1` e `purple1`. Na escala de cinzas, os números mais baixos ficam próximos ao fundo do tema e os mais altos têm maior contraste sobre esse fundo. Use `bg-gray2`, `text-gray13` ou `border-blue1/40` no NativeWind e `useAppTheme().colors.gray2` em estilos JavaScript. Modais devem usar `ThemedModal` para propagar as variáveis também nos portais web. Preserve cores próprias de mídias e controles sobre imagens.
 
 O suporte nativo usa `userInterfaceStyle: automatic` e `expo-system-ui`. Após atualizar dependências ou configuração nativa, regenere os projetos com `bunx expo prebuild` e gere uma nova development build. O fluxo `.maestro/flows/appearance-settings.yaml` verifica a seleção e a persistência da preferência.

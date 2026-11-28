@@ -105,13 +105,13 @@ export const ImageCard = ({
                 setCurrentIndex(index);
                 carouselRef.current?.scrollTo({ x: index * containerWidth, animated: false });
               }}
-              className={`overflow-hidden rounded-lg border-2 ${currentIndex === index ? 'border-theme-foreground' : 'border-transparent'}`}
+              className={`overflow-hidden rounded-lg border-2 ${currentIndex === index ? 'border-gray13' : 'border-transparent'}`}
             >
               <ExpoImage
                 source={{ uri: image }}
                 style={{ width: 64, height: 64, borderRadius: 8 }}
                 contentFit="cover"
-                className="rounded-lg bg-theme-surface"
+                className="rounded-lg bg-gray3"
               />
             </Pressable>
           ))}
@@ -132,7 +132,7 @@ export const ImageCard = ({
 
       {title && (
         <Text
-          className="font-sans-medium text-center text-xs text-theme-secondary leading-[1.6] mt-3"
+          className="font-sans-medium text-center text-xs text-gray9 leading-[1.6] mt-3"
           numberOfLines={2}
         >
           {title}

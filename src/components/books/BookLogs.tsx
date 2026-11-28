@@ -51,20 +51,20 @@ export function BookLogs({
   const [selectedLogDate, setSelectedLogDate] = useState<string | null>(null);
 
   return (
-    <View className={`pb-0 border-b border-theme-raised ${readOnly ? '' : 'pt-6 gap-5'}`}>
+    <View className={`pb-0 border-b border-gray4 ${readOnly ? '' : 'pt-6 gap-5'}`}>
       {/* Header */}
       {readOnly ? (
         <View className="flex-row items-center gap-2 px-6 mt-7">
-          <Hourglass size={14} color={themeColors.foreground} strokeWidth={2} />
-          <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+          <Hourglass size={14} color={themeColors.gray13} strokeWidth={2} />
+          <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
             <LocalizedText>Progress</LocalizedText>
           </Text>
         </View>
       ) : (
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-2 px-6">
-            <Hourglass size={14} color={themeColors.foreground} strokeWidth={2} />
-            <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+            <Hourglass size={14} color={themeColors.gray13} strokeWidth={2} />
+            <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
               <LocalizedText>Progress</LocalizedText>
             </Text>
           </View>
@@ -89,7 +89,7 @@ export function BookLogs({
                 cx={18}
                 cy={18}
                 r={PROGRESS_RADIUS}
-                stroke={themeColors.border}
+                stroke={themeColors.gray5}
                 strokeWidth={4}
                 fill="none"
               />
@@ -98,7 +98,7 @@ export function BookLogs({
                   cx={18}
                   cy={18}
                   r={PROGRESS_RADIUS}
-                  stroke={themeColors.amber}
+                  stroke={themeColors.amber3}
                   strokeWidth={4}
                   strokeLinecap="round"
                   strokeDasharray={PROGRESS_CIRCUMFERENCE}
@@ -110,11 +110,11 @@ export function BookLogs({
               )}
             </Svg>
 
-            <Text className="font-sans-semibold text-base text-theme-foreground">
+            <Text className="font-sans-semibold text-base text-gray13">
               {percentage === null ? '—' : percentage}
               <LocalizedText>%</LocalizedText>
               {'  '}
-              <Text className="font-sans text-theme-secondary">
+              <Text className="font-sans text-gray9">
                 <LocalizedText>(</LocalizedText>
                 {latest?.page ?? 0}
                 <LocalizedText>/</LocalizedText>

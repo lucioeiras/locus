@@ -36,10 +36,10 @@ export function GameLogs({
     setForm({ key: Date.now(), date, log });
   };
   return (
-    <View className="border-b border-theme-raised pt-6 gap-5">
+    <View className="border-b border-gray4 pt-6 gap-5">
       <View className="flex-row items-center gap-2 px-6">
-        <Gamepad2 size={14} color={themeColors.foreground} strokeWidth={2} />
-        <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+        <Gamepad2 size={14} color={themeColors.gray13} strokeWidth={2} />
+        <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
           <LocalizedText>Play logs</LocalizedText>
         </Text>
       </View>
@@ -63,7 +63,7 @@ export function GameLogs({
           }}
         />
         {logs.length === 0 && (
-          <Text className="mt-4 font-sans text-sm text-theme-muted">
+          <Text className="mt-4 font-sans text-sm text-gray7">
             <LocalizedText>No play logs yet.</LocalizedText>
           </Text>
         )}

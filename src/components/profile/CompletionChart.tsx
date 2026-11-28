@@ -20,7 +20,7 @@ export function CompletionChart({ months, year }: { months: LibraryItem[][]; yea
   const total = months.reduce((sum, items) => sum + items.length, 0);
   return (
     <View className="mt-6">
-      <Text className="mb-4 font-sans text-sm text-theme-secondary">
+      <Text className="mb-4 font-sans text-sm text-gray9">
         {translate(
           total === 1 ? '1 card completed in %{year}' : '%{count} cards completed in %{year}',
           {
@@ -43,7 +43,7 @@ export function CompletionChart({ months, year }: { months: LibraryItem[][]; yea
                   year,
                   count: items.length,
                 })}
-                className="w-8 font-sans-medium text-xs text-theme-muted"
+                className="w-8 font-sans-medium text-xs text-gray7"
               >
                 {new Date(year, index, 1).toLocaleDateString(locale, {
                   month: 'short',
@@ -53,7 +53,7 @@ export function CompletionChart({ months, year }: { months: LibraryItem[][]; yea
                 testID={`completion-month-${index + 1}`}
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                className="flex-1 rounded-xl bg-theme-surface/60"
+                className="flex-1 rounded-xl bg-gray3/60"
                 style={{ height }}
                 contentContainerStyle={{
                   flexGrow: 1,
@@ -79,7 +79,7 @@ export function CompletionChart({ months, year }: { months: LibraryItem[][]; yea
         })}
       </View>
       {total === 0 && (
-        <Text className="mt-4 font-sans text-sm text-theme-muted">
+        <Text className="mt-4 font-sans text-sm text-gray7">
           <LocalizedText>No completions recorded for this selection.</LocalizedText>
         </Text>
       )}
@@ -126,7 +126,7 @@ export function CompletionCover({ item, artwork }: { item: LibraryItem; artwork?
       accessibilityHint={translate('View completed card details')}
       onPress={() => router.push({ pathname: '/card/[id]', params: { id: item.id } })}
       style={{ width: 44, height: 64 }}
-      className="overflow-hidden rounded-sm bg-theme-raised active:opacity-70"
+      className="overflow-hidden rounded-sm bg-gray4 active:opacity-70"
     >
       {artwork && !failed ? (
         <Image
@@ -142,8 +142,8 @@ export function CompletionCover({ item, artwork }: { item: LibraryItem; artwork?
           testID={`completion-cover-fallback-${item.id}`}
           className="flex-1 items-center justify-center gap-1 px-1"
         >
-          <Icon size={20} color={themeColors.secondary} />
-          <Text numberOfLines={2} className="text-center font-sans text-[9px] text-theme-secondary">
+          <Icon size={20} color={themeColors.gray9} />
+          <Text numberOfLines={2} className="text-center font-sans text-[9px] text-gray9">
             {title}
           </Text>
         </View>

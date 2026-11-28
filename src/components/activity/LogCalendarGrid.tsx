@@ -56,10 +56,10 @@ export function LogCalendarGrid<T extends CalendarLog>({
           className="h-12 items-start justify-center"
           style={{ width: '14.2857%' }}
         >
-          <ChevronLeft size={18} color={themeColors.body} />
+          <ChevronLeft size={18} color={themeColors.gray10} />
         </Pressable>
         <View className="items-center justify-center" style={{ width: '71.4286%' }}>
-          <Text className="font-sans-semibold text-base text-theme-foreground">
+          <Text className="font-sans-semibold text-base text-gray13">
             {month.toLocaleDateString(locale, {
               month: 'long',
               year: 'numeric',
@@ -75,16 +75,13 @@ export function LogCalendarGrid<T extends CalendarLog>({
           className="h-12 items-end justify-center"
           style={{ width: '14.2857%' }}
         >
-          <ChevronRight size={18} color={themeColors.body} />
+          <ChevronRight size={18} color={themeColors.gray10} />
         </Pressable>
       </View>
 
       <View className="flex-row mb-2">
         {weekdays.map((day, index) => (
-          <Text
-            key={index}
-            className="flex-1 text-center font-sans-medium text-xs text-theme-muted"
-          >
+          <Text key={index} className="flex-1 text-center font-sans-medium text-xs text-gray7">
             {day}
           </Text>
         ))}
@@ -99,10 +96,10 @@ export function LogCalendarGrid<T extends CalendarLog>({
           const hasNote = dayLogs.some((log) => log.noteId);
           const selected = key === selectedDate;
           const activityColor = dayLogs.length
-            ? colorWithAlpha(themeColors.amber, '3D')
+            ? colorWithAlpha(themeColors.amber3, '3D')
             : key < today
-              ? themeColors.raised
-              : themeColors.surface;
+              ? themeColors.gray4
+              : themeColors.gray3;
           return (
             <Pressable
               key={index}
@@ -117,27 +114,27 @@ export function LogCalendarGrid<T extends CalendarLog>({
                   borderWidth: selected || dayLogs.length ? 1 : key === today ? 1 : 0,
                   borderColor:
                     selected || dayLogs.length
-                      ? colorWithAlpha(themeColors.amber, 'A3')
+                      ? colorWithAlpha(themeColors.amber3, 'A3')
                       : key === today
-                        ? themeColors.foreground
+                        ? themeColors.gray13
                         : undefined,
                 }}
                 className="flex-1 overflow-hidden rounded-lg p-1"
               >
                 <View className="flex-row items-start justify-between gap-0.5">
                   <Text
-                    className={`font-sans-medium text-xs ${dayLogs.length || selected ? 'text-theme-foreground' : key < today ? 'text-theme-secondary' : 'text-theme-muted'}`}
+                    className={`font-sans-medium text-xs ${dayLogs.length || selected ? 'text-gray13' : key < today ? 'text-gray9' : 'text-gray7'}`}
                   >
                     {day}
                   </Text>
                   {dayLogs.length > 1 && (
-                    <Text className="font-sans-semibold text-[9px] text-theme-foreground">
+                    <Text className="font-sans-semibold text-[9px] text-gray13">
                       {dayLogs.length}
                     </Text>
                   )}
                 </View>
                 {hasNote && (
-                  <View className="absolute bottom-1 left-1 h-1 w-1 rounded-full bg-theme-amber" />
+                  <View className="absolute bottom-1 left-1 h-1 w-1 rounded-full bg-amber3" />
                 )}
               </View>
             </Pressable>

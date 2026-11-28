@@ -167,10 +167,10 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
     <Modal visible={visible} animationType="slide" onRequestClose={handleClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1 bg-theme-canvas"
+        className="flex-1 bg-gray2"
         style={{ paddingTop: Math.max(insets.top, 16) }}
       >
-        <View className="flex-row items-center px-6 py-5 border-b border-theme-raised">
+        <View className="flex-row items-center px-6 py-5 border-b border-gray4">
           <Pressable
             onPress={
               song
@@ -186,17 +186,17 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
             accessibilityLabel={translate(song ? 'Back to song search' : 'Close lyrics picker')}
           >
             {song ? (
-              <ArrowLeft size={24} color={themeColors.foreground} />
+              <ArrowLeft size={24} color={themeColors.gray13} />
             ) : (
-              <X size={24} color={themeColors.foreground} />
+              <X size={24} color={themeColors.gray13} />
             )}
           </Pressable>
           <View className="flex-1 items-center px-2 gap-0.5">
-            <Text className="font-sans-semibold text-lg text-theme-foreground">
+            <Text className="font-sans-semibold text-lg text-gray13">
               {translate(song ? 'Select lyrics' : 'Find a song')}
             </Text>
             {song && (
-              <Text className="font-sans text-xs text-theme-secondary">
+              <Text className="font-sans text-xs text-gray9">
                 {selectedCount
                   ? translate(selectedCount === 1 ? '1 line selected' : '%{count} lines selected', {
                       count: selectedCount,
@@ -210,26 +210,23 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
 
         {song ? (
           <>
-            <View className="flex-row items-center gap-4 px-8 py-5 border-b border-theme-raised">
+            <View className="flex-row items-center gap-4 px-8 py-5 border-b border-gray4">
               {song.cover ? (
                 <ExpoImage
                   source={{ uri: song.cover }}
                   contentFit="cover"
-                  className="w-14 h-14 rounded-lg bg-theme-raised"
+                  className="w-14 h-14 rounded-lg bg-gray4"
                 />
               ) : (
-                <View className="w-14 h-14 rounded-lg bg-theme-raised items-center justify-center">
-                  <Music2 size={25} color={themeColors.secondary} />
+                <View className="w-14 h-14 rounded-lg bg-gray4 items-center justify-center">
+                  <Music2 size={25} color={themeColors.gray9} />
                 </View>
               )}
               <View className="flex-1 gap-1">
-                <Text
-                  className="font-sans-semibold text-base text-theme-foreground"
-                  numberOfLines={1}
-                >
+                <Text className="font-sans-semibold text-base text-gray13" numberOfLines={1}>
                   {song.title}
                 </Text>
-                <Text className="font-sans text-sm text-theme-secondary" numberOfLines={1}>
+                <Text className="font-sans text-sm text-gray9" numberOfLines={1}>
                   {song.artist}
                 </Text>
               </View>
@@ -256,10 +253,10 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                       number: index + 1,
                       line,
                     })}
-                    className={`rounded-2xl px-5 py-3 mb-2 ${index >= start && index <= end ? 'bg-theme-strongBorder' : 'active:bg-theme-surface'}`}
+                    className={`rounded-2xl px-5 py-3 mb-2 ${index >= start && index <= end ? 'bg-gray6' : 'active:bg-gray3'}`}
                   >
                     <Text
-                      className={`font-sans-bold text-2xl leading-9 ${index >= start && index <= end ? 'text-theme-foreground' : 'text-theme-muted'}`}
+                      className={`font-sans-bold text-2xl leading-9 ${index >= start && index <= end ? 'text-gray13' : 'text-gray7'}`}
                     >
                       {line.trim()}
                     </Text>
@@ -278,7 +275,7 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                 icon={
                   <ListMusic
                     size={20}
-                    color={selectedCount ? themeColors.foreground : themeColors.muted}
+                    color={selectedCount ? themeColors.gray13 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 }
@@ -289,35 +286,35 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
         ) : (
           <>
             <View className="px-8 py-6 gap-2">
-              <Text className="font-sans-semibold text-2xl text-theme-foreground">
+              <Text className="font-sans-semibold text-2xl text-gray13">
                 <LocalizedText>Song lyrics</LocalizedText>
               </Text>
-              <Text className="font-sans text-base text-theme-secondary">
+              <Text className="font-sans text-base text-gray9">
                 <LocalizedText>
                   Search the iTunes catalog, then choose a passage for your note.
                 </LocalizedText>
               </Text>
             </View>
-            <View className="flex-row items-center gap-4 px-8 py-5 border-t border-b border-theme-raised">
-              <Search size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 px-8 py-5 border-t border-b border-gray4">
+              <Search size={20} color={themeColors.gray10} />
               <TextInput
                 ref={searchInputRef}
                 value={query}
                 onChangeText={handleQueryChange}
                 placeholder={translate('Search song or artist...')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="search"
-                className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                className="flex-1 font-sans text-xl text-gray13 leading-tight"
               />
-              {searching ? <ActivityIndicator size="small" color={themeColors.secondary} /> : null}
+              {searching ? <ActivityIndicator size="small" color={themeColors.gray9} /> : null}
             </View>
 
             {notice ? (
-              <View className="py-5 px-8 border-b border-theme-raised flex-row items-center gap-3">
-                <TriangleAlert size={14} color={themeColors.heading} />
-                <Text className="font-sans text-sm text-theme-heading">{notice}</Text>
+              <View className="py-5 px-8 border-b border-gray4 flex-row items-center gap-3">
+                <TriangleAlert size={14} color={themeColors.gray11} />
+                <Text className="font-sans text-sm text-gray11">{notice}</Text>
               </View>
             ) : null}
 
@@ -331,7 +328,7 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                   key={result.id}
                   onPress={() => handleChooseSong(result)}
                   disabled={loadingLyrics}
-                  className="flex-row items-center gap-4 px-8 py-4 border-b border-theme-surface active:bg-theme-surface"
+                  className="flex-row items-center gap-4 px-8 py-4 border-b border-gray3 active:bg-gray3"
                   accessibilityRole="button"
                   accessibilityLabel={`${result.title}, ${result.artist}`}
                 >
@@ -339,34 +336,31 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                     <ExpoImage
                       source={{ uri: result.cover }}
                       contentFit="cover"
-                      className="w-12 h-12 rounded-md bg-theme-raised"
+                      className="w-12 h-12 rounded-md bg-gray4"
                     />
                   ) : (
-                    <View className="w-12 h-12 rounded-md bg-theme-raised items-center justify-center">
-                      <Music2 size={22} color={themeColors.secondary} />
+                    <View className="w-12 h-12 rounded-md bg-gray4 items-center justify-center">
+                      <Music2 size={22} color={themeColors.gray9} />
                     </View>
                   )}
                   <View className="flex-1 gap-1">
-                    <Text
-                      className="font-sans-medium text-base text-theme-bright"
-                      numberOfLines={1}
-                    >
+                    <Text className="font-sans-medium text-base text-gray12" numberOfLines={1}>
                       {result.title}
                     </Text>
-                    <Text className="font-sans text-sm text-theme-secondary" numberOfLines={1}>
+                    <Text className="font-sans text-sm text-gray9" numberOfLines={1}>
                       {result.artist}
                       {result.album ? ` • ${result.album}` : ''}
                     </Text>
                   </View>
                   {result.durationMs ? (
-                    <Text className="font-sans text-xs text-theme-muted">
+                    <Text className="font-sans text-xs text-gray7">
                       {formatDuration(result.durationMs)}
                     </Text>
                   ) : null}
                 </Pressable>
               ))}
               {!searching && query.trim().length > 1 && results.length === 0 && (
-                <Text className="font-sans text-sm text-theme-muted text-center py-12">
+                <Text className="font-sans text-sm text-gray7 text-center py-12">
                   <LocalizedText>No songs found for "</LocalizedText>
                   {query}
                   <LocalizedText>"</LocalizedText>
@@ -375,9 +369,9 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
             </ScrollView>
 
             {loadingLyrics && (
-              <View className="absolute inset-0 bg-theme-canvas/80 items-center justify-center gap-4 px-8">
+              <View className="absolute inset-0 bg-gray2/80 items-center justify-center gap-4 px-8">
                 <ActivityIndicator size="large" color="#3B82F6" />
-                <Text className="font-sans-medium text-theme-heading">
+                <Text className="font-sans-medium text-gray11">
                   <LocalizedText>Loading lyrics...</LocalizedText>
                 </Text>
 
@@ -385,10 +379,10 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                   onPress={handleCancelLyrics}
                   accessibilityRole="button"
                   accessibilityLabel={translate('Cancel loading lyrics')}
-                  className="mt-4 flex-row items-center justify-center gap-2 rounded-xl border border-theme-border px-8 py-3 active:bg-theme-surface"
+                  className="mt-4 flex-row items-center justify-center gap-2 rounded-xl border border-gray5 px-8 py-3 active:bg-gray3"
                 >
-                  <X size={18} color={themeColors.foreground} strokeWidth={2} />
-                  <Text className="font-sans-semibold text-base text-theme-foreground">
+                  <X size={18} color={themeColors.gray13} strokeWidth={2} />
+                  <Text className="font-sans-semibold text-base text-gray13">
                     <LocalizedText>Cancel</LocalizedText>
                   </Text>
                 </Pressable>

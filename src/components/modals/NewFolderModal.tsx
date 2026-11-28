@@ -82,11 +82,11 @@ export function NewFolderModal({ visible, onClose, onCreate }: NewFolderModalPro
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -100,18 +100,18 @@ export function NewFolderModal({ visible, onClose, onCreate }: NewFolderModalPro
             showsVerticalScrollIndicator={false}
           >
             <View className="gap-3 px-8 py-8 pt-0">
-              <Text className="font-sans-semibold text-2xl text-theme-foreground">
+              <Text className="font-sans-semibold text-2xl text-gray13">
                 <LocalizedText>Create a new folder</LocalizedText>
               </Text>
-              <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+              <Text className="font-sans text-base text-gray9 leading-relaxed">
                 <LocalizedText>
                   Add the folder name as a tag to any card to place it here.
                 </LocalizedText>
               </Text>
             </View>
 
-            <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-theme-raised">
-              <Folder size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+              <Folder size={20} color={themeColors.gray10} />
               <TextInput
                 autoFocus
                 value={name}
@@ -120,9 +120,9 @@ export function NewFolderModal({ visible, onClose, onCreate }: NewFolderModalPro
                 returnKeyType="done"
                 maxLength={40}
                 placeholder={translate('Folder name')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 accessibilityLabel={translate('Folder name')}
-                className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                className="flex-1 font-sans text-xl text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
               />
@@ -130,11 +130,11 @@ export function NewFolderModal({ visible, onClose, onCreate }: NewFolderModalPro
                 <Pressable
                   onPress={() => setName('')}
                   hitSlop={10}
-                  className="p-1.5 rounded-2xl bg-theme-raised items-center justify-center active:opacity-70"
+                  className="p-1.5 rounded-2xl bg-gray4 items-center justify-center active:opacity-70"
                   accessibilityRole="button"
                   accessibilityLabel={translate('Clear folder name')}
                 >
-                  <X size={12} color={themeColors.heading} strokeWidth={2} />
+                  <X size={12} color={themeColors.gray11} strokeWidth={2} />
                 </Pressable>
               )}
             </View>
@@ -152,7 +152,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,

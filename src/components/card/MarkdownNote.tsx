@@ -18,12 +18,12 @@ const HEADING_STYLES = (themeColors: ThemeColors) =>
   NOTE_HEADING_TYPOGRAPHY.map((heading, index) => ({
     ...heading,
     color: [
-      themeColors.foreground,
-      themeColors.foreground,
-      themeColors.bright,
-      themeColors.bright,
-      themeColors.heading,
-      themeColors.body,
+      themeColors.gray13,
+      themeColors.gray13,
+      themeColors.gray12,
+      themeColors.gray12,
+      themeColors.gray11,
+      themeColors.gray10,
     ][index],
   }));
 
@@ -42,14 +42,14 @@ function renderInline(value: string, themeColors: ThemeColors) {
         style={[
           link
             ? {
-                color: themeColors.secondary,
+                color: themeColors.gray9,
                 textDecorationLine: 'underline',
                 textDecorationColor: 'rgba(113, 113, 122, 0.45)',
               }
             : null,
           bold ? { fontWeight: '700' } : null,
           italic ? { fontStyle: 'italic' } : null,
-          code ? { fontFamily: 'monospace', color: themeColors.blueSoft } : null,
+          code ? { fontFamily: 'monospace', color: themeColors.blue1 } : null,
         ]}
       >
         {link ? link[1] : bold || italic || code ? part.slice(bold ? 2 : 1, bold ? -2 : -1) : part}
@@ -120,7 +120,7 @@ export function MarkdownNote({
                           {isNoteImageUri(image[2]) ? (
                             <MarkdownNoteImage uri={image[2]} alt={image[1]} compact={compact} />
                           ) : (
-                            <Text style={{ ...NOTE_BODY_TYPOGRAPHY, color: themeColors.heading }}>
+                            <Text style={{ ...NOTE_BODY_TYPOGRAPHY, color: themeColors.gray11 }}>
                               {image[1] || 'Image'}
                             </Text>
                           )}
@@ -166,15 +166,13 @@ export function MarkdownNote({
                     ? (headingStyle?.lineHeight ?? NOTE_BODY_TYPOGRAPHY.lineHeight) - 4
                     : (headingStyle?.lineHeight ?? NOTE_BODY_TYPOGRAPHY.lineHeight),
                 fontFamily: headingStyle?.fontFamily ?? NOTE_BODY_TYPOGRAPHY.fontFamily,
-                color: quote ? themeColors.secondary : (headingStyle?.color ?? themeColors.heading),
+                color: quote ? themeColors.gray9 : (headingStyle?.color ?? themeColors.gray11),
               };
               if (taskList) {
                 const checkbox = (
                   <View
                     className={`items-center justify-center ${
-                      isTaskChecked
-                        ? 'border-theme-foreground bg-theme-foreground'
-                        : 'border-theme-muted bg-transparent'
+                      isTaskChecked ? 'border-gray13 bg-gray13' : 'border-gray7 bg-transparent'
                     }`}
                     style={{
                       width: compact ? 20 : 24,
@@ -184,7 +182,7 @@ export function MarkdownNote({
                     }}
                   >
                     {isTaskChecked && (
-                      <Check size={compact ? 13 : 16} color={themeColors.inverse} strokeWidth={2} />
+                      <Check size={compact ? 13 : 16} color={themeColors.gray1} strokeWidth={2} />
                     )}
                   </View>
                 );
@@ -239,10 +237,10 @@ export function MarkdownNote({
                     )}
                     <Text
                       testID={`markdown-task-text-${lineIndex}`}
-                      className="flex-1 font-sans text-theme-foreground"
+                      className="flex-1 font-sans text-gray13"
                       style={{
                         ...textStyle,
-                        color: isTaskChecked ? themeColors.secondary : themeColors.foreground,
+                        color: isTaskChecked ? themeColors.gray9 : themeColors.gray13,
                         textDecorationLine: isTaskChecked ? 'line-through' : 'none',
                       }}
                     >
@@ -255,11 +253,11 @@ export function MarkdownNote({
                 <Text
                   key={lineIndex}
                   testID={heading ? `markdown-heading-${heading[1].length}` : 'markdown-body-text'}
-                  className="font-sans text-theme-foreground"
+                  className="font-sans text-gray13"
                   style={{
                     ...textStyle,
                     borderLeftWidth: quote ? 2 : 0,
-                    borderLeftColor: themeColors.strongBorder,
+                    borderLeftColor: themeColors.gray6,
                     paddingLeft: quote ? 12 : list ? 20 : 0,
                   }}
                 >

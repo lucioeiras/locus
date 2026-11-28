@@ -47,10 +47,10 @@ export function FolderTile({
   const StatusIcon = status ? statusIcons[status] : null;
   const titleColor = status
     ? {
-        want: colors.statusWant,
-        'in-progress': colors.statusInProgress,
-        completed: colors.statusCompleted,
-        abandoned: colors.statusAbandoned,
+        want: colors.blue1,
+        'in-progress': colors.amber1,
+        completed: colors.green1,
+        abandoned: colors.gray8,
       }[status]
     : undefined;
 
@@ -71,17 +71,17 @@ export function FolderTile({
         className="w-full items-center"
       >
         <View className="mb-[9px] h-[136px] w-[136px]">
-          <View className="absolute left-4 top-2 h-[116px] w-[104px] -translate-x-[9px] translate-y-[5px] -rotate-[11deg] overflow-hidden rounded-[10px] border border-theme-raised">
+          <View className="absolute left-4 top-2 h-[116px] w-[104px] -translate-x-[9px] translate-y-[5px] -rotate-[11deg] overflow-hidden rounded-[10px] border border-gray4">
             {artwork[2] && (
               <Image source={{ uri: artwork[2] }} contentFit="cover" className="h-full w-full" />
             )}
           </View>
-          <View className="absolute left-4 top-2 h-[116px] w-[104px] translate-x-[9px] translate-y-[3px] rotate-[9deg] overflow-hidden rounded-[10px] border border-theme-raised bg-theme-surface/50">
+          <View className="absolute left-4 top-2 h-[116px] w-[104px] translate-x-[9px] translate-y-[3px] rotate-[9deg] overflow-hidden rounded-[10px] border border-gray4 bg-gray3/50">
             {artwork[1] && (
               <Image source={{ uri: artwork[1] }} contentFit="cover" className="h-full w-full" />
             )}
           </View>
-          <View className="absolute left-4 top-2 h-[116px] w-[104px] overflow-hidden rounded-[10px] border border-theme-raised bg-theme-surface">
+          <View className="absolute left-4 top-2 h-[116px] w-[104px] overflow-hidden rounded-[10px] border border-gray4 bg-gray3">
             {artwork[0] && (
               <Image source={{ uri: artwork[0] }} contentFit="cover" className="h-full w-full" />
             )}
@@ -91,7 +91,7 @@ export function FolderTile({
         <View className="max-w-full flex-row items-center justify-center gap-1.5 px-2">
           {StatusIcon && <StatusIcon size={15} color={titleColor} strokeWidth={2} />}
           <Text
-            className="flex-shrink text-center font-sans-semibold text-sm text-theme-foreground"
+            className="flex-shrink text-center font-sans-semibold text-sm text-gray13"
             style={titleColor ? { color: titleColor } : undefined}
             numberOfLines={2}
           >
@@ -99,7 +99,7 @@ export function FolderTile({
           </Text>
         </View>
 
-        <Text className="mt-[3px] font-sans text-xs text-theme-secondary">
+        <Text className="mt-[3px] font-sans text-xs text-gray9">
           {translate('%{count} %{cardLabel}', {
             count: items.length,
             cardLabel: translate(items.length === 1 ? 'card' : 'cards'),
@@ -114,11 +114,9 @@ export function FolderTile({
           accessibilityLabel={
             highlighted ? `Remove ${title} from highlights` : `Highlight ${title}`
           }
-          className={`absolute right-10 top-[104px] h-9 w-9 items-center justify-center rounded-2xl p-1.5 ${highlighted ? ' bg-theme-foreground' : ' bg-theme-raised'}`}
+          className={`absolute right-10 top-[104px] h-9 w-9 items-center justify-center rounded-2xl p-1.5 ${highlighted ? ' bg-gray13' : ' bg-gray4'}`}
         >
-          <Text
-            className={`text-xl leading-tight ${highlighted ? 'text-theme-canvas' : 'text-theme-secondary'}`}
-          >
+          <Text className={`text-xl leading-tight ${highlighted ? 'text-gray2' : 'text-gray9'}`}>
             {highlighted ? '★' : '☆'}
           </Text>
         </Pressable>

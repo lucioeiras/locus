@@ -318,7 +318,7 @@ export function NewLinkModal({
           {shareProgress && (
             <Text
               accessibilityLiveRegion="polite"
-              className="absolute left-24 right-24 text-center font-sans text-sm text-theme-secondary"
+              className="absolute left-24 right-24 text-center font-sans text-sm text-gray9"
               style={{ top: insets.top + 12 }}
             >
               {shareProgress}
@@ -333,11 +333,11 @@ export function NewLinkModal({
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -352,10 +352,10 @@ export function NewLinkModal({
           >
             {/* Header */}
             <View className="gap-3 px-8 py-8 pt-0">
-              <Text className="font-sans-semibold text-2xl text-theme-foreground">
+              <Text className="font-sans-semibold text-2xl text-gray13">
                 <LocalizedText>Add a new link</LocalizedText>
               </Text>
-              <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+              <Text className="font-sans text-base text-gray9 leading-relaxed">
                 <LocalizedText>
                   You can add any link, but YouTube videos, Tweets, Reddit posts, and articles have
                   special views.
@@ -364,15 +364,15 @@ export function NewLinkModal({
             </View>
 
             {/* Link Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-theme-raised">
-              <LinkIcon size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+              <LinkIcon size={20} color={themeColors.gray10} />
 
               <TextInput
                 ref={inputRef}
                 value={url}
                 onChangeText={handleUrlChange}
                 placeholder={translate('Type or paste your link here')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="url"
@@ -380,7 +380,7 @@ export function NewLinkModal({
                 onSubmitEditing={() => {
                   titleInputRef.current?.focus();
                 }}
-                className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                className="flex-1 font-sans text-xl text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
                 clearButtonMode="never"
@@ -390,29 +390,29 @@ export function NewLinkModal({
                 <Pressable
                   onPress={handleClearUrl}
                   hitSlop={10}
-                  className="p-1.5 rounded-2xl bg-theme-raised items-center justify-center active:opacity-70"
+                  className="p-1.5 rounded-2xl bg-gray4 items-center justify-center active:opacity-70"
                   accessibilityRole="button"
                   accessibilityLabel={translate('Clear link')}
                 >
-                  <X size={12} color={themeColors.heading} strokeWidth={2} />
+                  <X size={12} color={themeColors.gray11} strokeWidth={2} />
                 </Pressable>
               )}
             </View>
 
             {/* Title Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-theme-raised">
-              <Type size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+              <Type size={20} color={themeColors.gray10} />
               <TextInput
                 ref={titleInputRef}
                 value={title}
                 onChangeText={setTitle}
                 placeholder={translate('Add a title here...')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 returnKeyType="next"
                 onSubmitEditing={() => {
                   tagsInputRef.current?.focus();
                 }}
-                className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                className="flex-1 font-sans text-xl text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
               />
@@ -421,7 +421,7 @@ export function NewLinkModal({
             {/* Tags section */}
             <TagsBox
               generationStatus={tagStatus}
-              containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
+              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}
@@ -441,8 +441,8 @@ export function NewLinkModal({
             {/* Notes section */}
             <View className="flex-1 py-6 px-8 gap-4">
               <View className="flex-row items-center gap-2">
-                <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Note</LocalizedText>
                 </Text>
               </View>
@@ -453,10 +453,10 @@ export function NewLinkModal({
                   value={note}
                   onChangeText={setNote}
                   placeholder={translate('Add a text note to this link...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   multiline
                   textAlignVertical="top"
-                  className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[96px]"
+                  className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
                   style={styles.borderlessInput}
                   underlineColorAndroid="transparent"
                 />
@@ -477,7 +477,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,

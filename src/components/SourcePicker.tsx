@@ -70,24 +70,24 @@ export function SourcePicker({ visible, items, selectedId, onSelect, onClose }: 
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 bg-theme-canvas" style={{ paddingTop: insets.top + 16 }}>
+      <View className="flex-1 bg-gray2" style={{ paddingTop: insets.top + 16 }}>
         {/* Header */}
         <View className="flex-row items-center justify-between px-6 mb-5">
-          <Text className="font-sans-semibold text-2xl text-theme-foreground">
+          <Text className="font-sans-semibold text-2xl text-gray13">
             <LocalizedText>Select source</LocalizedText>
           </Text>
         </View>
 
         {/* Search Bar */}
-        <View className="flex-row items-center gap-4 border-t border-b border-theme-raised px-6 mb-4 py-5">
-          <Search size={20} color={themeColors.heading} />
+        <View className="flex-row items-center gap-4 border-t border-b border-gray4 px-6 mb-4 py-5">
+          <Search size={20} color={themeColors.gray11} />
           <TextInput
             ref={inputRef}
             value={query}
             onChangeText={setQuery}
             placeholder={translate('Search your library')}
-            placeholderTextColor={themeColors.muted}
-            className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+            placeholderTextColor={themeColors.gray7}
+            className="flex-1 font-sans text-xl text-gray13 leading-tight"
             autoCorrect={false}
             autoCapitalize="none"
             clearButtonMode="never"
@@ -96,10 +96,10 @@ export function SourcePicker({ visible, items, selectedId, onSelect, onClose }: 
             <Pressable
               onPress={handleClear}
               hitSlop={10}
-              className="p-1.5 rounded-2xl bg-theme-raised items-center justify-center active:opacity-70"
+              className="p-1.5 rounded-2xl bg-gray4 items-center justify-center active:opacity-70"
               accessibilityLabel={translate('Clear search')}
             >
-              <X size={12} color={themeColors.heading} strokeWidth={2} />
+              <X size={12} color={themeColors.gray11} strokeWidth={2} />
             </Pressable>
           )}
         </View>
@@ -118,7 +118,7 @@ export function SourcePicker({ visible, items, selectedId, onSelect, onClose }: 
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.contentContainer}
           ListEmptyComponent={
-            <Text className="font-sans text-sm text-theme-muted text-center">
+            <Text className="font-sans text-sm text-gray7 text-center">
               {translate(query.trim() ? 'No matching content' : 'No content available to link')}
             </Text>
           }
@@ -136,7 +136,7 @@ export function SourcePicker({ visible, items, selectedId, onSelect, onClose }: 
             <View className="flex-row items-center gap-2">
               <Button
                 accessibilityLabel={translate('Cancel related cards')}
-                icon={<X size={24} color={themeColors.foreground} strokeWidth={2} />}
+                icon={<X size={24} color={themeColors.gray13} strokeWidth={2} />}
                 onPress={onClose}
                 text={translate('Cancel')}
               />

@@ -31,21 +31,21 @@ export function AIModelSelect({
         accessibilityValue={{ text: selected?.name ?? t('Select a model') }}
         disabled={disabled}
         onPress={() => setExpanded((previous) => !previous)}
-        className={`rounded-2xl border bg-theme-surface px-4 pt-3 ${expanded ? 'border-blue-400' : 'border-theme-strongBorder'}`}
+        className={`rounded-2xl border bg-gray3 px-4 pt-3 ${expanded ? 'border-blue-400' : 'border-gray6'}`}
       >
         <View className="flex-row items-center gap-2">
-          <Cpu size={14} color={colors.secondary} />
-          <Text className="font-sans-medium text-xs text-theme-secondary">{t('Model')}</Text>
+          <Cpu size={14} color={colors.gray9} />
+          <Text className="font-sans-medium text-xs text-gray9">{t('Model')}</Text>
         </View>
         <View className="min-h-12 flex-row items-center gap-3 py-2">
           <Text
-            className={`min-w-0 flex-1 font-sans text-base ${selected ? 'text-theme-foreground' : 'text-theme-muted'}`}
+            className={`min-w-0 flex-1 font-sans text-base ${selected ? 'text-gray13' : 'text-gray7'}`}
           >
             {selected?.name ?? t('Select a model')}
           </Text>
           <ChevronDown
             size={18}
-            color={colors.secondary}
+            color={colors.gray9}
             style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}
           />
         </View>
@@ -54,7 +54,7 @@ export function AIModelSelect({
         <View
           accessibilityRole="radiogroup"
           accessibilityLabel={t('Available AI models')}
-          className="overflow-hidden rounded-2xl border border-theme-strongBorder bg-theme-surface"
+          className="overflow-hidden rounded-2xl border border-gray6 bg-gray3"
         >
           {options.map((option) => (
             <Pressable
@@ -67,17 +67,17 @@ export function AIModelSelect({
                 setExpanded(false);
                 onChange(option.id);
               }}
-              className={`min-h-14 flex-row items-center gap-3 px-4 py-3 active:opacity-70 ${option.id === value ? 'bg-theme-raised' : ''}`}
+              className={`min-h-14 flex-row items-center gap-3 px-4 py-3 active:opacity-70 ${option.id === value ? 'bg-gray4' : ''}`}
             >
               <View className="min-w-0 flex-1 gap-1">
-                <Text className="font-sans text-base text-theme-foreground">{option.name}</Text>
+                <Text className="font-sans text-base text-gray13">{option.name}</Text>
                 {option.saved && (
-                  <Text className="font-sans text-xs text-theme-muted">
+                  <Text className="font-sans text-xs text-gray7">
                     {t('Previously saved model')}
                   </Text>
                 )}
               </View>
-              {option.id === value && <Check size={18} color={colors.blue} />}
+              {option.id === value && <Check size={18} color={colors.blue2} />}
             </Pressable>
           ))}
         </View>

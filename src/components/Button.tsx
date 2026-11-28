@@ -62,7 +62,7 @@ export function Button({
   const foreground =
     selectedColor && selected
       ? selectedColor
-      : (contentColor ?? (variant === 'primary' ? themeColors.canvas : themeColors.foreground));
+      : (contentColor ?? (variant === 'primary' ? themeColors.gray2 : themeColors.gray13));
   const isSmall = (size ?? inheritedSize) === 'small';
   const iconElement = isValidElement<{ size?: number; color?: string }>(icon) ? icon : undefined;
   const normalizedIcon =
@@ -80,7 +80,7 @@ export function Button({
         flexGrow: 0,
         flexShrink: 0,
         flexBasis: 'auto',
-        shadowColor: shadowColor ?? themeColors.foreground,
+        shadowColor: shadowColor ?? themeColors.gray13,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity,
         shadowRadius: 8,
@@ -91,7 +91,7 @@ export function Button({
         testID={testID}
         onPress={onPress}
         disabled={disabled}
-        className={`flex-row items-center justify-center overflow-hidden rounded-2xl active:opacity-80 disabled:opacity-50 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : 'px-6 py-4') : isSmall ? 'p-3' : 'p-4'} ${variant === 'secondary' && 'border border-theme-raised'}`}
+        className={`flex-row items-center justify-center overflow-hidden rounded-2xl active:opacity-80 disabled:opacity-50 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : 'px-6 py-4') : isSmall ? 'p-3' : 'p-4'} ${variant === 'secondary' && 'border border-gray4'}`}
         style={
           selectedColor && selected
             ? {
@@ -99,7 +99,7 @@ export function Button({
                 borderColor: colorWithAlpha(selectedColor, '66'),
               }
             : variant === 'primary'
-              ? { backgroundColor: backgroundColor ?? themeColors.foreground }
+              ? { backgroundColor: backgroundColor ?? themeColors.gray13 }
               : undefined
         }
         accessibilityRole={accessibilityRole}
@@ -133,7 +133,7 @@ export function Button({
                 bottom: 0,
                 left: 0,
                 borderRadius: 16,
-                backgroundColor: colorWithAlpha(themeColors.canvas, '33'),
+                backgroundColor: colorWithAlpha(themeColors.gray2, '33'),
               }}
             />
           </>

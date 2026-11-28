@@ -15,9 +15,9 @@ import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
 const COLORS = (themeColors: ThemeColors, isDark: boolean) => ({
-  streak: themeColors.blue,
+  streak: themeColors.blue2,
   reading: isDark ? '#1e3a5f' : '#dbeafe',
-  empty: themeColors.surface,
+  empty: themeColors.gray3,
 });
 
 export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) {
@@ -48,9 +48,9 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
     router.push({ pathname: '/card/[id]', params: { id: book.id } });
   };
   return (
-    <View className="border-t border-theme-raised px-8 py-6">
+    <View className="border-t border-gray4 px-8 py-6">
       <View className="flex-row items-center justify-between gap-3">
-        <Text className="min-w-0 flex-1 font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+        <Text className="min-w-0 flex-1 font-sans-semibold text-sm uppercase tracking-wider text-gray11">
           <LocalizedText>Activity</LocalizedText>
         </Text>
         <View
@@ -75,7 +75,7 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
                 iconSize={16}
                 textWeight={selected ? 'semibold' : 'medium'}
                 variant="secondary"
-                selectedColor={selected ? themeColors.foreground : undefined}
+                selectedColor={selected ? themeColors.gray13 : undefined}
                 selected={selected}
                 onPress={() => {
                   setSelectedDay(null);
@@ -87,7 +87,7 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
         </View>
       </View>
       <View className="my-4 gap-1">
-        <Text className="font-sans text-sm text-theme-secondary">
+        <Text className="font-sans text-sm text-gray9">
           {translate('Best activity streak in %{year}', { year })}
         </Text>
         <Text
@@ -97,7 +97,7 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
               : 'Best activity streak in %{year}: %{count} days',
             { year, count: activity.bestStreak }
           )}
-          className="font-sans-semibold text-3xl text-theme-blue"
+          className="font-sans-semibold text-3xl text-blue2"
         >
           {translate(activity.bestStreak === 1 ? '1 day' : '%{count} days', {
             count: activity.bestStreak,
@@ -114,9 +114,9 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
             setMonth(new Date(year, month.getMonth() - 1, 1));
           }}
         >
-          <ChevronLeft size={18} color={themeColors.body} />
+          <ChevronLeft size={18} color={themeColors.gray10} />
         </Pressable>
-        <Text className="font-sans-semibold text-base text-theme-foreground">
+        <Text className="font-sans-semibold text-base text-gray13">
           {month.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}
         </Text>
         <Pressable
@@ -128,7 +128,7 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
             setMonth(new Date(year, month.getMonth() + 1, 1));
           }}
         >
-          <ChevronRight size={18} color={themeColors.body} />
+          <ChevronRight size={18} color={themeColors.gray10} />
         </Pressable>
       </View>
       <View className="mb-2 flex-row">
@@ -136,10 +136,7 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
           ? ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
           : ['S', 'M', 'T', 'W', 'T', 'F', 'S']
         ).map((day, index) => (
-          <Text
-            key={index}
-            className="flex-1 text-center font-sans-medium text-xs text-theme-muted"
-          >
+          <Text key={index} className="flex-1 text-center font-sans-medium text-xs text-gray7">
             {day}
           </Text>
         ))}
@@ -157,7 +154,7 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
             : books.length
               ? COLORS(themeColors, isDark).reading
               : key < today
-                ? themeColors.raised
+                ? themeColors.gray4
                 : COLORS(themeColors, isDark).empty;
           return (
             <Pressable
@@ -171,18 +168,18 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
               <View
                 testID={`activity-day-${key}`}
                 style={{ backgroundColor }}
-                className={`flex-1 overflow-hidden rounded-xl p-1 ${key === today ? 'border border-theme-foreground' : ''}`}
+                className={`flex-1 overflow-hidden rounded-xl p-1 ${key === today ? 'border border-gray13' : ''}`}
               >
                 <View className="flex-row items-center justify-between gap-0.5">
                   <Text
-                    className={`font-sans-medium text-xs ${streak ? 'text-theme-canvas' : books.length ? 'text-theme-foreground' : key < today ? 'text-theme-secondary' : 'text-theme-muted'}`}
+                    className={`font-sans-medium text-xs ${streak ? 'text-gray2' : books.length ? 'text-gray13' : key < today ? 'text-gray9' : 'text-gray7'}`}
                   >
                     {day}
                   </Text>
                   {books.length > 1 && (
                     <Text
                       testID={`activity-count-${key}`}
-                      className={`font-sans-semibold text-[9px] ${streak ? 'text-theme-canvas' : 'text-theme-secondary'}`}
+                      className={`font-sans-semibold text-[9px] ${streak ? 'text-gray2' : 'text-gray9'}`}
                     >
                       {books.length}
                     </Text>
@@ -222,7 +219,7 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
         <Legend color={COLORS(themeColors, isDark).empty} label={translate('No activity')} />
       </View>
       {activity.activeDays === 0 && (
-        <Text className="mt-4 font-sans text-sm text-theme-muted">
+        <Text className="mt-4 font-sans text-sm text-gray7">
           <LocalizedText>No activity logs recorded for </LocalizedText>
           {year}
           <LocalizedText>.</LocalizedText>
@@ -235,9 +232,9 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
         onRequestClose={() => setSelectedDay(null)}
       >
         <View className="flex-1 justify-end bg-black/60">
-          <SafeAreaView edges={['bottom']} className="max-h-[80%] rounded-t-3xl bg-theme-canvas">
+          <SafeAreaView edges={['bottom']} className="max-h-[80%] rounded-t-3xl bg-gray2">
             <View className="flex-row items-center justify-between gap-4 px-6 py-4">
-              <Text className="flex-1 font-sans-semibold text-xl text-theme-foreground">
+              <Text className="flex-1 font-sans-semibold text-xl text-gray13">
                 {selectedDay
                   ? parseDayKey(selectedDay)?.toLocaleDateString(locale)
                   : translate('Activity logs')}
@@ -245,7 +242,7 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
               <Button
                 accessibilityLabel={translate('Close activity cards')}
                 size="small"
-                icon={<X size={20} color={themeColors.foreground} />}
+                icon={<X size={20} color={themeColors.gray13} />}
                 onPress={() => setSelectedDay(null)}
               />
             </View>
@@ -258,16 +255,14 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
                     title: book.title,
                   })}
                   onPress={() => openItem(book)}
-                  className="min-h-16 flex-row items-center gap-4 border-b border-theme-raised py-3"
+                  className="min-h-16 flex-row items-center gap-4 border-b border-gray4 py-3"
                 >
                   <View style={{ width: 32, height: 48 }}>
                     <ActivityCover key={book.cover ?? book.id} book={book} />
                   </View>
                   <View className="flex-1 gap-1">
-                    <Text className="font-sans-medium text-base text-theme-heading">
-                      {book.title}
-                    </Text>
-                    <Text className="font-sans text-xs text-theme-muted">
+                    <Text className="font-sans-medium text-base text-gray11">{book.title}</Text>
+                    <Text className="font-sans text-xs text-gray7">
                       {translate(book.type === 'book' ? 'Book' : 'Game')}
                       {book.type === 'book' && book.authors.length
                         ? ` · ${book.authors.join(', ')}`
@@ -296,11 +291,11 @@ function ActivityCover({ book }: { book: LoggedItem }) {
       onError={() => setFailed(true)}
     />
   ) : (
-    <View className="flex-1 items-center justify-center rounded-sm bg-theme-raised">
+    <View className="flex-1 items-center justify-center rounded-sm bg-gray4">
       {book.type === 'book' ? (
-        <BookOpen size={14} color={themeColors.secondary} />
+        <BookOpen size={14} color={themeColors.gray9} />
       ) : (
-        <Gamepad2 size={14} color={themeColors.secondary} />
+        <Gamepad2 size={14} color={themeColors.gray9} />
       )}
     </View>
   );
@@ -316,7 +311,7 @@ function Legend({ color, label }: { color: string; label: string }) {
           borderRadius: 3,
         }}
       />
-      <Text className="font-sans text-[10px] text-theme-secondary">{label}</Text>
+      <Text className="font-sans text-[10px] text-gray9">{label}</Text>
     </View>
   );
 }

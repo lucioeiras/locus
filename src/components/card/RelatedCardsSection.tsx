@@ -16,10 +16,10 @@ export function RelatedCardsSection({ item, items }: { item: LibraryItem; items:
   const sources = new Map(items.filter(isLinkableItem).map((source) => [source.id, source]));
 
   return (
-    <View className="py-6 border-t border-theme-raised gap-6" testID="related-cards-section">
+    <View className="py-6 border-t border-gray4 gap-6" testID="related-cards-section">
       <View className="flex-row items-center gap-2 px-6">
-        <Share2 size={16} color={themeColors.heading} />
-        <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+        <Share2 size={16} color={themeColors.gray11} />
+        <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
           <LocalizedText>Related cards (</LocalizedText>
           {related.length}
           <LocalizedText>)</LocalizedText>

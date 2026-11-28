@@ -104,7 +104,7 @@ export function CardPreview({
                 zIndex: 2,
                 borderRadius: 10,
                 overflow: 'hidden',
-                backgroundColor: themeColors.surface,
+                backgroundColor: themeColors.gray3,
                 borderWidth: 1,
                 borderColor: 'rgba(255, 255, 255, 0.12)',
                 shadowColor: '#000000',
@@ -121,8 +121,8 @@ export function CardPreview({
                   contentFit="cover"
                 />
               ) : (
-                <View className="w-full h-full items-center justify-center bg-theme-raised">
-                  <Disc size={64} color={themeColors.muted} strokeWidth={2} />
+                <View className="w-full h-full items-center justify-center bg-gray4">
+                  <Disc size={64} color={themeColors.gray7} strokeWidth={2} />
                 </View>
               )}
 
@@ -187,8 +187,8 @@ export function CardPreview({
                 onFocus={onTextFocus}
                 multiline
                 placeholder={translate('Type quote here...')}
-                placeholderTextColor={themeColors.muted}
-                className="w-full font-sans-medium text-2xl text-theme-foreground leading-10 text-center mt-6 mb-11"
+                placeholderTextColor={themeColors.gray7}
+                className="w-full font-sans-medium text-2xl text-gray13 leading-10 text-center mt-6 mb-11"
                 style={{ backgroundColor: 'transparent' }}
                 underlineColorAndroid="transparent"
               />

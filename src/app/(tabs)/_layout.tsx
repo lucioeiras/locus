@@ -17,8 +17,8 @@ export default function TabLayout() {
         initialRouteName="board"
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: themeColors.foreground, // tailwind blue-500
-          tabBarInactiveTintColor: themeColors.body,
+          tabBarActiveTintColor: themeColors.gray13,
+          tabBarInactiveTintColor: themeColors.gray10,
           tabBarBackground: () => <ProgressiveBlur height={160} darkLayerOpacity={0.9} />,
           tabBarStyle: {
             position: 'absolute',

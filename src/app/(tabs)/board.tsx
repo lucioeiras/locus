@@ -361,7 +361,7 @@ export default function BoardScreen() {
           onToggleArchived={() => setShowArchived((value) => !value)}
         />
         {showArchived && (
-          <Text className="mx-4 mt-5 text-center font-sans text-sm text-theme-secondary">
+          <Text className="mx-4 mt-5 text-center font-sans text-sm text-gray9">
             {archiveRetentionDays === 0
               ? translate('Archived cards are not deleted automatically.')
               : translate('Archived cards are deleted after %{count} days.', {
@@ -381,9 +381,9 @@ export default function BoardScreen() {
         )}
 
         {hasIssues && (
-          <View className="mb-4 flex-row gap-2 rounded-xl bg-theme-amber/10 p-3">
-            <TriangleAlert size={16} color={themeColors.amber} />
-            <Text className="flex-1 font-sans text-xs text-theme-amber">
+          <View className="mb-4 flex-row gap-2 rounded-xl bg-amber3/10 p-3">
+            <TriangleAlert size={16} color={themeColors.amber3} />
+            <Text className="flex-1 font-sans text-xs text-amber3">
               {state.result.issues.length} <LocalizedText>file(s) skipped:</LocalizedText>{' '}
               {state.result.issues.map((i) => `${i.file} (${i.reason})`).join(', ')}
             </Text>
@@ -391,7 +391,7 @@ export default function BoardScreen() {
         )}
 
         {hasDownloads && (
-          <Text className="mb-4 font-sans text-xs text-theme-muted">
+          <Text className="mb-4 font-sans text-xs text-gray7">
             {state.result.pendingDownloads}{' '}
             <LocalizedText>item(s) still downloading from iCloud…</LocalizedText>
           </Text>
@@ -413,7 +413,7 @@ export default function BoardScreen() {
     handleCardPress,
     handleReorderPinnedItem,
     handleRemovePinnedItem,
-    themeColors.amber,
+    themeColors.amber3,
   ]);
 
   const renderEmpty = useCallback(() => {
@@ -480,9 +480,9 @@ export default function BoardScreen() {
               clearFolderFilter();
               clearDateFilter();
             }}
-            className="mt-6 rounded-2xl bg-theme-raised px-5 py-2.5 active:opacity-80"
+            className="mt-6 rounded-2xl bg-gray4 px-5 py-2.5 active:opacity-80"
           >
-            <Text className="font-sans-medium text-sm text-theme-heading">
+            <Text className="font-sans-medium text-sm text-gray11">
               <LocalizedText>Clear filters</LocalizedText>
             </Text>
           </Pressable>
@@ -498,10 +498,10 @@ export default function BoardScreen() {
         <Pressable
           onPress={openAddMenu}
           accessibilityRole="button"
-          className="mt-8 flex-row items-center justify-center gap-2 rounded-2xl bg-theme-foreground px-5 py-3"
+          className="mt-8 flex-row items-center justify-center gap-2 rounded-2xl bg-gray13 px-5 py-3"
         >
-          <Plus size={18} color={themeColors.inverse} />
-          <Text className="font-sans-semibold text-base text-theme-inverse">
+          <Plus size={18} color={themeColors.gray1} />
+          <Text className="font-sans-semibold text-base text-gray1">
             <LocalizedText>Add new item</LocalizedText>
           </Text>
         </Pressable>
@@ -524,7 +524,7 @@ export default function BoardScreen() {
     clearFolderFilter,
     clearDateFilter,
     locale,
-    themeColors.inverse,
+    themeColors.gray1,
     openAddMenu,
   ]);
 
@@ -544,9 +544,9 @@ export default function BoardScreen() {
                 accessibilityLabel={translate('Add new item')}
                 expanded={isAddMenuOpen}
                 variant="primary"
-                shadowColor={themeColors.foreground}
+                shadowColor={themeColors.gray13}
                 shadowOpacity={0.24}
-                icon={<Plus size={24} color={themeColors.canvas} strokeWidth={2} />}
+                icon={<Plus size={24} color={themeColors.gray2} strokeWidth={2} />}
                 onPress={openAddMenu}
               />
             }
@@ -665,8 +665,8 @@ export default function BoardScreen() {
       restoreBackup?.length,
       recoveryFailed,
       restoring,
-      themeColors.foreground,
-      themeColors.canvas,
+      themeColors.gray13,
+      themeColors.gray2,
       isAddMenuOpen,
       captureInput,
       openAddMenu,
@@ -678,10 +678,10 @@ export default function BoardScreen() {
   return (
     <View style={{ flex: 1 }} collapsable={false}>
       <Sortable.PortalProvider>
-        <View className="flex-1 bg-theme-canvas">
+        <View className="flex-1 bg-gray2">
           {state.status === 'loading' && (
             <View className="flex-1 items-center justify-center">
-              <ActivityIndicator color={themeColors.secondary} />
+              <ActivityIndicator color={themeColors.gray9} />
             </View>
           )}
 
@@ -689,9 +689,9 @@ export default function BoardScreen() {
             <Centered title={translate("Couldn't open the library")} message={state.error}>
               <Pressable
                 onPress={goBack}
-                className="mt-6 rounded-2xl bg-theme-raised px-5 py-2.5 active:opacity-80"
+                className="mt-6 rounded-2xl bg-gray4 px-5 py-2.5 active:opacity-80"
               >
-                <Text className="font-sans-medium text-sm text-theme-heading">
+                <Text className="font-sans-medium text-sm text-gray11">
                   <LocalizedText>Choose another folder</LocalizedText>
                 </Text>
               </Pressable>
@@ -724,7 +724,7 @@ export default function BoardScreen() {
                         <RefreshControl
                           refreshing={refreshing}
                           onRefresh={refresh}
-                          tintColor={themeColors.secondary}
+                          tintColor={themeColors.gray9}
                         />
                       }
                       ListHeaderComponent={renderHeader()}
@@ -840,8 +840,8 @@ function Centered({
 }) {
   return (
     <View className="flex-1 items-center justify-center px-8">
-      <Text className="font-sans-medium text-lg text-theme-bright">{title}</Text>
-      <Text className="mt-2 text-center font-sans text-base text-theme-muted">{message}</Text>
+      <Text className="font-sans-medium text-lg text-gray12">{title}</Text>
+      <Text className="mt-2 text-center font-sans text-base text-gray7">{message}</Text>
       {children}
     </View>
   );

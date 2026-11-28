@@ -127,12 +127,12 @@ export function ArticleAISummary({ article, libraryKey, loadContent }: Props) {
 
   if (!validSummary && status === 'idle') return null;
   return (
-    <View testID="article-ai-summary" className="py-6 px-6 border-b border-theme-raised gap-5">
+    <View testID="article-ai-summary" className="py-6 px-6 border-b border-gray4 gap-5">
       <View className="flex-row items-center gap-2">
-        <Sparkles size={16} color={colors.heading} />
+        <Sparkles size={16} color={colors.gray11} />
         <Text
           accessibilityRole="header"
-          className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading"
+          className="font-sans-semibold text-sm tracking-wider uppercase text-gray11"
         >
           <LocalizedText>AI summary</LocalizedText>
         </Text>
@@ -140,22 +140,22 @@ export function ArticleAISummary({ article, libraryKey, loadContent }: Props) {
       {validSummary ? (
         validSummary.points.map((point, index) => (
           <View key={index} className="flex-row gap-3">
-            <Text className="text-theme-secondary">•</Text>
-            <Text selectable className="flex-1 font-sans text-base leading-6 text-theme-foreground">
+            <Text className="text-gray9">•</Text>
+            <Text selectable className="flex-1 font-sans text-base leading-6 text-gray13">
               {point}
             </Text>
           </View>
         ))
       ) : status === 'loading' ? (
         <View accessibilityLiveRegion="polite" className="flex-row items-center gap-3">
-          <ActivityIndicator color={colors.secondary} />
-          <Text className="font-sans text-theme-secondary">
+          <ActivityIndicator color={colors.gray9} />
+          <Text className="font-sans text-gray9">
             <LocalizedText>Preparing AI summary…</LocalizedText>
           </Text>
         </View>
       ) : (
         <View accessibilityLiveRegion="polite" className="gap-3 items-start">
-          <Text className="font-sans text-theme-secondary">
+          <Text className="font-sans text-gray9">
             <LocalizedText>
               Could not prepare or save the AI summary. Check your connection and AI settings.
             </LocalizedText>

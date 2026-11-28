@@ -186,37 +186,37 @@ export function ReviewCardsSettings({
   const failedCount = visibleResult?.failed ?? visibleProgress?.failed ?? 0;
   const canRun = state.status === 'ready' && count > 0 && (mode !== 'local' || localReady);
   return (
-    <View className="gap-4 border-b border-theme-raised px-8 py-6">
+    <View className="gap-4 border-b border-gray4 px-8 py-6">
       <View className="flex-row items-center gap-2">
-        <RefreshCw size={16} color={colors.heading} />
-        <Text className="font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+        <RefreshCw size={16} color={colors.gray11} />
+        <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
           {t('Review library tags')}
         </Text>
       </View>
-      <Text className="font-sans text-base leading-relaxed text-theme-secondary">
+      <Text className="font-sans text-base leading-relaxed text-gray9">
         {t(
           'Review automatic tags for every card in this space, including archived cards. Manual tags are preserved. Cards that cannot be reviewed keep their existing tags.'
         )}
       </Text>
       {mode === 'external' && (
-        <Text className="font-sans text-sm leading-relaxed text-theme-muted">
+        <Text className="font-sans text-sm leading-relaxed text-gray7">
           {t(
             'Card text and selected images will be sent to your AI provider and may consume API credits.'
           )}
         </Text>
       )}
       {mode === 'local' && !localReady && (
-        <Text className="font-sans text-sm text-theme-muted">
+        <Text className="font-sans text-sm text-gray7">
           {t('Download the local AI model above before reviewing cards.')}
         </Text>
       )}
       {state.status !== 'ready' && (
-        <Text className="font-sans text-sm text-theme-muted">
+        <Text className="font-sans text-sm text-gray7">
           {t('Wait for the library to load before reviewing cards.')}
         </Text>
       )}
       {state.status === 'ready' && !total && (
-        <Text className="font-sans text-sm text-theme-muted">{t('No cards to review.')}</Text>
+        <Text className="font-sans text-sm text-gray7">{t('No cards to review.')}</Text>
       )}
       <View className="flex-row flex-wrap gap-3">
         <Button
@@ -225,9 +225,9 @@ export function ReviewCardsSettings({
           size="small"
           icon={
             running ? (
-              <X size={18} color={colors.foreground} />
+              <X size={18} color={colors.gray13} />
             ) : (
-              <RefreshCw size={18} color={colors.foreground} />
+              <RefreshCw size={18} color={colors.gray13} />
             )
           }
           disabled={!running && !canRun}
@@ -238,10 +238,10 @@ export function ReviewCardsSettings({
         <View className="gap-3">
           <View className="flex-row items-center gap-3">
             {running && (
-              <ActivityIndicator accessibilityLabel={t('Reviewing cards')} color={colors.muted} />
+              <ActivityIndicator accessibilityLabel={t('Reviewing cards')} color={colors.gray7} />
             )}
             <View className="min-w-0 flex-1 gap-2" accessibilityLiveRegion="polite">
-              <Text className="font-sans text-sm text-theme-secondary">
+              <Text className="font-sans text-sm text-gray9">
                 {t('%{completed} of %{total} cards reviewed', {
                   completed: reviewProgress.completed,
                   total: reviewProgress.total,
@@ -254,7 +254,7 @@ export function ReviewCardsSettings({
                   max: Math.max(1, reviewProgress.total),
                   now: reviewProgress.completed,
                 }}
-                className="h-1.5 overflow-hidden rounded-full bg-theme-raised"
+                className="h-1.5 overflow-hidden rounded-full bg-gray4"
               >
                 <View
                   className="h-full bg-blue-500"
@@ -266,7 +266,7 @@ export function ReviewCardsSettings({
             </View>
           </View>
           {running && waiting && (
-            <Text className="font-sans text-sm text-theme-secondary">
+            <Text className="font-sans text-sm text-gray9">
               {t(
                 waiting.reason === 'rate-limit'
                   ? 'Temporary request limit. Retrying this card in %{seconds}s.'
@@ -276,7 +276,7 @@ export function ReviewCardsSettings({
             </Text>
           )}
           {running && (
-            <Text className="font-sans text-xs text-theme-muted">
+            <Text className="font-sans text-xs text-gray7">
               {t('Keep this screen open while the review runs.')}
             </Text>
           )}
@@ -284,7 +284,7 @@ export function ReviewCardsSettings({
       )}
       {visibleResult && (
         <View accessibilityLiveRegion="polite" className="gap-2">
-          <Text className="font-sans text-sm text-theme-secondary">
+          <Text className="font-sans text-sm text-gray9">
             {t('%{updated} updated · %{skipped} unchanged or skipped · %{failed} failed', {
               updated: visibleResult.updated,
               skipped: visibleResult.skipped,
@@ -292,12 +292,12 @@ export function ReviewCardsSettings({
             })}
           </Text>
           {visibleResult.cancelled && (
-            <Text className="font-sans text-sm text-theme-muted">
+            <Text className="font-sans text-sm text-gray7">
               {t('Review cancelled. Completed changes were kept.')}
             </Text>
           )}
           {!!visibleResult.error && visibleFailures.length === 0 && (
-            <Text className="font-sans text-sm text-theme-red">
+            <Text className="font-sans text-sm text-red1">
               {t(
                 TAG_FAILURE_MESSAGES[
                   visibleResult.error === 'idle' ||
@@ -313,13 +313,11 @@ export function ReviewCardsSettings({
       )}
       {visibleFailures.length > 0 && (
         <View accessibilityLiveRegion="polite" className="gap-3">
-          <Text className="font-sans-semibold text-sm text-theme-foreground">
-            {t('What went wrong')}
-          </Text>
+          <Text className="font-sans-semibold text-sm text-gray13">{t('What went wrong')}</Text>
           {visibleFailures.map((failure, index) => (
             <View
               key={`${failure.itemId}-${index}`}
-              className="gap-2 rounded-xl border border-theme-strongBorder px-3 py-3"
+              className="gap-2 rounded-xl border border-gray6 px-3 py-3"
             >
               <Pressable
                 accessibilityRole="link"
@@ -329,21 +327,18 @@ export function ReviewCardsSettings({
                 }
                 className="min-h-11 justify-center active:opacity-70"
               >
-                <Text
-                  numberOfLines={2}
-                  className="font-sans-medium text-sm text-theme-blue underline"
-                >
+                <Text numberOfLines={2} className="font-sans-medium text-sm text-blue2 underline">
                   {t('Card %{number}: %{title}', {
                     number: failure.position,
                     title: failure.title || t('Untitled card'),
                   })}
                 </Text>
               </Pressable>
-              <Text className="font-sans text-sm leading-relaxed text-theme-secondary">
+              <Text className="font-sans text-sm leading-relaxed text-gray9">
                 {t(TAG_FAILURE_MESSAGES[failure.code])}
               </Text>
               {(failure.httpStatus || failure.providerCode || failure.parameter) && (
-                <Text selectable className="font-sans text-xs text-theme-muted">
+                <Text selectable className="font-sans text-xs text-gray7">
                   {[
                     failure.httpStatus ? `HTTP ${failure.httpStatus}` : '',
                     failure.providerCode,
@@ -356,14 +351,14 @@ export function ReviewCardsSettings({
             </View>
           ))}
           {failedCount > visibleFailures.length && (
-            <Text className="font-sans text-xs text-theme-muted">
+            <Text className="font-sans text-xs text-gray7">
               {t('Showing the first %{count} failures.', { count: visibleFailures.length })}
             </Text>
           )}
         </View>
       )}
       {!!error && reviewSourceId === sourceId && (
-        <Text accessibilityLiveRegion="polite" className="font-sans text-sm text-theme-red">
+        <Text accessibilityLiveRegion="polite" className="font-sans text-sm text-red1">
           {t(error)}
         </Text>
       )}

@@ -107,8 +107,8 @@ export function SearchBar({
           }}
         >
           <View
-            className="h-full flex-row items-center overflow-hidden rounded-2xl border border-theme-foreground/15 px-6 py-4 gap-4"
-            style={{ backgroundColor: colorWithAlpha(themeColors.canvas, '33') }}
+            className="h-full flex-row items-center overflow-hidden rounded-2xl border border-gray13/15 px-6 py-4 gap-4"
+            style={{ backgroundColor: colorWithAlpha(themeColors.gray2, '33') }}
           >
             <BlurView
               intensity={48}
@@ -119,7 +119,7 @@ export function SearchBar({
               style={StyleSheet.absoluteFill}
             />
 
-            <Search size={18} color={themeColors.foreground} strokeWidth={2} />
+            <Search size={18} color={themeColors.gray13} strokeWidth={2} />
 
             <View className="flex-1 flex-row flex-nowrap items-center gap-2">
               {filters.map((filter) => {
@@ -138,13 +138,13 @@ export function SearchBar({
                 const iconColor =
                   (status
                     ? {
-                        want: themeColors.statusWant,
-                        'in-progress': themeColors.statusInProgress,
-                        completed: themeColors.statusCompleted,
-                        abandoned: themeColors.statusAbandoned,
+                        want: themeColors.blue1,
+                        'in-progress': themeColors.amber1,
+                        completed: themeColors.green1,
+                        abandoned: themeColors.gray8,
                       }[status.key]
                     : undefined) ??
-                  (isTag ? themeColors.blue : isDate ? themeColors.amber : themeColors.purple);
+                  (isTag ? themeColors.blue2 : isDate ? themeColors.amber3 : themeColors.purple1);
                 return (
                   <Pressable
                     key={`${filter.kind}:${filter.label}`}
@@ -163,7 +163,7 @@ export function SearchBar({
                     <Icon size={16} color={iconColor} strokeWidth={2} />
                     <Text
                       numberOfLines={1}
-                      className={`max-w-[180px] font-sans-medium text-base ${isTag ? 'text-theme-blue' : isDate ? 'text-theme-amber' : 'text-theme-purple'}`}
+                      className={`max-w-[180px] font-sans-medium text-base ${isTag ? 'text-blue2' : isDate ? 'text-amber3' : 'text-purple1'}`}
                       style={status ? { color: iconColor } : undefined}
                     >
                       {filter.label}
@@ -178,8 +178,8 @@ export function SearchBar({
                 onChangeText={onChangeText}
                 placeholder={translate(filters.length > 0 ? 'Search within...' : placeholder)}
                 accessibilityLabel={translate(placeholder)}
-                placeholderTextColor={themeColors.body}
-                className="min-w-0 flex-1 font-sans text-2xl text-theme-foreground leading-tight"
+                placeholderTextColor={themeColors.gray10}
+                className="min-w-0 flex-1 font-sans text-2xl text-gray13 leading-tight"
                 returnKeyType="search"
                 multiline={false}
                 scrollEnabled
@@ -192,11 +192,11 @@ export function SearchBar({
               <Pressable
                 onPress={handleClear}
                 hitSlop={10}
-                className="p-1.5 rounded-2xl bg-theme-border items-center justify-center active:opacity-70"
+                className="p-1.5 rounded-2xl bg-gray5 items-center justify-center active:opacity-70"
                 accessibilityLabel={translate('Clear search')}
                 accessibilityRole="button"
               >
-                <X size={12} color={themeColors.heading} strokeWidth={2} />
+                <X size={12} color={themeColors.gray11} strokeWidth={2} />
               </Pressable>
             )}
           </View>

@@ -37,7 +37,7 @@ function SettingsRadio({
       className={`min-h-12 min-w-0 flex-1 flex-row items-center py-2 active:opacity-70 ${icon ? 'gap-1' : 'gap-2'}`}
     >
       <View
-        className={`h-5 w-5 items-center justify-center rounded-full border ${selected ? 'border-blue-400' : 'border-theme-strongBorder'}`}
+        className={`h-5 w-5 items-center justify-center rounded-full border ${selected ? 'border-blue-400' : 'border-gray6'}`}
       >
         {selected && <View className="h-2.5 w-2.5 rounded-full bg-blue-400" />}
       </View>
@@ -54,7 +54,7 @@ function SettingsRadio({
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
-        className="min-w-0 flex-shrink font-sans text-sm text-theme-foreground"
+        className="min-w-0 flex-shrink font-sans text-sm text-gray13"
       >
         {label}
       </Text>
@@ -99,21 +99,21 @@ export function TagAISettings({
   };
   const heading = (
     <View className="flex-row items-center gap-2">
-      <Sparkles size={16} color={colors.heading} />
-      <Text className="font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+      <Sparkles size={16} color={colors.gray11} />
+      <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
         {t('Artificial intelligence')}
       </Text>
     </View>
   );
   if (Platform.OS === 'web')
     return (
-      <View className="gap-4 border-b border-theme-raised px-8 py-6">
+      <View className="gap-4 border-b border-gray4 px-8 py-6">
         {heading}
         {localModelControls}
       </View>
     );
   return (
-    <View className="gap-4 border-b border-theme-raised px-8 py-6">
+    <View className="gap-4 border-b border-gray4 px-8 py-6">
       {heading}
       <View
         accessibilityRole="radiogroup"
@@ -132,7 +132,7 @@ export function TagAISettings({
         ))}
       </View>
       {settings.mode === 'off' && (
-        <Text className="font-sans text-base text-theme-secondary">
+        <Text className="font-sans text-base text-gray9">
           {t(
             'AI is off. Only rule-based tag suggestions remain. Downloaded models and your saved API key are kept.'
           )}
@@ -141,12 +141,12 @@ export function TagAISettings({
       {settings.mode === 'local' && localModelControls}
       {settings.mode === 'external' && (
         <>
-          <Text className="font-sans text-base leading-relaxed text-theme-secondary">
+          <Text className="font-sans text-base leading-relaxed text-gray9">
             {t(
               'External AI automatically sends card text, selected images and reference tags to your provider, including article content for automatic summaries, and may consume API credits. Settings are saved automatically when the model and API key are filled in.'
             )}
           </Text>
-          <Text className="font-sans text-sm leading-relaxed text-theme-secondary">
+          <Text className="font-sans text-sm leading-relaxed text-gray9">
             {t('For %{provider}: ', { provider: providerName })}
             <Text
               accessibilityRole="link"
@@ -154,7 +154,7 @@ export function TagAISettings({
                 provider: providerName,
               })}
               onPress={() => void openHelp(help.models)}
-              className="text-theme-blue underline"
+              className="text-blue2 underline"
             >
               {t('Model identifiers')}
             </Text>
@@ -163,7 +163,7 @@ export function TagAISettings({
               accessibilityRole="link"
               accessibilityLabel={t('Get a %{provider} API key', { provider: providerName })}
               onPress={() => void openHelp(help.keys)}
-              className="text-theme-blue underline"
+              className="text-blue2 underline"
             >
               {t('API key')}
             </Text>
@@ -200,7 +200,7 @@ export function TagAISettings({
                 disabled={loading}
                 onChange={(model) => change({ model })}
               />
-              <Text className="px-1 font-sans text-xs text-theme-muted">
+              <Text className="px-1 font-sans text-xs text-gray7">
                 {t(
                   'These models support text and image analysis. Availability depends on your provider account.'
                 )}
@@ -208,13 +208,11 @@ export function TagAISettings({
             </View>
             <View className="gap-2">
               <View
-                className={`rounded-2xl border bg-theme-surface px-4 pt-3 ${focused === 'key' ? 'border-blue-400' : 'border-theme-strongBorder'}`}
+                className={`rounded-2xl border bg-gray3 px-4 pt-3 ${focused === 'key' ? 'border-blue-400' : 'border-gray6'}`}
               >
                 <View className="flex-row items-center gap-2">
-                  <KeyRound size={14} color={colors.secondary} />
-                  <Text className="font-sans-medium text-xs text-theme-secondary">
-                    {t('API key')}
-                  </Text>
+                  <KeyRound size={14} color={colors.gray9} />
+                  <Text className="font-sans-medium text-xs text-gray9">{t('API key')}</Text>
                 </View>
                 <View className="flex-row items-center gap-2">
                   <TextInput
@@ -237,9 +235,9 @@ export function TagAISettings({
                         ? t('Key saved; leave blank to keep it')
                         : t('Enter API key')
                     }
-                    placeholderTextColor={colors.muted}
-                    selectionColor={colors.blue}
-                    style={{ color: colors.foreground }}
+                    placeholderTextColor={colors.gray7}
+                    selectionColor={colors.blue2}
+                    style={{ color: colors.gray13 }}
                     className="min-h-12 min-w-0 flex-1 py-2 font-sans text-base"
                   />
                   <Pressable
@@ -251,9 +249,9 @@ export function TagAISettings({
                     className="min-h-12 min-w-11 items-center justify-center active:opacity-70"
                   >
                     {showKey ? (
-                      <EyeOff size={18} color={colors.secondary} />
+                      <EyeOff size={18} color={colors.gray9} />
                     ) : (
-                      <Eye size={18} color={colors.secondary} />
+                      <Eye size={18} color={colors.gray9} />
                     )}
                   </Pressable>
                   {(key.length > 0 || storedProvider === settings.provider) && (
@@ -271,12 +269,12 @@ export function TagAISettings({
                       }}
                       className="min-h-12 min-w-11 items-center justify-center active:opacity-70"
                     >
-                      <X size={18} color={colors.secondary} />
+                      <X size={18} color={colors.gray9} />
                     </Pressable>
                   )}
                 </View>
               </View>
-              <Text className="px-1 font-sans text-xs leading-relaxed text-theme-muted">
+              <Text className="px-1 font-sans text-xs leading-relaxed text-gray7">
                 {t(
                   'The key is protected on this device and is not included in your library files. A new key replaces the previous one.'
                 )}
@@ -288,11 +286,11 @@ export function TagAISettings({
       {(loading || saving) && (
         <ActivityIndicator
           accessibilityLabel={t(loading ? 'Loading AI settings' : 'Saving AI settings')}
-          color={colors.muted}
+          color={colors.gray7}
         />
       )}
       {!!(linkError || message) && (
-        <Text accessibilityLiveRegion="polite" className="font-sans text-sm text-theme-secondary">
+        <Text accessibilityLiveRegion="polite" className="font-sans text-sm text-gray9">
           {t(linkError || message)}
         </Text>
       )}

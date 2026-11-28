@@ -84,16 +84,16 @@ function ArticleReaderSurface(props: Omit<ArticleReaderContentProps, 'onReady'>)
     setReady(true);
   }, []);
   return (
-    <View style={{ flex: 1, backgroundColor: props.colors.canvas }}>
+    <View style={{ flex: 1, backgroundColor: props.colors.gray2 }}>
       <ArticleReaderContent {...props} onReady={handleReady} />
       {!ready && (
         <View
           testID="article-reader-loading"
           className="absolute inset-0 items-center justify-center"
-          style={{ backgroundColor: props.colors.canvas, zIndex: 10 }}
+          style={{ backgroundColor: props.colors.gray2, zIndex: 10 }}
         >
           <ActivityIndicator
-            color={props.colors.secondary}
+            color={props.colors.gray9}
             accessibilityLabel={translate('Loading preview…')}
           />
         </View>
@@ -245,15 +245,15 @@ export function ArticleReaderModal({
       onRequestClose={onClose}
     >
       <View
-        className="flex-1 bg-theme-canvas"
-        style={{ paddingTop: insets.top, backgroundColor: colors.canvas }}
+        className="flex-1 bg-gray2"
+        style={{ paddingTop: insets.top, backgroundColor: colors.gray2 }}
       >
         {visible && blocks.length > 0 ? (
           <ArticleReaderSurface
             ref={readerRef}
             dom={{
-              style: { flex: 1, backgroundColor: colors.canvas },
-              containerStyle: { flex: 1, backgroundColor: colors.canvas },
+              style: { flex: 1, backgroundColor: colors.gray2 },
+              containerStyle: { flex: 1, backgroundColor: colors.gray2 },
               contentInsetAdjustmentBehavior: 'never',
             }}
             title={article.title}
@@ -280,7 +280,7 @@ export function ArticleReaderModal({
             <View className="mb-8 pr-12">
               <Text
                 selectable
-                className="font-serif text-theme-heading"
+                className="font-serif text-gray11"
                 style={{
                   fontSize: Math.round(38 * (readerPreferences.fontSize / 20)),
                   lineHeight: Math.round(
@@ -301,10 +301,7 @@ export function ArticleReaderModal({
               >
                 {article.title}
               </Text>
-              <Text
-                selectable
-                className="font-sans-semibold text-base leading-6 text-theme-muted mt-5"
-              >
+              <Text selectable className="font-sans-semibold text-base leading-6 text-gray7 mt-5">
                 {[author.trim(), formatArticleDate(publishedAt, language), article.origin]
                   .filter(Boolean)
                   .join(' · ')}
@@ -313,24 +310,24 @@ export function ArticleReaderModal({
 
             {loading && blocks.length === 0 ? (
               <View className="flex-1 items-center justify-center gap-3 px-8">
-                <ActivityIndicator color={colors.secondary} />
-                <Text className="font-sans text-theme-muted">
+                <ActivityIndicator color={colors.gray9} />
+                <Text className="font-sans text-gray7">
                   <LocalizedText>Extracting article…</LocalizedText>
                 </Text>
               </View>
             ) : failed && blocks.length === 0 ? (
               <View className="flex-1 items-center justify-center gap-4 px-8">
-                <Text className="font-sans text-center text-theme-muted">
+                <Text className="font-sans text-center text-gray7">
                   <LocalizedText>
                     Could not extract this article. Check your connection and try again.
                   </LocalizedText>
                 </Text>
                 <Pressable
                   onPress={() => void loadArticle()}
-                  className="flex-row items-center gap-2 rounded-2xl bg-theme-raised px-4 py-3"
+                  className="flex-row items-center gap-2 rounded-2xl bg-gray4 px-4 py-3"
                 >
-                  <RotateCw size={16} color={colors.foreground} />
-                  <Text className="font-sans-medium text-theme-foreground">
+                  <RotateCw size={16} color={colors.gray13} />
+                  <Text className="font-sans-medium text-gray13">
                     <LocalizedText>Try again</LocalizedText>
                   </Text>
                 </Pressable>
@@ -368,7 +365,7 @@ export function ArticleReaderModal({
             {selection.feedback && (
               <View
                 className="mt-2 flex-row items-center gap-2 overflow-hidden rounded-xl px-3 py-2"
-                style={{ backgroundColor: colorWithAlpha(colors.canvas, '33') }}
+                style={{ backgroundColor: colorWithAlpha(colors.gray2, '33') }}
               >
                 <BlurView
                   intensity={48}
@@ -377,12 +374,12 @@ export function ArticleReaderModal({
                   style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
                 />
                 {selection.feedback === 'saved' && (
-                  <Check size={16} color={colors.foreground} accessible={false} />
+                  <Check size={16} color={colors.gray13} accessible={false} />
                 )}
                 <Text
                   accessibilityRole={selection.feedback === 'error' ? 'alert' : undefined}
                   accessibilityLiveRegion="polite"
-                  className="shrink font-sans text-theme-foreground"
+                  className="shrink font-sans text-gray13"
                 >
                   {translate(
                     selection.feedback === 'error'
@@ -413,12 +410,12 @@ export function ArticleReaderModal({
         {settingsOpen && (
           <View
             accessibilityLabel={translate('Reading appearance')}
-            className="absolute right-5 z-40 overflow-hidden rounded-3xl border border-theme-border p-5 shadow-lg"
+            className="absolute right-5 z-40 overflow-hidden rounded-3xl border border-gray5 p-5 shadow-lg"
             style={{
               width: Math.min(windowWidth - 40, 360),
               bottom: Math.max(insets.bottom, 16) + 72,
               elevation: 8,
-              backgroundColor: colorWithAlpha(colors.surface, '77'),
+              backgroundColor: colorWithAlpha(colors.gray3, '77'),
             }}
           >
             <BlurView
@@ -427,11 +424,11 @@ export function ArticleReaderModal({
               pointerEvents="none"
               style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
             />
-            <Text className="mb-5 font-sans-semibold text-theme-heading">
+            <Text className="mb-5 font-sans-semibold text-gray11">
               <LocalizedText>Reading appearance</LocalizedText>
             </Text>
             <View className="mb-5">
-              <Text className="mb-3 font-sans text-theme-muted">
+              <Text className="mb-3 font-sans text-gray7">
                 <LocalizedText>Font size</LocalizedText>
               </Text>
               <View className="flex-row items-center gap-3 self-start">
@@ -444,13 +441,13 @@ export function ArticleReaderModal({
                       fontSize: Math.max(16, readerPreferences.fontSize - 2),
                     })
                   }
-                  className="rounded-2xl border border-theme-border p-2 disabled:opacity-40"
+                  className="rounded-2xl border border-gray5 p-2 disabled:opacity-40"
                 >
-                  <Minus size={16} color={colors.foreground} />
+                  <Minus size={16} color={colors.gray13} />
                 </Pressable>
                 <Text
                   accessibilityLiveRegion="polite"
-                  className="min-w-8 text-center font-sans-medium text-theme-foreground"
+                  className="min-w-8 text-center font-sans-medium text-gray13"
                 >
                   {readerPreferences.fontSize}
                 </Text>
@@ -463,13 +460,13 @@ export function ArticleReaderModal({
                       fontSize: Math.min(30, readerPreferences.fontSize + 2),
                     })
                   }
-                  className="rounded-2xl border border-theme-border p-2 disabled:opacity-40"
+                  className="rounded-2xl border border-gray5 p-2 disabled:opacity-40"
                 >
-                  <Plus size={16} color={colors.foreground} />
+                  <Plus size={16} color={colors.gray13} />
                 </Pressable>
               </View>
             </View>
-            <Text className="mb-3 font-sans text-theme-muted">
+            <Text className="mb-3 font-sans text-gray7">
               <LocalizedText>Font family</LocalizedText>
             </Text>
             <View className="mb-5 flex-row gap-2">
@@ -479,10 +476,10 @@ export function ArticleReaderModal({
                   accessibilityRole="button"
                   accessibilityState={{ selected: readerPreferences.fontFamily === fontFamily }}
                   onPress={() => updateReaderPreferences({ fontFamily })}
-                  className={`flex-1 items-center rounded-2xl px-4 py-3 ${readerPreferences.fontFamily === fontFamily ? '' : 'border border-theme-border'}`}
+                  className={`flex-1 items-center rounded-2xl px-4 py-3 ${readerPreferences.fontFamily === fontFamily ? '' : 'border border-gray5'}`}
                   style={
                     readerPreferences.fontFamily === fontFamily
-                      ? { backgroundColor: colors.foreground }
+                      ? { backgroundColor: colors.gray13 }
                       : undefined
                   }
                 >
@@ -490,9 +487,7 @@ export function ArticleReaderModal({
                     className="font-sans-medium"
                     style={{
                       color:
-                        readerPreferences.fontFamily === fontFamily
-                          ? colors.inverse
-                          : colors.foreground,
+                        readerPreferences.fontFamily === fontFamily ? colors.gray1 : colors.gray13,
                     }}
                   >
                     <LocalizedText>{fontFamily === 'serif' ? 'Serif' : 'Sans serif'}</LocalizedText>
@@ -500,7 +495,7 @@ export function ArticleReaderModal({
                 </Pressable>
               ))}
             </View>
-            <Text className="mb-3 font-sans text-theme-muted">
+            <Text className="mb-3 font-sans text-gray7">
               <LocalizedText>Line spacing</LocalizedText>
             </Text>
             <View className="flex-row gap-2">
@@ -510,10 +505,10 @@ export function ArticleReaderModal({
                   accessibilityRole="button"
                   accessibilityState={{ selected: readerPreferences.lineHeight === lineHeight }}
                   onPress={() => updateReaderPreferences({ lineHeight })}
-                  className={`flex-1 items-center rounded-2xl px-3 py-3 ${readerPreferences.lineHeight === lineHeight ? '' : 'border border-theme-border'}`}
+                  className={`flex-1 items-center rounded-2xl px-3 py-3 ${readerPreferences.lineHeight === lineHeight ? '' : 'border border-gray5'}`}
                   style={
                     readerPreferences.lineHeight === lineHeight
-                      ? { backgroundColor: colors.foreground }
+                      ? { backgroundColor: colors.gray13 }
                       : undefined
                   }
                 >
@@ -521,9 +516,7 @@ export function ArticleReaderModal({
                     className="font-sans-medium"
                     style={{
                       color:
-                        readerPreferences.lineHeight === lineHeight
-                          ? colors.inverse
-                          : colors.foreground,
+                        readerPreferences.lineHeight === lineHeight ? colors.gray1 : colors.gray13,
                     }}
                   >
                     <LocalizedText>

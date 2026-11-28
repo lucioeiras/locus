@@ -44,7 +44,7 @@ export function CompletionTypeFilters({
         iconSize={16}
         textWeight={selectedType === null ? 'semibold' : 'medium'}
         variant="secondary"
-        selectedColor={selectedType === null ? colors.foreground : undefined}
+        selectedColor={selectedType === null ? colors.gray13 : undefined}
         selected={selectedType === null}
         onPress={() => onSelect(null)}
       />
@@ -67,7 +67,7 @@ export function CompletionTypeFilters({
             iconSize={16}
             textWeight={selected ? 'semibold' : 'medium'}
             variant="secondary"
-            selectedColor={selected ? colors.foreground : undefined}
+            selectedColor={selected ? colors.gray13 : undefined}
             selected={selected}
             onPress={() => onSelect(selected ? null : type)}
           />

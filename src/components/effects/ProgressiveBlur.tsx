@@ -83,27 +83,27 @@ export function ProgressiveBlur({
       {maxDarkOpacity > 0 && (
         <LinearGradient
           colors={[
-            colorWithAlpha(colors.canvas, '00'),
+            colorWithAlpha(colors.gray2, '00'),
             colorWithAlpha(
-              colors.canvas,
+              colors.gray2,
               Math.round(maxDarkOpacity * 0.4 * 255)
                 .toString(16)
                 .padStart(2, '0')
             ),
             colorWithAlpha(
-              colors.canvas,
+              colors.gray2,
               Math.round(maxDarkOpacity * 0.6 * 255)
                 .toString(16)
                 .padStart(2, '0')
             ),
             colorWithAlpha(
-              colors.canvas,
+              colors.gray2,
               Math.round(maxDarkOpacity * 0.8 * 255)
                 .toString(16)
                 .padStart(2, '0')
             ),
             colorWithAlpha(
-              colors.canvas,
+              colors.gray2,
               Math.round(maxDarkOpacity * 255)
                 .toString(16)
                 .padStart(2, '0')

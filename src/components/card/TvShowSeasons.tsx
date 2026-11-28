@@ -22,19 +22,19 @@ const STATUS_TAGS = (themeColors: ThemeColors) =>
   ({
     want: {
       Icon: Bookmark,
-      color: themeColors.statusWant,
+      color: themeColors.blue1,
     },
     'in-progress': {
       Icon: Clock,
-      color: themeColors.statusInProgress,
+      color: themeColors.amber1,
     },
     completed: {
       Icon: CircleCheck,
-      color: themeColors.statusCompleted,
+      color: themeColors.green1,
     },
     abandoned: {
       Icon: Ban,
-      color: themeColors.statusAbandoned,
+      color: themeColors.gray8,
     },
   }) as const;
 
@@ -63,10 +63,10 @@ export function TvShowSeasons({
   };
 
   return (
-    <View className="gap-6 border-b border-theme-raised px-6 py-6">
+    <View className="gap-6 border-b border-gray4 px-6 py-6">
       <View className="flex-row items-center gap-2">
-        <Tv size={15} color={themeColors.heading} strokeWidth={2} />
-        <Text className="font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+        <Tv size={15} color={themeColors.gray11} strokeWidth={2} />
+        <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
           <LocalizedText>Seasons</LocalizedText>
         </Text>
       </View>
@@ -85,7 +85,7 @@ export function TvShowSeasons({
           return (
             <View
               key={`${season.seasonNumber}-${season.tmdbId ?? ''}`}
-              className={`gap-3 ${index > 0 ? 'border-t border-theme-raised pt-4' : ''}`}
+              className={`gap-3 ${index > 0 ? 'border-t border-gray4 pt-4' : ''}`}
             >
               <View className="flex-row gap-3">
                 {season.poster ? (
@@ -97,22 +97,18 @@ export function TvShowSeasons({
                       width: 42,
                       height: 63,
                       borderRadius: 6,
-                      backgroundColor: themeColors.surface,
+                      backgroundColor: themeColors.gray3,
                     }}
                   />
                 ) : (
-                  <View className="h-[63px] w-[42px] rounded-md bg-theme-surface" />
+                  <View className="h-[63px] w-[42px] rounded-md bg-gray3" />
                 )}
                 <View className="flex-1 justify-center gap-3">
                   <View className="flex-row items-center justify-between gap-3">
                     <View className="flex-1 gap-1">
-                      <Text className="font-sans-medium text-base text-theme-bright">
-                        {season.name}
-                      </Text>
+                      <Text className="font-sans-medium text-base text-gray12">{season.name}</Text>
                       {metadata.length > 0 && (
-                        <Text className="font-sans text-xs text-theme-muted">
-                          {metadata.join(' · ')}
-                        </Text>
+                        <Text className="font-sans text-xs text-gray7">{metadata.join(' · ')}</Text>
                       )}
                     </View>
                     <Pressable
@@ -164,7 +160,7 @@ export function TvShowSeasons({
           );
         })
       ) : (
-        <Text className="font-sans text-sm text-theme-muted">
+        <Text className="font-sans text-sm text-gray7">
           <LocalizedText>No seasons listed by TMDB.</LocalizedText>
         </Text>
       )}

@@ -914,8 +914,8 @@ export function CardDetailContent({
     <View className="flex-1 w-full">
       {/* Action Feedback Toast */}
       {actionFeedback && (
-        <View className="absolute top-2 self-center z-50 bg-theme-raised/90 border border-theme-border px-4 py-2 rounded-full shadow-lg">
-          <Text className="font-sans-medium text-xs text-theme-foreground">{actionFeedback}</Text>
+        <View className="absolute top-2 self-center z-50 bg-gray4/90 border border-gray5 px-4 py-2 rounded-full shadow-lg">
+          <Text className="font-sans-medium text-xs text-gray13">{actionFeedback}</Text>
         </View>
       )}
 
@@ -965,7 +965,7 @@ export function CardDetailContent({
             onLayout={(e) => {
               section2Y.current = e.nativeEvent.layout.y;
             }}
-            className="w-full flex-1 bg-theme-canvas border-t border-theme-raised"
+            className="w-full flex-1 bg-gray2 border-t border-gray4"
             style={{ paddingBottom: 140 }}
           >
             <Pressable
@@ -977,8 +977,8 @@ export function CardDetailContent({
             />
 
             {/* Title Section */}
-            <View className="flex-row items-center gap-4 py-5 px-6 border-b border-theme-raised">
-              <Type size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 py-5 px-6 border-b border-gray4">
+              <Type size={20} color={themeColors.gray10} />
               <TextInput
                 value={title}
                 onChangeText={setTitle}
@@ -994,8 +994,8 @@ export function CardDetailContent({
                     : tagInputRef.current?.focus()
                 }
                 placeholder={translate('Add a title here...')}
-                placeholderTextColor={themeColors.muted}
-                className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                placeholderTextColor={themeColors.gray7}
+                className="flex-1 font-sans text-xl text-gray13 leading-tight"
                 style={{ borderWidth: 0, backgroundColor: 'transparent' }}
                 underlineColorAndroid="transparent"
               />
@@ -1006,15 +1006,15 @@ export function CardDetailContent({
                 onLayout={(event) => {
                   transcriptY.current = event.nativeEvent.layout.y;
                 }}
-                className="py-6 px-6 border-b border-theme-raised gap-4"
+                className="py-6 px-6 border-b border-gray4 gap-4"
               >
                 <View className="flex-row items-center gap-2">
-                  <Captions size={14} color={themeColors.heading} />
-                  <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                  <Captions size={14} color={themeColors.gray11} />
+                  <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                     <LocalizedText>Transcript</LocalizedText>
                   </Text>
                   {isTranscribingAudio && (
-                    <ActivityIndicator size="small" color={themeColors.secondary} />
+                    <ActivityIndicator size="small" color={themeColors.gray9} />
                   )}
                 </View>
 
@@ -1037,10 +1037,10 @@ export function CardDetailContent({
                     placeholder={
                       isTranscribingAudio ? 'Transcribing audio…' : 'Transcript will appear here...'
                     }
-                    placeholderTextColor={themeColors.muted}
+                    placeholderTextColor={themeColors.gray7}
                     multiline
                     textAlignVertical="top"
-                    className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[72px]"
+                    className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[72px]"
                     style={{ borderWidth: 0, backgroundColor: 'transparent' }}
                     underlineColorAndroid="transparent"
                     accessibilityLabel={translate('Audio transcript')}
@@ -1048,7 +1048,7 @@ export function CardDetailContent({
                 </Pressable>
 
                 {transcriptionError && (
-                  <Text className="font-sans text-sm leading-relaxed text-theme-muted">
+                  <Text className="font-sans text-sm leading-relaxed text-gray7">
                     <LocalizedText>
                       Automatic transcription failed. Use the microphone action below to try again.
                     </LocalizedText>
@@ -1058,16 +1058,16 @@ export function CardDetailContent({
             )}
 
             {item.type === 'quote' && (
-              <View className="flex-row items-center gap-4 py-5 px-6 border-b border-theme-raised">
-                <User size={20} color={themeColors.heading} />
+              <View className="flex-row items-center gap-4 py-5 px-6 border-b border-gray4">
+                <User size={20} color={themeColors.gray11} />
 
                 <TextInput
                   value={quoteAuthor}
                   onChangeText={setQuoteAuthor}
                   onBlur={handleSaveQuoteAuthor}
                   placeholder={translate('Add an author...')}
-                  placeholderTextColor={themeColors.muted}
-                  className="flex-1 font-sans text-xl text-theme-bright leading-tight"
+                  placeholderTextColor={themeColors.gray7}
+                  className="flex-1 font-sans text-xl text-gray12 leading-tight"
                   style={{ borderWidth: 0, backgroundColor: 'transparent' }}
                   underlineColorAndroid="transparent"
                 />
@@ -1084,7 +1084,7 @@ export function CardDetailContent({
             )}
             {/* Tags section */}
             <TagsBox
-              containerClassName="py-6 px-6 border-b border-theme-raised gap-4"
+              containerClassName="py-6 px-6 border-b border-gray4 gap-4"
               tags={tags}
               autoTags={item.autoTags}
               folderTags={folderTags}
@@ -1152,10 +1152,10 @@ export function CardDetailContent({
 
             {/* Note source section */}
             {isNoteOrQuote && linkedContent && isLinkableItem(linkedContent) && (
-              <View className="py-6 px-6 border-b border-theme-raised gap-5">
+              <View className="py-6 px-6 border-b border-gray4 gap-5">
                 <View className="flex-row items-center gap-2">
-                  <Bookmark size={16} color={themeColors.heading} />
-                  <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                  <Bookmark size={16} color={themeColors.gray11} />
+                  <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                     <LocalizedText>Source</LocalizedText>
                   </Text>
                 </View>
@@ -1238,11 +1238,11 @@ export function CardDetailContent({
               onLayout={(e) => {
                 notesY.current = e.nativeEvent.layout.y;
               }}
-              className="py-6 px-6 border-b border-theme-raised gap-4"
+              className="py-6 px-6 border-b border-gray4 gap-4"
             >
               <View className="flex-row items-center gap-2">
-                <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Notes</LocalizedText>
                 </Text>
               </View>
@@ -1264,10 +1264,10 @@ export function CardDetailContent({
                   onChangeText={setNote}
                   onBlur={handleSaveNote}
                   placeholder={translate('Add notes about this card...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   multiline
                   textAlignVertical="top"
-                  className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[72px]"
+                  className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[72px]"
                   style={{ borderWidth: 0, backgroundColor: 'transparent' }}
                   underlineColorAndroid="transparent"
                 />

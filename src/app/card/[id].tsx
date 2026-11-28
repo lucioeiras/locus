@@ -170,10 +170,7 @@ export default function CardDetailScreen() {
         style={[
           StyleSheet.absoluteFill,
           {
-            backgroundColor: colorWithAlpha(
-              themeColors.canvas,
-              item?.type === 'note' ? 'E6' : '66'
-            ),
+            backgroundColor: colorWithAlpha(themeColors.gray2, item?.type === 'note' ? 'E6' : '66'),
           },
         ]}
       />
@@ -193,7 +190,7 @@ export default function CardDetailScreen() {
           {...panResponder.panHandlers}
           className="w-full items-center py-2"
         >
-          <View className="w-12 h-1.5 rounded-full bg-theme-muted/70 active:bg-theme-body" />
+          <View className="w-12 h-1.5 rounded-full bg-gray7/70 active:bg-gray10" />
         </Pressable>
 
         <CardDetailContent

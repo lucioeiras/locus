@@ -24,8 +24,8 @@ export function CardPdfReader({
   useLocalization();
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 bg-theme-canvas" style={{ paddingTop: topInset }}>
-        <View className="h-14 flex-row items-center px-4 border-b border-theme-raised">
+      <View className="flex-1 bg-gray2" style={{ paddingTop: topInset }}>
+        <View className="h-14 flex-row items-center px-4 border-b border-gray4">
           <Pressable
             onPress={onClose}
             hitSlop={12}
@@ -33,10 +33,10 @@ export function CardPdfReader({
             accessibilityRole="button"
             accessibilityLabel={translate('Close PDF')}
           >
-            <X size={22} color={themeColors.foreground} />
+            <X size={22} color={themeColors.gray13} />
           </Pressable>
           <Text
-            className="flex-1 font-sans-medium text-base text-theme-foreground text-center"
+            className="flex-1 font-sans-medium text-base text-gray13 text-center"
             numberOfLines={1}
           >
             {item.originalFileName || item.title || translate('PDF Document')}

@@ -88,7 +88,7 @@ export const TweetCard = ({
   const hasMultipleImages = images.length > 1;
 
   return (
-    <View testID="tweet-card-base" className="w-full rounded-xl bg-theme-canvas">
+    <View testID="tweet-card-base" className="w-full rounded-xl bg-gray2">
       <View testID="tweet-card-tint" className="w-full p-5 gap-4 relative bg-sky-500/10 rounded-xl">
         {onPress && (
           <Pressable
@@ -111,13 +111,10 @@ export const TweetCard = ({
         >
           <View className="flex-row items-center gap-2">
             <ExpoImage source={{ uri: avatar }} className="w-6 h-6 rounded-full" />
-            <Text className="font-sans-semibold text-sm text-theme-bright">{author}</Text>
+            <Text className="font-sans-semibold text-sm text-gray12">{author}</Text>
           </View>
 
-          <Text
-            className="font-sans text-base leading-[1.8] text-theme-foreground mt-4"
-            numberOfLines={8}
-          >
+          <Text className="font-sans text-base leading-[1.8] text-gray13 mt-4" numberOfLines={8}>
             {cleanText}
           </Text>
         </Pressable>
@@ -187,7 +184,7 @@ export const TweetCard = ({
               const imageElement = (
                 <ExpoImage
                   source={{ uri: img }}
-                  className="w-36 h-32 rounded-lg bg-theme-raised"
+                  className="w-36 h-32 rounded-lg bg-gray4"
                   contentFit="cover"
                 />
               );

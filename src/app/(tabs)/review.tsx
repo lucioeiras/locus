@@ -414,7 +414,7 @@ export default function ReviewScreen() {
   );
 
   return (
-    <View className="flex-1 bg-theme-canvas">
+    <View className="flex-1 bg-gray2">
       <BoardBackdrop items={items} sourceId={sourceId} />
       <BlurView
         intensity={64}
@@ -426,7 +426,7 @@ export default function ReviewScreen() {
         pointerEvents="none"
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: colorWithAlpha(themeColors.canvas, '8c') },
+          { backgroundColor: colorWithAlpha(themeColors.gray2, '8c') },
         ]}
       />
 
@@ -436,14 +436,14 @@ export default function ReviewScreen() {
             <View className="flex-1 items-center justify-center">
               <ActivityIndicator
                 accessibilityLabel={translate('Loading cards')}
-                color={themeColors.secondary}
+                color={themeColors.gray9}
               />
             </View>
           )}
 
           {state.status === 'error' && (
             <View className="flex-1 items-center justify-center gap-3 px-4">
-              <Text className="text-center font-sans text-base text-theme-secondary">
+              <Text className="text-center font-sans text-base text-gray9">
                 <LocalizedText>Could not load your library.</LocalizedText>
               </Text>
             </View>
@@ -451,10 +451,10 @@ export default function ReviewScreen() {
 
           {state.status === 'ready' && items.length === 0 && (
             <View className="flex-1 items-center justify-center px-4">
-              <Text className="text-center font-sans-semibold text-lg text-theme-foreground">
+              <Text className="text-center font-sans-semibold text-lg text-gray13">
                 <LocalizedText>No cards to review yet</LocalizedText>
               </Text>
-              <Text className="mt-2 text-center font-sans text-base text-theme-secondary">
+              <Text className="mt-2 text-center font-sans text-base text-gray9">
                 <LocalizedText>Cards you save will appear here.</LocalizedText>
               </Text>
             </View>
@@ -493,7 +493,7 @@ export default function ReviewScreen() {
                           className="absolute right-3 top-5 rounded-lg border-2 border-emerald-400 px-3 py-1"
                           style={[{ transform: [{ rotate: '-12deg' }] }, keepStampAnimatedStyle]}
                         >
-                          <Text className="font-sans-bold text-xl tracking-widest text-theme-green">
+                          <Text className="font-sans-bold text-xl tracking-widest text-green2">
                             <LocalizedText>KEEP</LocalizedText>
                           </Text>
                         </Animated.View>
@@ -502,7 +502,7 @@ export default function ReviewScreen() {
                           className="absolute left-3 top-5 rounded-lg border-2 border-rose-400 px-3 py-1"
                           style={[{ transform: [{ rotate: '12deg' }] }, deleteStampAnimatedStyle]}
                         >
-                          <Text className="font-sans-bold text-xl tracking-widest text-theme-pink">
+                          <Text className="font-sans-bold text-xl tracking-widest text-pink1">
                             <LocalizedText>DELETE</LocalizedText>
                           </Text>
                         </Animated.View>
@@ -539,7 +539,7 @@ export default function ReviewScreen() {
                         className="absolute right-3 top-5 rounded-lg border-2 border-emerald-400 px-3 py-1"
                         style={[{ transform: [{ rotate: '-12deg' }] }, outgoingKeepStampStyle]}
                       >
-                        <Text className="font-sans-bold text-xl tracking-widest text-theme-green">
+                        <Text className="font-sans-bold text-xl tracking-widest text-green2">
                           <LocalizedText>KEEP</LocalizedText>
                         </Text>
                       </Animated.View>
@@ -548,7 +548,7 @@ export default function ReviewScreen() {
                         className="absolute left-3 top-5 rounded-lg border-2 border-rose-400 px-3 py-1"
                         style={[{ transform: [{ rotate: '12deg' }] }, outgoingDeleteStampStyle]}
                       >
-                        <Text className="font-sans-bold text-xl tracking-widest text-theme-pink">
+                        <Text className="font-sans-bold text-xl tracking-widest text-pink1">
                           <LocalizedText>DELETE</LocalizedText>
                         </Text>
                       </Animated.View>
@@ -559,7 +559,7 @@ export default function ReviewScreen() {
                   <View className="items-center justify-center">
                     <ActivityIndicator
                       accessibilityLabel={translate('Preparing review cards')}
-                      color={themeColors.secondary}
+                      color={themeColors.gray9}
                     />
                   </View>
                 )}

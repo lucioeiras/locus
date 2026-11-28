@@ -99,14 +99,14 @@ function FilterDropdown<T extends string>({
   const selected = options.find((option) => option.value === value);
   const TriggerIcon = selected?.icon ?? EmptyIcon;
   const triggerLabel = selected?.label ?? emptyLabel;
-  const foreground = selected ? selectedColor : themeColors.foreground;
+  const foreground = selected ? selectedColor : themeColors.gray13;
 
   return (
     <View
       className="relative flex-1"
       style={{
         zIndex: open ? 30 : 0,
-        shadowColor: themeColors.foreground,
+        shadowColor: themeColors.gray13,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0,
         shadowRadius: 8,
@@ -122,7 +122,7 @@ function FilterDropdown<T extends string>({
         accessibilityState={{ expanded: open, selected: Boolean(selected) }}
         onPress={onToggle}
         onAccessibilityEscape={onClose}
-        className="h-9 flex-1 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-theme-raised px-2 active:opacity-80"
+        className="h-9 flex-1 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-gray4 px-2 active:opacity-80"
         style={
           selected
             ? {
@@ -140,17 +140,14 @@ function FilterDropdown<T extends string>({
               pointerEvents="none"
               style={{ position: 'absolute', inset: 0 }}
             />
-            <View
-              pointerEvents="none"
-              className="absolute inset-0 rounded-2xl bg-theme-canvas/20"
-            />
+            <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-gray2/20" />
           </>
         )}
         <TriggerIcon size={16} color={foreground} />
         <Text
           numberOfLines={1}
           ellipsizeMode="tail"
-          className="min-w-0 font-sans-medium text-sm text-theme-heading"
+          className="min-w-0 font-sans-medium text-sm text-gray11"
           style={{ color: foreground, flexShrink: 1, maxWidth: '68%', textAlign: 'center' }}
         >
           {translate(triggerLabel)}
@@ -202,13 +199,10 @@ function FilterDropdown<T extends string>({
                 >
                   <View className="flex-row items-center gap-2">
                     {Icon && (
-                      <Icon
-                        size={17}
-                        color={optionSelected ? selectedColor : themeColors.foreground}
-                      />
+                      <Icon size={17} color={optionSelected ? selectedColor : themeColors.gray13} />
                     )}
                     <Text
-                      className="font-sans-medium text-base text-theme-heading"
+                      className="font-sans-medium text-base text-gray11"
                       style={optionSelected ? { color: selectedColor } : undefined}
                     >
                       {translate(option.label)}
@@ -266,12 +260,12 @@ export function BoardTypeFilters({
         emptyLabel="Status"
         selectedColor={
           selectedStatus === null
-            ? themeColors.foreground
+            ? themeColors.gray13
             : selectedStatus === 'want'
-              ? themeColors.statusWant
+              ? themeColors.blue1
               : selectedStatus === 'in-progress'
-                ? themeColors.statusInProgress
-                : themeColors.statusCompleted
+                ? themeColors.amber1
+                : themeColors.green1
         }
         open={openFilter === 'status'}
         onToggle={() => setOpenFilter((current) => (current === 'status' ? null : 'status'))}
@@ -285,7 +279,7 @@ export function BoardTypeFilters({
         align="center"
         emptyIcon={Tags}
         emptyLabel="Type"
-        selectedColor={themeColors.foreground}
+        selectedColor={themeColors.gray13}
         open={openFilter === 'type'}
         onToggle={() => setOpenFilter((current) => (current === 'type' ? null : 'type'))}
         onClose={() => setOpenFilter(null)}
@@ -295,15 +289,15 @@ export function BoardTypeFilters({
         accessibilityLabel={translate('Show archived cards')}
         accessibilityState={{ selected: showArchived }}
         onPress={onToggleArchived}
-        className="h-9 flex-1 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-theme-raised px-2 active:opacity-80"
+        className="h-9 flex-1 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-gray4 px-2 active:opacity-80"
         style={{
           ...(showArchived
             ? {
-                backgroundColor: colorWithAlpha(themeColors.foreground, '1F'),
-                borderColor: colorWithAlpha(themeColors.foreground, '66'),
+                backgroundColor: colorWithAlpha(themeColors.gray13, '1F'),
+                borderColor: colorWithAlpha(themeColors.gray13, '66'),
               }
             : {}),
-          shadowColor: themeColors.foreground,
+          shadowColor: themeColors.gray13,
           shadowOffset: { width: 0, height: 4 },
           shadowOpacity: 0,
           shadowRadius: 8,
@@ -318,21 +312,18 @@ export function BoardTypeFilters({
               pointerEvents="none"
               style={{ position: 'absolute', inset: 0 }}
             />
-            <View
-              pointerEvents="none"
-              className="absolute inset-0 rounded-2xl bg-theme-canvas/20"
-            />
+            <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-gray2/20" />
           </>
         )}
         <Archive
           size={16}
-          color={showArchived ? themeColors.foreground : themeColors.foreground}
+          color={showArchived ? themeColors.gray13 : themeColors.gray13}
           strokeWidth={2}
         />
         <Text
           numberOfLines={1}
           ellipsizeMode="tail"
-          className={`min-w-0 font-sans-${showArchived ? 'semibold' : 'medium'} text-sm text-theme-heading`}
+          className={`min-w-0 font-sans-${showArchived ? 'semibold' : 'medium'} text-sm text-gray11`}
           style={{ flexShrink: 1, maxWidth: '76%', textAlign: 'center' }}
         >
           {translate('Archived')}

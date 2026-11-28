@@ -86,7 +86,7 @@ export const MusicCard = ({
             />
           ) : (
             <View style={styles.fallbackCover}>
-              <Disc size={40} color={themeColors.muted} strokeWidth={2} />
+              <Disc size={40} color={themeColors.gray7} strokeWidth={2} />
             </View>
           )}
 
@@ -98,13 +98,13 @@ export const MusicCard = ({
       {!hideTitleAndAuthor && (
         <View className="w-full gap-1.5 my-3">
           <Text
-            className="font-sans-medium text-sm leading-snug text-theme-foreground text-center"
+            className="font-sans-medium text-sm leading-snug text-gray13 text-center"
             numberOfLines={2}
           >
             {decodeHTML(title)}
           </Text>
 
-          <Text className="font-sans text-xs text-theme-secondary text-center" numberOfLines={1}>
+          <Text className="font-sans text-xs text-gray9 text-center" numberOfLines={1}>
             {decodeHTML(artist)}
           </Text>
         </View>
@@ -137,7 +137,7 @@ const createStyles = (themeColors: ThemeColors) =>
       zIndex: 2,
       borderRadius: 6,
       overflow: 'hidden',
-      backgroundColor: themeColors.surface,
+      backgroundColor: themeColors.gray3,
       borderWidth: 1,
       borderColor: 'rgba(255, 255, 255, 0.08)',
       shadowColor: '#000000',
@@ -156,7 +156,7 @@ const createStyles = (themeColors: ThemeColors) =>
       height: '100%',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: themeColors.raised,
+      backgroundColor: themeColors.gray4,
     },
     sleeveOpeningEdge: {
       position: 'absolute',

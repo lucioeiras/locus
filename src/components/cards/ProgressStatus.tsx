@@ -55,10 +55,10 @@ const icons = {
 
 const colors = (themeColors: ThemeColors) =>
   ({
-    want: themeColors.statusWant,
-    'in-progress': themeColors.statusInProgress,
-    completed: themeColors.statusCompleted,
-    abandoned: themeColors.statusAbandoned,
+    want: themeColors.blue1,
+    'in-progress': themeColors.amber1,
+    completed: themeColors.green1,
+    abandoned: themeColors.gray8,
   }) as const;
 
 export function getProgressLabel(type: TrackableItemType, status: MediaProgressStatus): string {

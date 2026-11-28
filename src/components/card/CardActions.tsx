@@ -83,19 +83,19 @@ export function CardActions({
     },
     {
       accessibilityLabel: 'Add to folder',
-      icon: <FolderPlus size={24} color={themeColors.foreground} />,
+      icon: <FolderPlus size={24} color={themeColors.gray13} />,
       onPress: onAddToFolder,
     },
     {
       accessibilityLabel: 'Manage related cards',
-      icon: <Share2 size={24} color={themeColors.foreground} />,
+      icon: <Share2 size={24} color={themeColors.gray13} />,
       onPress: onManageRelatedCards,
     },
     ...(isNoteOrQuote
       ? [
           {
             accessibilityLabel: 'Add source',
-            icon: <Bookmark size={24} color={themeColors.foreground} />,
+            icon: <Bookmark size={24} color={themeColors.gray13} />,
             onPress: onAddSource,
           },
         ]
@@ -104,7 +104,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Download image',
-            icon: <Download size={24} color={themeColors.foreground} />,
+            icon: <Download size={24} color={themeColors.gray13} />,
             onPress: onDownload,
           },
         ]
@@ -116,7 +116,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Transcribe audio',
-            icon: <Mic size={24} color={themeColors.foreground} />,
+            icon: <Mic size={24} color={themeColors.gray13} />,
             onPress: onTranscribeAudio,
           },
         ]
@@ -130,7 +130,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Copy',
-            icon: <Copy size={24} color={themeColors.foreground} />,
+            icon: <Copy size={24} color={themeColors.gray13} />,
             onPress: onCopy,
           },
         ]
@@ -139,7 +139,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Edit note',
-            icon: <SquarePen size={24} color={themeColors.foreground} />,
+            icon: <SquarePen size={24} color={themeColors.gray13} />,
             onPress: onEditNote,
           },
         ]
@@ -155,7 +155,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Share',
-            icon: <Upload size={24} color={themeColors.foreground} />,
+            icon: <Upload size={24} color={themeColors.gray13} />,
             onPress: onShare,
           },
         ]
@@ -164,7 +164,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: translate('Reading mode'),
-            icon: <BookOpenText size={24} color={themeColors.foreground} />,
+            icon: <BookOpenText size={24} color={themeColors.gray13} />,
             onPress: onOpenReadingMode,
           },
         ]
@@ -178,7 +178,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Open link',
-            icon: <ExternalLink size={24} color={themeColors.foreground} />,
+            icon: <ExternalLink size={24} color={themeColors.gray13} />,
             onPress: onOpenLink,
           },
         ]
@@ -187,7 +187,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Open PDF',
-            icon: <FileText size={24} color={themeColors.foreground} strokeWidth={2} />,
+            icon: <FileText size={24} color={themeColors.gray13} strokeWidth={2} />,
             onPress: onOpenPdf,
           },
         ]
@@ -199,7 +199,7 @@ export function CardActions({
             icon: <Gamepad2 size={24} strokeWidth={2} />,
             onPress: onLogPlay,
             variant: 'primary' as const,
-            backgroundColor: themeColors.amber,
+            backgroundColor: themeColors.amber3,
           },
         ]
       : []),
@@ -210,7 +210,7 @@ export function CardActions({
             icon: <BookOpenText size={24} strokeWidth={2} />,
             onPress: onLogReading,
             variant: 'primary' as const,
-            backgroundColor: themeColors.amber,
+            backgroundColor: themeColors.amber3,
           },
         ]
       : []),

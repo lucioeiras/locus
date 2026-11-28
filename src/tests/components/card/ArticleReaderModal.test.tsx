@@ -60,14 +60,14 @@ it('covers the initializing document with the dark canvas until the reader is re
     };
     const view = await render(<ArticleReaderModal {...props} visible />);
     expect(view.getByTestId('article-reader-loading').props.style).toEqual(
-      expect.objectContaining({ backgroundColor: colors.canvas })
+      expect.objectContaining({ backgroundColor: colors.gray2 })
     );
     const readerProps = jest.mocked(ArticleReaderContent).mock.lastCall![0];
     expect(readerProps.dom?.containerStyle).toEqual(
-      expect.objectContaining({ backgroundColor: colors.canvas })
+      expect.objectContaining({ backgroundColor: colors.gray2 })
     );
     expect(readerProps.dom?.style).toEqual(
-      expect.objectContaining({ backgroundColor: colors.canvas })
+      expect.objectContaining({ backgroundColor: colors.gray2 })
     );
     await act(() => readerProps.onReady());
     expect(view.queryByTestId('article-reader-loading')).toBeNull();

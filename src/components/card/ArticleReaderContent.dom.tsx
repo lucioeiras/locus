@@ -5,6 +5,7 @@ import { useDOMImperativeHandle, type DOMProps, type DOMImperativeFactory } from
 import { Asset } from 'expo-asset';
 import type { ArticleReadingBlock, ArticleReadingInline } from '@/lib/library/types';
 import type { ArticleReaderPreferences } from '@/lib/articleReaderPreferences';
+import type { ThemeColors } from '@/lib/theme';
 import './ArticleReaderContent.css';
 import { createReaderSelection, type ReaderSelectionState } from '@/lib/articleReaderSelection';
 
@@ -23,14 +24,7 @@ export type ArticleReaderContentProps = {
   metadata: string;
   blocks: ArticleReadingBlock[];
   preferences: ArticleReaderPreferences;
-  colors: {
-    canvas: string;
-    foreground: string;
-    heading: string;
-    muted: string;
-    secondary: string;
-    raised: string;
-  };
+  colors: ThemeColors;
   bottomPadding: number;
   onSelectionStateChange: (state: ReaderSelectionState) => Promise<void>;
   onReady: () => Promise<void>;
@@ -97,13 +91,13 @@ export default function ArticleReaderContent({
   useEffect(() => {
     const htmlBackground = document.documentElement.style.backgroundColor;
     const bodyBackground = document.body.style.backgroundColor;
-    document.documentElement.style.backgroundColor = colors.canvas;
-    document.body.style.backgroundColor = colors.canvas;
+    document.documentElement.style.backgroundColor = colors.gray2;
+    document.body.style.backgroundColor = colors.gray2;
     return () => {
       document.documentElement.style.backgroundColor = htmlBackground;
       document.body.style.backgroundColor = bodyBackground;
     };
-  }, [colors.canvas]);
+  }, [colors.gray2]);
   useEffect(() => {
     // Reveal the WebView only after the themed document has had a frame to paint.
     let secondFrame: number | undefined;
@@ -148,8 +142,8 @@ export default function ArticleReaderContent({
     <article
       className="article-reader-content"
       style={{
-        backgroundColor: colors.canvas,
-        color: colors.foreground,
+        backgroundColor: colors.gray2,
+        color: colors.gray13,
         fontFamily: fontFamily === 'sans' ? 'ReaderSans, sans-serif' : 'Georgia, serif',
         fontSize,
         lineHeight: lineHeight === 'compact' ? 1.6 : lineHeight === 'wide' ? 1.9 : 1.75,
@@ -161,19 +155,19 @@ export default function ArticleReaderContent({
         <header>
           <h1
             style={{
-              color: colors.heading,
+              color: colors.gray11,
               fontSize: Math.round(38 * (fontSize / 20)),
               lineHeight: headingLineHeight,
             }}
           >
             {title}
           </h1>
-          <p className="article-reader-metadata" style={{ color: colors.muted }}>
+          <p className="article-reader-metadata" style={{ color: colors.gray7 }}>
             {metadata}
           </p>
         </header>
         {blocks.map((block, index) => {
-          const children = renderInline(block.children, onOpenLink, colors.secondary);
+          const children = renderInline(block.children, onOpenLink, colors.gray9);
           if (block.type === 'image') {
             return block.src && /^https?:\/\//i.test(block.src) ? (
               <figure key={index}>
@@ -198,7 +192,7 @@ export default function ArticleReaderContent({
           }
           if (block.type === 'blockquote') {
             return (
-              <blockquote key={index} style={{ borderColor: colors.secondary }}>
+              <blockquote key={index} style={{ borderColor: colors.gray9 }}>
                 {children}
               </blockquote>
             );
@@ -207,7 +201,7 @@ export default function ArticleReaderContent({
             return (
               <pre
                 key={index}
-                style={{ backgroundColor: colors.raised, fontSize: Math.max(13, fontSize - 5) }}
+                style={{ backgroundColor: colors.gray4, fontSize: Math.max(13, fontSize - 5) }}
               >
                 {children}
               </pre>

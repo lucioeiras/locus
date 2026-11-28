@@ -136,7 +136,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-theme-canvas" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-gray2" edges={['top', 'left', 'right']}>
       <ScrollView
         className="flex-1"
         contentContainerClassName="pt-5 pb-40"
@@ -146,22 +146,22 @@ export default function SettingsScreen() {
           <Button
             accessibilityLabel={t('Back to profile')}
             size="small"
-            icon={<ArrowLeft size={20} color={themeColors.foreground} />}
+            icon={<ArrowLeft size={20} color={themeColors.gray13} />}
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
           />
-          <Text className="font-sans-semibold text-2xl text-theme-foreground">
+          <Text className="font-sans-semibold text-2xl text-gray13">
             <LocalizedText>Settings</LocalizedText>
           </Text>
         </View>
 
-        <View className="gap-4 border-b border-theme-raised px-8 pt-0 pb-6">
+        <View className="gap-4 border-b border-gray4 px-8 pt-0 pb-6">
           <View className="flex-row items-center gap-2">
-            <Circle size={16} color={themeColors.heading} />
-            <Text className="font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+            <Circle size={16} color={themeColors.gray11} />
+            <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
               <LocalizedText>Current space</LocalizedText>
             </Text>
           </View>
-          <Text className="font-sans text-base leading-relaxed text-theme-secondary">
+          <Text className="font-sans text-base leading-relaxed text-gray9">
             <LocalizedText>
               Cards, tags and local files in this space are kept together in one folder.
             </LocalizedText>
@@ -179,22 +179,19 @@ export default function SettingsScreen() {
             }}
             className="min-h-14 flex-row items-center gap-4 py-2 active:opacity-70"
           >
-            <FolderOpen size={20} color={themeColors.body} />
+            <FolderOpen size={20} color={themeColors.gray10} />
             <View className="flex-1">
-              <Text className="font-sans text-xs text-theme-muted">
+              <Text className="font-sans text-xs text-gray7">
                 <LocalizedText>Folder</LocalizedText>
               </Text>
-              <Text
-                className="font-sans text-xl leading-tight text-theme-foreground"
-                numberOfLines={2}
-              >
+              <Text className="font-sans text-xl leading-tight text-gray13" numberOfLines={2}>
                 {currentFolderName}
               </Text>
             </View>
             {openingFolder ? (
-              <ActivityIndicator size="small" color={themeColors.muted} />
+              <ActivityIndicator size="small" color={themeColors.gray7} />
             ) : (
-              <ArrowLeftRight size={20} color={themeColors.secondary} />
+              <ArrowLeftRight size={20} color={themeColors.gray9} />
             )}
           </Pressable>
         </View>
@@ -206,7 +203,7 @@ export default function SettingsScreen() {
           localModelControls={
             <>
               <View className="gap-4 pt-2">
-                <Text className="font-sans text-base leading-relaxed text-theme-secondary">
+                <Text className="font-sans text-base leading-relaxed text-gray9">
                   <LocalizedText>
                     Generate tags for notes and links with a model that runs on your device. After
                     download, it works offline.
@@ -223,11 +220,11 @@ export default function SettingsScreen() {
                     }
                     icon={
                       isDownloading ? (
-                        <CircleX size={20} color={themeColors.heading} />
+                        <CircleX size={20} color={themeColors.gray11} />
                       ) : isDownloaded ? (
-                        <Trash2 size={20} color={themeColors.red} />
+                        <Trash2 size={20} color={themeColors.red1} />
                       ) : (
-                        <Download size={20} color={themeColors.blue} strokeWidth={2} />
+                        <Download size={20} color={themeColors.blue2} strokeWidth={2} />
                       )
                     }
                     onPress={
@@ -241,20 +238,17 @@ export default function SettingsScreen() {
                     variant="secondary"
                     contentColor={
                       isDownloaded
-                        ? themeColors.red
+                        ? themeColors.red1
                         : isDownloading
-                          ? themeColors.heading
-                          : themeColors.blue
+                          ? themeColors.gray11
+                          : themeColors.blue2
                     }
                   />
                   <View className="min-w-0 flex-1">
-                    <Text
-                      className="font-sans text-lg leading-tight text-theme-foreground"
-                      numberOfLines={2}
-                    >
+                    <Text className="font-sans text-lg leading-tight text-gray13" numberOfLines={2}>
                       {modelConfig.displayName}
                     </Text>
-                    <Text className="mt-1 font-sans text-sm text-theme-muted">
+                    <Text className="mt-1 font-sans text-sm text-gray7">
                       {modelConfig.sizeFormatted} <LocalizedText>download</LocalizedText>
                     </Text>
                   </View>
@@ -267,25 +261,25 @@ export default function SettingsScreen() {
                     <View className="flex-row items-center justify-between">
                       <View className="flex-row items-center gap-3">
                         <ActivityIndicator size="small" color="#3B82F6" />
-                        <Text className="font-sans-semibold text-sm text-theme-heading">
+                        <Text className="font-sans-semibold text-sm text-gray11">
                           <LocalizedText>Downloading model</LocalizedText>
                         </Text>
                       </View>
-                      <Text className="font-sans-semibold text-sm text-theme-blue">
+                      <Text className="font-sans-semibold text-sm text-blue2">
                         {percentage}
                         <LocalizedText>%</LocalizedText>
                       </Text>
                     </View>
-                    <View className="h-1.5 overflow-hidden rounded-full bg-theme-raised">
+                    <View className="h-1.5 overflow-hidden rounded-full bg-gray4">
                       <View className="h-full bg-blue-500" style={{ width: `${percentage}%` }} />
                     </View>
-                    <Text className="font-sans text-xs text-theme-muted">
+                    <Text className="font-sans text-xs text-gray7">
                       {formattedWrittenMb} <LocalizedText>/ </LocalizedText>
                       {formattedTotalMb} <LocalizedText>MB</LocalizedText>
                     </Text>
                   </View>
                 )}
-                {error && <Text className="mt-4 font-sans text-sm text-theme-red">{error}</Text>}
+                {error && <Text className="mt-4 font-sans text-sm text-red1">{error}</Text>}
               </View>
             </>
           }
@@ -298,14 +292,14 @@ export default function SettingsScreen() {
           />
         )}
 
-        <View className="gap-4 border-b border-theme-raised px-8 py-6">
+        <View className="gap-4 border-b border-gray4 px-8 py-6">
           <View className="flex-row items-center gap-2">
-            <Trash2 size={16} color={themeColors.heading} />
-            <Text className="font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+            <Trash2 size={16} color={themeColors.gray11} />
+            <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
               <LocalizedText>Archived cards</LocalizedText>
             </Text>
           </View>
-          <Text className="font-sans text-base leading-relaxed text-theme-secondary">
+          <Text className="font-sans text-base leading-relaxed text-gray9">
             <LocalizedText>Choose when archived cards are automatically deleted.</LocalizedText>
           </Text>
           <View
@@ -326,27 +320,27 @@ export default function SettingsScreen() {
                   className="min-h-12 flex-row items-center gap-3 py-2 active:opacity-70"
                 >
                   <View
-                    className={`h-5 w-5 items-center justify-center rounded-full border ${archiveRetention === days ? 'border-blue-400' : 'border-theme-strongBorder'}`}
+                    className={`h-5 w-5 items-center justify-center rounded-full border ${archiveRetention === days ? 'border-blue-400' : 'border-gray6'}`}
                   >
                     {archiveRetention === days && (
                       <View className="h-2.5 w-2.5 rounded-full bg-blue-400" />
                     )}
                   </View>
-                  <Text className="font-sans text-base text-theme-foreground">{translated}</Text>
+                  <Text className="font-sans text-base text-gray13">{translated}</Text>
                 </Pressable>
               );
             })}
           </View>
         </View>
 
-        <View className="gap-4 border-b border-theme-raised px-8 py-6">
+        <View className="gap-4 border-b border-gray4 px-8 py-6">
           <View className="flex-row items-center gap-2">
-            <Languages size={16} color={themeColors.heading} />
-            <Text className="font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+            <Languages size={16} color={themeColors.gray11} />
+            <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
               <LocalizedText>Language</LocalizedText>
             </Text>
           </View>
-          <Text className="font-sans text-base leading-relaxed text-theme-secondary">
+          <Text className="font-sans text-base leading-relaxed text-gray9">
             <LocalizedText>Choose the language used by Locus.</LocalizedText>
           </Text>
           <View
@@ -364,13 +358,13 @@ export default function SettingsScreen() {
                 className="min-h-12 flex-row items-center gap-3 py-2 active:opacity-70"
               >
                 <View
-                  className={`h-5 w-5 items-center justify-center rounded-full border ${preference === option.value ? 'border-blue-400' : 'border-theme-strongBorder'}`}
+                  className={`h-5 w-5 items-center justify-center rounded-full border ${preference === option.value ? 'border-blue-400' : 'border-gray6'}`}
                 >
                   {preference === option.value && (
                     <View className="h-2.5 w-2.5 rounded-full bg-blue-400" />
                   )}
                 </View>
-                <Text className="font-sans text-base text-theme-foreground">{t(option.label)}</Text>
+                <Text className="font-sans text-base text-gray13">{t(option.label)}</Text>
               </Pressable>
             ))}
           </View>
@@ -378,28 +372,25 @@ export default function SettingsScreen() {
 
         {aiMode !== null && aiMode !== 'off' && (
           <>
-            <View className="gap-4 border-t border-theme-raised px-8 pt-6">
+            <View className="gap-4 border-t border-gray4 px-8 pt-6">
               <View className="flex-row items-center gap-2">
-                <Mic size={16} color={themeColors.heading} />
-                <Text className="font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+                <Mic size={16} color={themeColors.gray11} />
+                <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
                   <LocalizedText>AI Model for Audio</LocalizedText>
                 </Text>
               </View>
-              <Text className="font-sans text-base leading-relaxed text-theme-secondary">
+              <Text className="font-sans text-base leading-relaxed text-gray9">
                 <LocalizedText>
                   Transcribe recorded audios on this device. The model works offline after download.
                 </LocalizedText>
               </Text>
               <View className="flex-row items-center gap-3 py-2">
-                <Cpu size={20} color={themeColors.body} />
+                <Cpu size={20} color={themeColors.gray10} />
                 <View className="min-w-0 flex-1">
-                  <Text
-                    className="font-sans text-lg leading-tight text-theme-foreground"
-                    numberOfLines={2}
-                  >
+                  <Text className="font-sans text-lg leading-tight text-gray13" numberOfLines={2}>
                     {whisper.modelConfig.displayName}
                   </Text>
-                  <Text className="mt-1 font-sans text-sm text-theme-muted">
+                  <Text className="mt-1 font-sans text-sm text-gray7">
                     {whisper.modelConfig.sizeFormatted} <LocalizedText>download</LocalizedText>
                   </Text>
                 </View>
@@ -413,11 +404,11 @@ export default function SettingsScreen() {
                   }
                   icon={
                     whisper.isDownloading ? (
-                      <CircleX size={20} color={themeColors.heading} />
+                      <CircleX size={20} color={themeColors.gray11} />
                     ) : whisper.isDownloaded ? (
-                      <Trash2 size={20} color={themeColors.red} />
+                      <Trash2 size={20} color={themeColors.red1} />
                     ) : (
-                      <Download size={20} color={themeColors.blue} strokeWidth={2} />
+                      <Download size={20} color={themeColors.blue2} strokeWidth={2} />
                     )
                   }
                   onPress={
@@ -431,10 +422,10 @@ export default function SettingsScreen() {
                   variant="secondary"
                   contentColor={
                     whisper.isDownloaded
-                      ? themeColors.red
+                      ? themeColors.red1
                       : whisper.isDownloading
-                        ? themeColors.heading
-                        : themeColors.blue
+                        ? themeColors.gray11
+                        : themeColors.blue2
                   }
                 />
               </View>
@@ -445,29 +436,29 @@ export default function SettingsScreen() {
                   <View className="flex-row items-center justify-between">
                     <View className="flex-row items-center gap-3">
                       <ActivityIndicator size="small" color="#3B82F6" />
-                      <Text className="font-sans-semibold text-sm text-theme-heading">
+                      <Text className="font-sans-semibold text-sm text-gray11">
                         <LocalizedText>Downloading model</LocalizedText>
                       </Text>
                     </View>
-                    <Text className="font-sans-semibold text-sm text-theme-blue">
+                    <Text className="font-sans-semibold text-sm text-blue2">
                       {whisperPercentage}
                       <LocalizedText>%</LocalizedText>
                     </Text>
                   </View>
-                  <View className="h-1.5 overflow-hidden rounded-full bg-theme-raised">
+                  <View className="h-1.5 overflow-hidden rounded-full bg-gray4">
                     <View
                       className="h-full bg-blue-500"
                       style={{ width: `${whisperPercentage}%` }}
                     />
                   </View>
-                  <Text className="font-sans text-xs text-theme-muted">
+                  <Text className="font-sans text-xs text-gray7">
                     {whisperWrittenMb} <LocalizedText>/ </LocalizedText>
                     {whisperTotalMb} <LocalizedText>MB</LocalizedText>
                   </Text>
                 </View>
               )}
               {whisper.error && (
-                <Text className="mt-4 font-sans text-sm text-theme-red">{whisper.error}</Text>
+                <Text className="mt-4 font-sans text-sm text-red1">{whisper.error}</Text>
               )}
             </View>
           </>

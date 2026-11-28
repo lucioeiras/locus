@@ -29,14 +29,14 @@ export const GameCard = ({
     <View className="w-full">
       <View
         testID="game-cover-container"
-        className="w-full overflow-hidden rounded-xl bg-theme-surface"
+        className="w-full overflow-hidden rounded-xl bg-gray3"
         style={{ aspectRatio: 1 }}
       >
         {cover ? (
           <ExpoImage source={{ uri: cover }} className="w-full h-full" contentFit="cover" />
         ) : (
           <View className="flex-1 items-center justify-center">
-            <Gamepad2 size={44} color={themeColors.muted} strokeWidth={2} />
+            <Gamepad2 size={44} color={themeColors.gray7} strokeWidth={2} />
           </View>
         )}
       </View>
@@ -44,7 +44,7 @@ export const GameCard = ({
       {!hideTitleAndAuthor && (
         <View className="w-full my-3 gap-2">
           <Text
-            className="font-sans-semibold text-sm leading-snug text-theme-foreground text-center"
+            className="font-sans-semibold text-sm leading-snug text-gray13 text-center"
             numberOfLines={2}
           >
             {decodeHTML(title)}

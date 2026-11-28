@@ -23,7 +23,7 @@ jest.mock('@/lib/ai/localModelManager', () => ({
 }));
 jest.mock('@/lib/ai/localLlamaEngine', () => ({ localLlamaEngine: { isAvailable: () => false } }));
 jest.mock('@/lib/theme', () => ({
-  useAppTheme: () => ({ colors: { heading: '#000', secondary: '#333' } }),
+  useAppTheme: () => ({ colors: { gray11: '#000', gray9: '#333' } }),
 }));
 jest.mock('@/lib/i18n', () => ({
   useLocalization: () => ({ language: 'en' }),

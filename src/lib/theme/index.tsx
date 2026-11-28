@@ -100,12 +100,12 @@ export function AppThemeProvider({ children }: React.PropsWithChildren) {
     }
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const SystemUI = require('expo-system-ui') as typeof import('expo-system-ui');
-    void SystemUI.setBackgroundColorAsync(value.colors.canvas).catch(() => {});
+    void SystemUI.setBackgroundColorAsync(value.colors.gray2).catch(() => {});
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       document.documentElement.style.colorScheme = value.theme;
-      document.body.style.backgroundColor = value.colors.canvas;
+      document.body.style.backgroundColor = value.colors.gray2;
     }
-  }, [preference, ready, value.colors.canvas, value.theme]);
+  }, [preference, ready, value.colors.gray2, value.theme]);
 
   if (!ready) return null;
   return (

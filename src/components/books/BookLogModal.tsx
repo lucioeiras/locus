@@ -154,7 +154,7 @@ export function BookLogModal({
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1 bg-theme-canvas"
+        className="flex-1 bg-gray2"
       >
         <View className="flex-1" style={{ paddingTop: Math.max(insets.top, 16) }}>
           <ScrollView
@@ -164,20 +164,20 @@ export function BookLogModal({
             showsVerticalScrollIndicator={false}
           >
             <View className="gap-3 px-8 pb-8">
-              <Text className="font-sans-semibold text-2xl text-theme-foreground">
+              <Text className="font-sans-semibold text-2xl text-gray13">
                 <LocalizedText>Log reading</LocalizedText>
               </Text>
-              <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+              <Text className="font-sans text-base text-gray9 leading-relaxed">
                 <LocalizedText>
                   Track where you are in this book and save a thought from today.
                 </LocalizedText>
               </Text>
             </View>
 
-            <View className="border-t border-b border-theme-raised px-8 py-6 gap-5">
+            <View className="border-t border-b border-gray4 px-8 py-6 gap-5">
               <View className="flex-row items-center gap-2">
-                <Calendar size={14} color={themeColors.heading} strokeWidth={2} />
-                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                <Calendar size={14} color={themeColors.gray11} strokeWidth={2} />
+                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Reading date</LocalizedText>
                 </Text>
               </View>
@@ -191,31 +191,31 @@ export function BookLogModal({
               />
             </View>
 
-            <View className="flex-row gap-6 border-b border-theme-raised">
+            <View className="flex-row gap-6 border-b border-gray4">
               <TextInput
                 value={page}
                 onChangeText={setPage}
                 keyboardType="number-pad"
                 placeholder={translate('Current page')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 accessibilityLabel={translate('Current page')}
-                className="font-sans text-lg text-theme-foreground flex-1 px-8 py-6 leading-tight border-r border-theme-raised"
+                className="font-sans text-lg text-gray13 flex-1 px-8 py-6 leading-tight border-r border-gray4"
               />
               <TextInput
                 value={totalPages}
                 onChangeText={setTotalPages}
                 keyboardType="number-pad"
                 placeholder={translate('Total pages')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 accessibilityLabel={translate('Total pages')}
-                className="font-sans text-lg text-theme-foreground flex-1 px-8 py-6 leading-tight"
+                className="font-sans text-lg text-gray13 flex-1 px-8 py-6 leading-tight"
               />
             </View>
 
             <View className="px-8 py-6 gap-4">
               <View className="flex-row items-center gap-2">
-                <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Note</LocalizedText>
                 </Text>
               </View>
@@ -225,15 +225,15 @@ export function BookLogModal({
                 multiline
                 textAlignVertical="top"
                 placeholder={translate('What stood out today?')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 accessibilityLabel={translate('Reading note')}
-                className="min-h-24 font-sans text-base text-theme-bright leading-relaxed"
+                className="min-h-24 font-sans text-base text-gray12 leading-relaxed"
               />
             </View>
 
             {!!error && (
-              <View className="mx-8 rounded-xl border border-rose-800/60 bg-theme-pink/10 p-4">
-                <Text className="font-sans text-sm text-theme-pink leading-relaxed">{error}</Text>
+              <View className="mx-8 rounded-xl border border-rose-800/60 bg-pink1/10 p-4">
+                <Text className="font-sans text-sm text-pink1 leading-relaxed">{error}</Text>
               </View>
             )}
           </ScrollView>
@@ -243,7 +243,7 @@ export function BookLogModal({
               accessibilityLabel={translate('Cancel')}
               onPress={close}
               disabled={saving}
-              icon={<X size={20} color={themeColors.foreground} strokeWidth={2} />}
+              icon={<X size={20} color={themeColors.gray13} strokeWidth={2} />}
               text={translate('Cancel')}
             />
             {existingLog && (
@@ -251,8 +251,8 @@ export function BookLogModal({
                 accessibilityLabel={translate('Remove reading log')}
                 onPress={confirmDelete}
                 disabled={saving}
-                icon={<Trash2 size={20} color={themeColors.red} />}
-                contentColor={themeColors.red}
+                icon={<Trash2 size={20} color={themeColors.red1} />}
+                contentColor={themeColors.red1}
                 text={translate('Remove')}
               />
             )}
@@ -261,13 +261,13 @@ export function BookLogModal({
               onPress={() => void save()}
               disabled={saving}
               variant="primary"
-              backgroundColor={themeColors.amber}
-              contentColor={themeColors.inverse}
+              backgroundColor={themeColors.amber3}
+              contentColor={themeColors.gray1}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
-                  <Check size={20} color={themeColors.inverse} strokeWidth={2} />
+                  <Check size={20} color={themeColors.gray1} strokeWidth={2} />
                 )
               }
               text={translate('Save log')}

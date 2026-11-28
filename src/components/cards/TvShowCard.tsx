@@ -36,11 +36,11 @@ export function TvShowCard({
         <ExpoImage
           source={{ uri: poster }}
           accessibilityLabel={`${cleanTitle} poster`}
-          className="w-full bg-theme-surface rounded-md"
+          className="w-full bg-gray3 rounded-md"
           style={{
             width: '100%',
             aspectRatio,
-            backgroundColor: themeColors.surface,
+            backgroundColor: themeColors.gray3,
           }}
           contentFit="cover"
           transition={200}
@@ -57,7 +57,7 @@ export function TvShowCard({
       {!hideTitleAndAuthor && (
         <View className="w-full gap-1.5 my-3 items-center">
           <Text
-            className="flex-1 font-sans-medium text-sm leading-[1.3] text-theme-foreground text-center"
+            className="flex-1 font-sans-medium text-sm leading-[1.3] text-gray13 text-center"
             numberOfLines={2}
           >
             {cleanTitle}

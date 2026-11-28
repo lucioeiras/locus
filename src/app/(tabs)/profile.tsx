@@ -48,33 +48,33 @@ export default function ProfileScreen() {
     });
   };
   return (
-    <SafeAreaView className="flex-1 bg-theme-canvas" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-gray2" edges={['top', 'left', 'right']}>
       <ScrollView contentContainerClassName="pt-5 pb-40" showsVerticalScrollIndicator={false}>
         <View className="flex-row items-center justify-between gap-4 px-8 pb-8">
           <View className="flex-1 flex-row gap-3 items-center">
-            <Text className="font-sans-semibold text-2xl text-theme-foreground">
+            <Text className="font-sans-semibold text-2xl text-gray13">
               <LocalizedText>Profile</LocalizedText>
             </Text>
-            <Text className="font-sans text-base text-theme-secondary leading-tight">
+            <Text className="font-sans text-base text-gray9 leading-tight">
               {currentFolderName}
             </Text>
           </View>
           <Button
             accessibilityLabel={translate('Settings')}
             size="small"
-            icon={<Settings size={20} color={themeColors.foreground} />}
+            icon={<Settings size={20} color={themeColors.gray13} />}
             onPress={() => router.push('/settings')}
           />
         </View>
         {state.status === 'loading' && (
           <ActivityIndicator
             accessibilityLabel={translate('Loading profile')}
-            color={themeColors.muted}
+            color={themeColors.gray7}
           />
         )}
         {state.status === 'error' && (
           <View className="gap-4 px-8">
-            <Text className="font-sans text-base text-theme-secondary">
+            <Text className="font-sans text-base text-gray9">
               <LocalizedText>Could not load your library.</LocalizedText>
             </Text>
             <Button
@@ -88,16 +88,16 @@ export default function ProfileScreen() {
         {state.status === 'ready' && (
           <>
             {activity.total === 0 && (
-              <Text className="px-8 pt-6 font-sans text-base text-theme-secondary">
+              <Text className="px-8 pt-6 font-sans text-base text-gray9">
                 <LocalizedText>Save your first card to start your library activity.</LocalizedText>
               </Text>
             )}
 
-            <View className="border-t border-theme-raised px-8 py-6">
-              <Text className="mb-2 font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+            <View className="border-t border-gray4 px-8 py-6">
+              <Text className="mb-2 font-sans-semibold text-sm uppercase tracking-wider text-gray11">
                 <LocalizedText>Added cards</LocalizedText>
               </Text>
-              <Text className="mb-4 font-sans text-sm text-theme-muted">
+              <Text className="mb-4 font-sans text-sm text-gray7">
                 <LocalizedText>Tap a day to see the cards you saved.</LocalizedText>
               </Text>
               <ActivityCalendar
@@ -116,8 +116,8 @@ export default function ProfileScreen() {
 
             <LogActivityCalendarSection items={items} />
 
-            <View className="border-t border-theme-raised py-6" style={{ zIndex: 1 }}>
-              <Text className="mb-4 px-8 font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+            <View className="border-t border-gray4 py-6" style={{ zIndex: 1 }}>
+              <Text className="mb-4 px-8 font-sans-semibold text-sm uppercase tracking-wider text-gray11">
                 <LocalizedText>Completed cards</LocalizedText>
               </Text>
               <View className="flex-row items-center gap-2 pl-8" style={{ zIndex: 1 }}>
@@ -135,7 +135,7 @@ export default function ProfileScreen() {
               <View className="px-8">
                 <CompletionChart months={completions.months} year={year} />
                 {completions.undated > 0 && (
-                  <Text className="mt-4 font-sans text-sm leading-relaxed text-theme-muted">
+                  <Text className="mt-4 font-sans text-sm leading-relaxed text-gray7">
                     {completions.undated}{' '}
                     <LocalizedText>
                       completed card(s) have no completion date and are not included in this chart.

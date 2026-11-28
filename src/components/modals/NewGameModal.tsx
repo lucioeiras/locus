@@ -352,11 +352,11 @@ export function NewGameModal({
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -372,18 +372,18 @@ export function NewGameModal({
             {typePicker && <View style={{ marginBottom: 20 }}>{typePicker}</View>}
             {/* Header */}
             <View className="gap-3 px-8 py-8 pt-0">
-              <Text className="font-sans-semibold text-2xl text-theme-foreground">
+              <Text className="font-sans-semibold text-2xl text-gray13">
                 <LocalizedText>Add game</LocalizedText>
               </Text>
-              <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+              <Text className="font-sans text-base text-gray9 leading-relaxed">
                 <LocalizedText>Search games from RAWG to add them to your library.</LocalizedText>
               </Text>
             </View>
 
             {/* Selected Game Banner or Search Input */}
             {selectedGame ? (
-              <View className="px-8 py-6 border-t border-b border-theme-raised flex-row items-center gap-6">
-                <View className="w-24 h-16 rounded-lg bg-theme-raised overflow-hidden items-center justify-center">
+              <View className="px-8 py-6 border-t border-b border-gray4 flex-row items-center gap-6">
+                <View className="w-24 h-16 rounded-lg bg-gray4 overflow-hidden items-center justify-center">
                   {selectedGame.background_image ? (
                     <ExpoImage
                       source={{ uri: selectedGame.background_image }}
@@ -391,17 +391,14 @@ export function NewGameModal({
                       contentFit="cover"
                     />
                   ) : (
-                    <Gamepad2 size={24} color={themeColors.muted} strokeWidth={2} />
+                    <Gamepad2 size={24} color={themeColors.gray7} strokeWidth={2} />
                   )}
                 </View>
                 <View className="flex-1 gap-2">
-                  <Text
-                    className="font-sans-semibold text-lg text-theme-foreground"
-                    numberOfLines={2}
-                  >
+                  <Text className="font-sans-semibold text-lg text-gray13" numberOfLines={2}>
                     {decodeHTML(selectedGame.name)}
                   </Text>
-                  <Text className="font-sans text-base text-theme-secondary" numberOfLines={1}>
+                  <Text className="font-sans text-base text-gray9" numberOfLines={1}>
                     {extractReleaseYear(selectedGame.released) || '—'}
                     {selectedGame.metacritic ? ` • Metacritic ${selectedGame.metacritic}` : ''}
                   </Text>
@@ -413,44 +410,44 @@ export function NewGameModal({
                     clearAutoTags();
                   }}
                   hitSlop={10}
-                  className="p-2 rounded-2xl bg-theme-raised active:opacity-70"
+                  className="p-2 rounded-2xl bg-gray4 active:opacity-70"
                   accessibilityRole="button"
                   accessibilityLabel={translate('Change game')}
                 >
-                  <X size={16} color={themeColors.heading} strokeWidth={2} />
+                  <X size={16} color={themeColors.gray11} strokeWidth={2} />
                 </Pressable>
               </View>
             ) : (
-              <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-theme-raised">
-                <Search size={20} color={themeColors.body} />
+              <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+                <Search size={20} color={themeColors.gray10} />
 
                 <TextInput
                   ref={inputRef}
                   value={searchQuery}
                   onChangeText={handleQueryChange}
                   placeholder={translate('Search game title...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   autoCapitalize="none"
                   autoCorrect={false}
                   returnKeyType="search"
                   onSubmitEditing={() => executeSearch(searchQuery)}
-                  className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                  className="flex-1 font-sans text-xl text-gray13 leading-tight"
                   style={styles.borderlessInput}
                   underlineColorAndroid="transparent"
                   clearButtonMode="never"
                 />
 
                 {searching ? (
-                  <ActivityIndicator size={16} color={themeColors.secondary} />
+                  <ActivityIndicator size={16} color={themeColors.gray9} />
                 ) : searchQuery.length > 0 ? (
                   <Pressable
                     onPress={handleClearSearch}
                     hitSlop={10}
-                    className="p-1.5 rounded-2xl bg-theme-raised items-center justify-center active:opacity-70"
+                    className="p-1.5 rounded-2xl bg-gray4 items-center justify-center active:opacity-70"
                     accessibilityRole="button"
                     accessibilityLabel={translate('Clear search')}
                   >
-                    <X size={12} color={themeColors.heading} strokeWidth={2} />
+                    <X size={12} color={themeColors.gray11} strokeWidth={2} />
                   </Pressable>
                 ) : null}
               </View>
@@ -458,10 +455,8 @@ export function NewGameModal({
 
             {/* Error Message */}
             {errorMessage && (
-              <View className="mx-8 my-4 p-4 rounded-xl bg-theme-pink/10 border border-rose-800/60">
-                <Text className="font-sans text-sm text-theme-pink leading-relaxed">
-                  {errorMessage}
-                </Text>
+              <View className="mx-8 my-4 p-4 rounded-xl bg-pink1/10 border border-rose-800/60">
+                <Text className="font-sans text-sm text-pink1 leading-relaxed">{errorMessage}</Text>
               </View>
             )}
 
@@ -479,9 +474,9 @@ export function NewGameModal({
                     <Pressable
                       key={item.id}
                       onPress={() => handleSelectGame(item)}
-                      className="flex-row items-center gap-5 px-8 py-5 border-b border-theme-raised active:bg-theme-surface"
+                      className="flex-row items-center gap-5 px-8 py-5 border-b border-gray4 active:bg-gray3"
                     >
-                      <View className="w-24 h-16 rounded-md bg-theme-raised overflow-hidden items-center justify-center">
+                      <View className="w-24 h-16 rounded-md bg-gray4 overflow-hidden items-center justify-center">
                         {item.background_image ? (
                           <ExpoImage
                             source={{ uri: item.background_image }}
@@ -489,18 +484,15 @@ export function NewGameModal({
                             contentFit="cover"
                           />
                         ) : (
-                          <Gamepad2 size={24} color={themeColors.muted} strokeWidth={2} />
+                          <Gamepad2 size={24} color={themeColors.gray7} strokeWidth={2} />
                         )}
                       </View>
 
                       <View className="flex-1 gap-1.5">
-                        <Text
-                          className="font-sans-medium text-base text-theme-bright"
-                          numberOfLines={1}
-                        >
+                        <Text className="font-sans-medium text-base text-gray12" numberOfLines={1}>
                           {decodeHTML(item.name)}
                         </Text>
-                        <Text className="font-sans text-sm text-theme-secondary" numberOfLines={1}>
+                        <Text className="font-sans text-sm text-gray9" numberOfLines={1}>
                           {year || '—'}
                           {platforms.length > 0 ? ` • ${platforms.join(', ')}` : ''}
                         </Text>
@@ -514,8 +506,8 @@ export function NewGameModal({
                   !searching &&
                   !errorMessage && (
                     <View className="py-12 items-center justify-center">
-                      <Gamepad2 size={32} color={themeColors.strongBorder} strokeWidth={2} />
-                      <Text className="font-sans text-sm text-theme-muted mt-3">
+                      <Gamepad2 size={32} color={themeColors.gray6} strokeWidth={2} />
+                      <Text className="font-sans text-sm text-gray7 mt-3">
                         <LocalizedText>No games found for "</LocalizedText>
                         {searchQuery}
                         <LocalizedText>"</LocalizedText>
@@ -530,7 +522,7 @@ export function NewGameModal({
               <View>
                 <TagsBox
                   generationStatus={tagStatus}
-                  containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
+                  containerClassName="py-6 px-8 border-b border-gray4 gap-4"
                   tags={tags}
                   autoTags={autoTags}
                   onTagsChange={setTags}
@@ -545,10 +537,10 @@ export function NewGameModal({
                   }}
                 />
 
-                <View className="py-6 px-8 gap-4 border-t border-theme-raised">
+                <View className="py-6 px-8 gap-4 border-t border-gray4">
                   <View className="flex-row items-center gap-2">
-                    <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                    <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                    <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                    <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                       <LocalizedText>Note</LocalizedText>
                     </Text>
                   </View>
@@ -559,10 +551,10 @@ export function NewGameModal({
                       value={note}
                       onChangeText={setNote}
                       placeholder={translate('Add personal thoughts or notes about this game...')}
-                      placeholderTextColor={themeColors.muted}
+                      placeholderTextColor={themeColors.gray7}
                       multiline
                       textAlignVertical="top"
-                      className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[96px]"
+                      className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
                       style={styles.borderlessInput}
                       underlineColorAndroid="transparent"
                     />
@@ -585,7 +577,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,

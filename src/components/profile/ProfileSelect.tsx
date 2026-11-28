@@ -28,19 +28,19 @@ export function ProfileSelect({ label, value, options, onSelect, align = 'left' 
         onPress={() => setOpen((current) => !current)}
         onAccessibilityEscape={() => setOpen(false)}
         hitSlop={{ top: 5, bottom: 5 }}
-        className="h-[42px] flex-row items-center gap-2 rounded-2xl border border-theme-raised px-4"
+        className="h-[42px] flex-row items-center gap-2 rounded-2xl border border-gray4 px-4"
       >
-        <Text className="font-sans-medium text-sm text-theme-body">
+        <Text className="font-sans-medium text-sm text-gray10">
           {translate(options.find((o) => o.value === value)?.label ?? value)}
         </Text>
-        <Caret size={16} color={themeColors.secondary} />
+        <Caret size={16} color={themeColors.gray9} />
       </Pressable>
       {open && (
         <View
           testID={`${label.toLowerCase()}-dropdown`}
           accessibilityRole="menu"
           onAccessibilityEscape={() => setOpen(false)}
-          className="absolute overflow-hidden rounded-xl border border-theme-border bg-theme-surface"
+          className="absolute overflow-hidden rounded-xl border border-gray5 bg-gray3"
           style={{
             top: '100%',
             ...(align === 'right' ? { right: 0 } : { left: 0 }),
@@ -65,16 +65,16 @@ export function ProfileSelect({ label, value, options, onSelect, align = 'left' 
                 accessibilityRole="menuitem"
                 accessibilityLabel={translate(option.label)}
                 accessibilityState={{ selected: option.value === value }}
-                className={`min-h-12 flex-row items-center justify-between gap-3 px-4 py-3 ${option.value === value ? 'bg-theme-raised' : ''}`}
+                className={`min-h-12 flex-row items-center justify-between gap-3 px-4 py-3 ${option.value === value ? 'bg-gray4' : ''}`}
                 onPress={() => {
                   onSelect(option.value);
                   setOpen(false);
                 }}
               >
-                <Text className="font-sans-medium text-sm text-theme-heading">
+                <Text className="font-sans-medium text-sm text-gray11">
                   {translate(option.label)}
                 </Text>
-                {option.value === value && <Check size={16} color={themeColors.foreground} />}
+                {option.value === value && <Check size={16} color={themeColors.gray13} />}
               </Pressable>
             ))}
           </ScrollView>

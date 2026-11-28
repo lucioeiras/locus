@@ -302,7 +302,7 @@ export const ItemCard = memo(function ItemCard({
           ...(fixedHeight
             ? {
                 height: '100%',
-                backgroundColor: fixedHeightBackgroundColor ?? themeColors.surface,
+                backgroundColor: fixedHeightBackgroundColor ?? themeColors.gray3,
               }
             : {}),
           overflow:
@@ -328,7 +328,7 @@ export const ItemCard = memo(function ItemCard({
             className={`w-6 h-6 rounded-full items-center justify-center ${
               isSelected
                 ? 'bg-blue-500 border-2 border-blue-500'
-                : 'bg-theme-surface border-2 border-theme-foreground'
+                : 'bg-gray3 border-2 border-gray13'
             }`}
           >
             {isSelected && <Check size={12} color="#FFFFFF" strokeWidth={2} />}

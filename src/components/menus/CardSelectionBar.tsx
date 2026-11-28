@@ -65,7 +65,7 @@ export function CardSelectionBar({
           <Button
             accessibilityLabel={translate('Cancel selection')}
             variant="secondary"
-            icon={<X size={24} color={themeColors.foreground} strokeWidth={2} />}
+            icon={<X size={24} color={themeColors.gray13} strokeWidth={2} />}
             onPress={onCancel}
           />
 
@@ -73,8 +73,8 @@ export function CardSelectionBar({
             <Button
               accessibilityLabel={pinActionLabel}
               variant="secondary"
-              contentColor={themeColors.foreground}
-              icon={<Pin size={24} color={themeColors.foreground} strokeWidth={2} />}
+              contentColor={themeColors.gray13}
+              icon={<Pin size={24} color={themeColors.gray13} strokeWidth={2} />}
               disabled={!hasSelection}
               onPress={onTogglePin}
             />
@@ -82,8 +82,8 @@ export function CardSelectionBar({
           <Button
             accessibilityLabel={translate('Add selected cards to folder')}
             variant="secondary"
-            contentColor={themeColors.foreground}
-            icon={<FolderPlus size={24} color={themeColors.foreground} strokeWidth={2} />}
+            contentColor={themeColors.gray13}
+            icon={<FolderPlus size={24} color={themeColors.gray13} strokeWidth={2} />}
             disabled={!hasSelection}
             onPress={onAddToFolder}
           />
@@ -91,8 +91,8 @@ export function CardSelectionBar({
             <Button
               accessibilityLabel={translate(removeFromFolderLabel)}
               variant="secondary"
-              contentColor={themeColors.foreground}
-              icon={<FolderMinus size={24} color={themeColors.foreground} strokeWidth={2} />}
+              contentColor={themeColors.gray13}
+              icon={<FolderMinus size={24} color={themeColors.gray13} strokeWidth={2} />}
               disabled={!hasSelection}
               onPress={onRemoveFromFolder}
             />
@@ -101,12 +101,12 @@ export function CardSelectionBar({
             <Button
               accessibilityLabel={translate(archiveActionLabel)}
               variant="secondary"
-              contentColor={themeColors.foreground}
+              contentColor={themeColors.gray13}
               icon={
                 archiveActionLabel === 'Unarchive selected cards' ? (
-                  <ArchiveRestore size={24} color={themeColors.foreground} strokeWidth={2} />
+                  <ArchiveRestore size={24} color={themeColors.gray13} strokeWidth={2} />
                 ) : (
-                  <Archive size={24} color={themeColors.foreground} strokeWidth={2} />
+                  <Archive size={24} color={themeColors.gray13} strokeWidth={2} />
                 )
               }
               disabled={!hasSelection}
@@ -121,7 +121,7 @@ export function CardSelectionBar({
             icon={
               <Trash2
                 size={24}
-                color={hasSelection ? '#EF4444' : themeColors.secondary}
+                color={hasSelection ? '#EF4444' : themeColors.gray9}
                 strokeWidth={2}
               />
             }
@@ -130,20 +130,20 @@ export function CardSelectionBar({
           />
         </View>
 
-        <Text className="font-sans-medium text-base text-theme-foreground">
+        <Text className="font-sans-medium text-base text-gray13">
           {hasSelection ? (
             <>
-              <Text className="text-theme-foreground font-sans-bold">
+              <Text className="text-gray13 font-sans-bold">
                 {selectedCount}
                 {'  '}
               </Text>
-              <Text className="text-theme-secondary font-sans-semibold">
+              <Text className="text-gray9 font-sans-semibold">
                 {' '}
                 <LocalizedText>selected</LocalizedText>
               </Text>
             </>
           ) : (
-            <Text className="text-theme-secondary">
+            <Text className="text-gray9">
               <LocalizedText>Select cards</LocalizedText>
             </Text>
           )}

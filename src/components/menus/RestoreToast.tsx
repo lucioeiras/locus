@@ -80,10 +80,10 @@ export function RestoreToast({
       }}
     >
       <View
-        className="relative flex-row flex-wrap items-center justify-center gap-3 overflow-hidden rounded-3xl border border-theme-foreground/10 px-2 py-2"
-        style={{ backgroundColor: colorWithAlpha(themeColors.surface, 'e0'), maxWidth: '100%' }}
+        className="relative flex-row flex-wrap items-center justify-center gap-3 overflow-hidden rounded-3xl border border-gray13/10 px-2 py-2"
+        style={{ backgroundColor: colorWithAlpha(themeColors.gray3, 'e0'), maxWidth: '100%' }}
       >
-        <Text className="px-2 font-sans-medium text-base text-theme-body" style={{ flexShrink: 1 }}>
+        <Text className="px-2 font-sans-medium text-base text-gray10" style={{ flexShrink: 1 }}>
           {translate(count === 1 ? 'You deleted %{count} card' : 'You deleted %{count} cards', {
             count,
           })}
@@ -96,14 +96,14 @@ export function RestoreToast({
           text={translate('Restore')}
           onPress={onRestore}
           disabled={restoring}
-          shadowColor={themeColors.foreground}
+          shadowColor={themeColors.gray13}
           shadowOpacity={0.16}
         />
 
         {!persistent && (
           <View
             pointerEvents="none"
-            className="absolute bottom-0 left-0 h-[2px] bg-theme-foreground"
+            className="absolute bottom-0 left-0 h-[2px] bg-gray13"
             style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }}
           />
         )}

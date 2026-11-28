@@ -61,11 +61,11 @@ export function MusicPreviewPlayer({
       className="flex-row items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-rose-600/20 border border-rose-500/40 active:opacity-80 mt-3"
     >
       {isPlaying ? (
-        <Pause size={16} color={themeColors.pink} fill={themeColors.pink} />
+        <Pause size={16} color={themeColors.pink1} fill={themeColors.pink1} />
       ) : (
-        <Play size={16} color={themeColors.pink} fill={themeColors.pink} />
+        <Play size={16} color={themeColors.pink1} fill={themeColors.pink1} />
       )}
-      <Text className="font-sans-medium text-sm text-theme-pink">
+      <Text className="font-sans-medium text-sm text-pink1">
         {translate(isPlaying ? 'Pause preview' : 'Play 30s preview')}
       </Text>
     </Pressable>

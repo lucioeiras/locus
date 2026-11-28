@@ -367,7 +367,7 @@ export function NewImageModal({
           {shareProgress && (
             <Text
               accessibilityLiveRegion="polite"
-              className="absolute left-24 right-24 text-center font-sans text-sm text-theme-secondary"
+              className="absolute left-24 right-24 text-center font-sans text-sm text-gray9"
               style={{ top: insets.top + 12 }}
             >
               {shareProgress}
@@ -382,11 +382,11 @@ export function NewImageModal({
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -400,14 +400,14 @@ export function NewImageModal({
             showsVerticalScrollIndicator={false}
           >
             {/* Header */}
-            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48 border-b border-theme-raised">
+            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48 border-b border-gray4">
               {selectedAssets[0] && (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={translate('Change selected images')}
                   accessibilityHint={translate('Opens the image picker to replace the selection')}
                   onPress={() => void handleEditSelection()}
-                  className="h-full overflow-hidden bg-theme-surface border border-theme-raised"
+                  className="h-full overflow-hidden bg-gray3 border border-gray4"
                   style={{
                     maxHeight: 280,
                     aspectRatio: Math.min(Math.max(aspectRatio, 0.75), 1.9),
@@ -434,10 +434,10 @@ export function NewImageModal({
                 </Pressable>
               )}
               <View className="flex-1 gap-3">
-                <Text className="font-sans-semibold text-2xl text-theme-foreground">
+                <Text className="font-sans-semibold text-2xl text-gray13">
                   <LocalizedText>Add a new image</LocalizedText>
                 </Text>
-                <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+                <Text className="font-sans text-base text-gray9 leading-relaxed">
                   <LocalizedText>
                     Save images from your gallery to your board with tags and notes.
                   </LocalizedText>
@@ -446,20 +446,20 @@ export function NewImageModal({
             </View>
 
             {/* Title Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-theme-raised">
-              <Type size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+              <Type size={20} color={themeColors.gray10} />
 
               <TextInput
                 ref={titleInputRef}
                 value={title}
                 onChangeText={setTitle}
                 placeholder={translate('Add a title to this image')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 returnKeyType="next"
                 onSubmitEditing={() => {
                   tagsInputRef.current?.focus();
                 }}
-                className="w-full font-sans text-xl text-theme-foreground leading-tight"
+                className="w-full font-sans text-xl text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
               />
@@ -468,7 +468,7 @@ export function NewImageModal({
             {/* Tags section */}
             <TagsBox
               generationStatus={tagStatus}
-              containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
+              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}
@@ -488,8 +488,8 @@ export function NewImageModal({
             {/* Notes section */}
             <View className="flex-1 py-6 px-8 gap-4">
               <View className="flex-row items-center gap-2">
-                <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Note</LocalizedText>
                 </Text>
               </View>
@@ -500,10 +500,10 @@ export function NewImageModal({
                   value={note}
                   onChangeText={setNote}
                   placeholder={translate('Add a text note to this image...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   multiline
                   textAlignVertical="top"
-                  className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[96px]"
+                  className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
                   style={styles.borderlessInput}
                   underlineColorAndroid="transparent"
                 />
@@ -530,16 +530,16 @@ export function NewImageModal({
                 style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.45)' }]}
               />
               <View
-                className="bg-theme-canvas rounded-3xl mx-4 px-6 pt-6 gap-4 border border-theme-raised"
+                className="bg-gray2 rounded-3xl mx-4 px-6 pt-6 gap-4 border border-gray4"
                 style={{
                   marginBottom: Math.max(insets.bottom, 12) + 64,
                   paddingBottom: 24,
                 }}
               >
-                <Text className="font-sans-semibold text-2xl text-center text-theme-foreground">
+                <Text className="font-sans-semibold text-2xl text-center text-gray13">
                   <LocalizedText>How would you like to save these images?</LocalizedText>
                 </Text>
-                <Text className="font-sans text-base text-center text-theme-secondary">
+                <Text className="font-sans text-base text-center text-gray9">
                   {selectedAssets.length} {translate('images selected')}
                 </Text>
                 <Button
@@ -567,7 +567,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,

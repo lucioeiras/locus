@@ -43,9 +43,9 @@ export function AdditionHeatmap({
     ? ['#242427', '#1e3a5f', '#24558a', '#347bb5', '#73b9ed']
     : ['#e9e9ed', '#dbeafe', '#93c5fd', '#3b82f6', '#1e40af'];
   return (
-    <View className="border-t border-theme-raised px-8 py-6" style={{ zIndex: 2 }}>
+    <View className="border-t border-gray4 px-8 py-6" style={{ zIndex: 2 }}>
       <View className="mb-3 flex-row items-center justify-between gap-3" style={{ zIndex: 2 }}>
-        <Text className="min-w-0 flex-1 font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+        <Text className="min-w-0 flex-1 font-sans-semibold text-sm uppercase tracking-wider text-gray11">
           {translate('Annual additions')}
         </Text>
         <ProfileSelect
@@ -69,10 +69,7 @@ export function AdditionHeatmap({
             const monthStart = week.find((day) => day?.endsWith('-01'));
             return (
               <View key={index} style={{ width: 16 }}>
-                <Text
-                  style={{ height: 24, width: 60 }}
-                  className="font-sans text-xs text-theme-muted"
-                >
+                <Text style={{ height: 24, width: 60 }} className="font-sans text-xs text-gray7">
                   {monthStart
                     ? parseDayKey(monthStart)?.toLocaleDateString(locale, { month: 'short' })
                     : ''}
@@ -118,7 +115,7 @@ export function AdditionHeatmap({
         </View>
       </ScrollView>
       <View className="mt-5 flex-row items-center justify-center gap-0.5">
-        <Text className="mr-0.5 font-sans text-[10px] text-theme-muted">{translate('Fewer')}</Text>
+        <Text className="mr-0.5 font-sans text-[10px] text-gray7">{translate('Fewer')}</Text>
         {palette.map((backgroundColor, index) => (
           <View
             key={index}
@@ -126,7 +123,7 @@ export function AdditionHeatmap({
             style={{ width: 10, height: 10, borderRadius: 2, backgroundColor }}
           />
         ))}
-        <Text className="ml-0.5 font-sans text-[10px] text-theme-muted">{translate('More')}</Text>
+        <Text className="ml-0.5 font-sans text-[10px] text-gray7">{translate('More')}</Text>
       </View>
     </View>
   );

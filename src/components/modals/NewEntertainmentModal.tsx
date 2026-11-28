@@ -27,27 +27,27 @@ const tabs = (
   {
     id: 'book',
     label: 'Book',
-    icon: <Book size={20} color={themeColors.foreground} strokeWidth={2} />,
+    icon: <Book size={20} color={themeColors.gray13} strokeWidth={2} />,
   },
   {
     id: 'music',
     label: 'Music',
-    icon: <Music size={20} color={themeColors.foreground} strokeWidth={2} />,
+    icon: <Music size={20} color={themeColors.gray13} strokeWidth={2} />,
   },
   {
     id: 'movie',
     label: 'Film',
-    icon: <Clapperboard size={20} color={themeColors.foreground} strokeWidth={2} />,
+    icon: <Clapperboard size={20} color={themeColors.gray13} strokeWidth={2} />,
   },
   {
     id: 'tvshow',
     label: 'TV',
-    icon: <Tv size={20} color={themeColors.foreground} strokeWidth={2} />,
+    icon: <Tv size={20} color={themeColors.gray13} strokeWidth={2} />,
   },
   {
     id: 'game',
     label: 'Game',
-    icon: <Gamepad2 size={20} color={themeColors.foreground} strokeWidth={2} />,
+    icon: <Gamepad2 size={20} color={themeColors.gray13} strokeWidth={2} />,
   },
 ];
 
@@ -77,7 +77,7 @@ export function EntertainmentTabs({
           onPress={() => onSelect(tab.id)}
           size="small"
           variant="secondary"
-          selectedColor={selectedType === tab.id ? themeColors.foreground : undefined}
+          selectedColor={selectedType === tab.id ? themeColors.gray13 : undefined}
           text={translate(tab.label)}
           icon={tab.icon}
         />
@@ -102,7 +102,7 @@ export function NewEntertainmentModal({ visible, onClose, onDismiss }: Props) {
       presentationStyle="overFullScreen"
     >
       <View className="flex-1">
-        <View pointerEvents="none" className="bg-theme-canvas" style={StyleSheet.absoluteFill} />
+        <View pointerEvents="none" className="bg-gray2" style={StyleSheet.absoluteFill} />
         <KeyboardAvoidingView
           className="flex-1"
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
