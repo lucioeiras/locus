@@ -16,9 +16,9 @@ export function ActivityCalendar({ month, byDay, onChangeMonth, onPressDate }: P
   const { language } = useLocalization();
   const locale = language === 'pt' ? 'pt-BR' : 'en-US';
   const weekdays =
-    language === 'pt' ? ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    language === 'pt' ? ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
   const calendarWeekday = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
-  const firstWeekday = language === 'pt' ? (calendarWeekday + 6) % 7 : calendarWeekday;
+  const firstWeekday = calendarWeekday;
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const cells = Array.from(
     { length: Math.ceil((firstWeekday + days) / 7) * 7 },

@@ -146,8 +146,9 @@ function FilterDropdown<T extends string>({
         <TriggerIcon size={16} color={foreground} />
         <Text
           numberOfLines={1}
-          className="font-sans-medium text-sm text-theme-heading"
-          style={{ color: foreground }}
+          ellipsizeMode="tail"
+          className="min-w-0 font-sans-medium text-sm text-theme-heading"
+          style={{ color: foreground, flexShrink: 1, maxWidth: '68%', textAlign: 'center' }}
         >
           {translate(triggerLabel)}
         </Text>
@@ -339,7 +340,9 @@ export function BoardTypeFilters({
         />
         <Text
           numberOfLines={1}
-          className={`font-sans-${showArchived ? 'semibold' : 'medium'} text-sm text-theme-heading`}
+          ellipsizeMode="tail"
+          className={`min-w-0 font-sans-${showArchived ? 'semibold' : 'medium'} text-sm text-theme-heading`}
+          style={{ flexShrink: 1, maxWidth: '76%', textAlign: 'center' }}
         >
           {translate('Archived')}
         </Text>

@@ -37,7 +37,7 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
   );
   const selectedItems = selectedDay ? (activity.byDay[selectedDay] ?? []) : [];
   const calendarWeekday = new Date(year, month.getMonth(), 1).getDay();
-  const firstWeekday = language === 'pt' ? (calendarWeekday + 6) % 7 : calendarWeekday;
+  const firstWeekday = calendarWeekday;
   const days = new Date(year, month.getMonth() + 1, 0).getDate();
   const cells = Array.from(
     { length: Math.ceil((firstWeekday + days) / 7) * 7 },
@@ -133,7 +133,7 @@ export function LogActivityCalendarSection({ items }: { items: LibraryItem[] }) 
       </View>
       <View className="mb-2 flex-row">
         {(language === 'pt'
-          ? ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
+          ? ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
           : ['S', 'M', 'T', 'W', 'T', 'F', 'S']
         ).map((day, index) => (
           <Text

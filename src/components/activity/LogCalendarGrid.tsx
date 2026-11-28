@@ -29,7 +29,7 @@ export function LogCalendarGrid<T extends CalendarLog>({
   const { colors: themeColors } = useAppTheme();
   const { language } = useLocalization();
   const weekdays =
-    language === 'pt' ? ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    language === 'pt' ? ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
   const locale = language === 'pt' ? 'pt-BR' : 'en-US';
   const byDate = useMemo(() => {
     const result = new Map<string, { date: string; noteId?: string }[]>();
@@ -37,7 +37,7 @@ export function LogCalendarGrid<T extends CalendarLog>({
     return result;
   }, [logs]);
   const calendarWeekday = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
-  const firstWeekday = language === 'pt' ? (calendarWeekday + 6) % 7 : calendarWeekday;
+  const firstWeekday = calendarWeekday;
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const today = localDateKey(new Date());
   const cells = Array.from(
