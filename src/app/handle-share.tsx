@@ -37,7 +37,6 @@ function ShareBatch({ payloads, clear }: { payloads: SharePayload[]; clear: () =
   });
   const finish = () => {
     clear();
-    router.dismissAll();
     router.replace('/(tabs)/board');
   };
   const advance = () => {

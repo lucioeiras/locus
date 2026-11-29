@@ -25,6 +25,7 @@ import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
 import { useLibraryData } from '@/hooks/useLibrary';
 import type { MusicItem } from '@/lib/library/types';
 import {
@@ -58,6 +59,8 @@ export function NewMusicModal({
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
   const { addMusicItem, getTags } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } =
+    useNewRelatedCards(visible);
   const insets = useSafeAreaInsets();
   const searchInputRef = useRef<TextInput>(null);
   const tagsInputRef = useRef<TextInput>(null);
@@ -287,6 +290,7 @@ export function NewMusicModal({
       );
 
       resetModal();
+      await saveRelatedItems(item);
       onSaved?.(item);
     } catch (e) {
       console.error('Failed to save music item:', e);
@@ -535,7 +539,7 @@ export function NewMusicModal({
                 />
 
                 {/* Notes section */}
-                <View className="py-6 px-8 gap-4 border-t border-gray4">
+                <View className="py-6 px-8 gap-4">
                   <View className="flex-row items-center gap-2">
                     <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
                     <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
@@ -565,10 +569,14 @@ export function NewMusicModal({
                 </View>
               </View>
             )}
+            {relatedSection}
           </ScrollView>
+          {relatedPicker}
 
           {/* Action buttons at the bottom */}
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay />
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay>
+            {relatedAction}
+          </ActionFooter>
         </View>
       </KeyboardAvoidingView>
     </AddItemModalShell>

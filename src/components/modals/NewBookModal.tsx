@@ -24,6 +24,7 @@ import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { BookCover } from '@/components/effects/BookCover';
 import { TagsBox } from '@/components/TagsBox';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
 import { useLibraryData } from '@/hooks/useLibrary';
 import { fetchBookByIsbn, normalizeIsbn, type BookMetadata } from '@/lib/books/isbn';
 import type { BookItem } from '@/lib/library/types';
@@ -51,6 +52,8 @@ export function NewBookModal({
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
   const { addBookItem, getTags } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } =
+    useNewRelatedCards(visible);
   const insets = useSafeAreaInsets();
 
   const inputRef = useRef<TextInput>(null);
@@ -265,6 +268,7 @@ export function NewBookModal({
       );
 
       handleClose();
+      await saveRelatedItems(item);
       onSaved?.(item);
     } catch (e) {
       console.error('Failed to save book:', e);
@@ -493,10 +497,14 @@ export function NewBookModal({
                 />
               </Pressable>
             </View>
+            {relatedSection}
           </ScrollView>
+          {relatedPicker}
 
           {/* Action buttons at the bottom */}
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay />
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay>
+            {relatedAction}
+          </ActionFooter>
         </View>
       </KeyboardAvoidingView>
     </AddItemModalShell>

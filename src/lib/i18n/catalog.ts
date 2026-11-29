@@ -426,6 +426,7 @@ const portugueseCatalog = {
   'Reading activity': 'Atividade de leitura',
   'Reading date': 'Data da leitura',
   'Related cards (': 'Cartões relacionados (',
+  'Related cards': 'Cartões relacionados',
   Released: 'Lançado em',
   Remove: 'Remover',
   Save: 'Salvar',

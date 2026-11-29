@@ -3,7 +3,6 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import type { SharePayload } from 'expo-sharing';
 import HandleShareScreen from '@/app/handle-share';
 
-const mockDismissAll = jest.fn();
 const mockReplace = jest.fn();
 const mockClearSharedPayloads = jest.fn();
 let mockPayloads: SharePayload[] = [];
@@ -70,7 +69,6 @@ jest.mock('@/lib/library/storage', () => ({
 }));
 jest.mock('expo-router', () => ({
   router: {
-    dismissAll: (...args: unknown[]) => mockDismissAll(...args),
     replace: (...args: unknown[]) => mockReplace(...args),
   },
 }));
@@ -92,7 +90,7 @@ it('clears a completed share and returns to the board', async () => {
   const view = await render(<HandleShareScreen />);
   await fireEvent.press(view.getByText('Back to board'));
   expect(mockClearSharedPayloads).toHaveBeenCalledTimes(1);
-  expect(mockDismissAll).toHaveBeenCalledTimes(1);
+  expect(mockReplace).toHaveBeenCalledTimes(1);
   expect(mockReplace).toHaveBeenCalledWith('/(tabs)/board');
 });
 

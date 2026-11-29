@@ -25,6 +25,7 @@ import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
 
 import { useLibraryData } from '@/hooks/useLibrary';
 import type { PickedVideoAsset } from '@/lib/library/storage';
@@ -127,6 +128,8 @@ export function NewVideoModal({
   const autoTagsRef = useRef<string[]>([]);
 
   const { addVideo, getTags } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } =
+    useNewRelatedCards(visible);
   const insets = useSafeAreaInsets();
 
   const {
@@ -267,6 +270,7 @@ export function NewVideoModal({
       autoTagsRef.current = [];
       setTagInput('');
       setNote('');
+      await saveRelatedItems(item);
       onSaved?.(item);
       onClose();
     } catch (e) {
@@ -412,10 +416,14 @@ export function NewVideoModal({
                 />
               </Pressable>
             </View>
+            {relatedSection}
           </ScrollView>
+          {relatedPicker}
 
           {/* Action buttons at the bottom */}
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom} />
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom}>
+            {relatedAction}
+          </ActionFooter>
         </View>
       </KeyboardAvoidingView>
     </Modal>

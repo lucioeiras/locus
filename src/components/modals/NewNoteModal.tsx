@@ -50,6 +50,7 @@ import type {
 import { SourcePicker } from '@/components/SourcePicker';
 import { SourcePreview } from '@/components/SourcePreview';
 import { TagsBox } from '@/components/TagsBox';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
 
 import { useLibraryData } from '@/hooks/useLibrary';
 import { isLinkableItem } from '@/lib/library/links';
@@ -87,6 +88,10 @@ export function NewNoteModal({
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
   const { addMusicItem, addTextItem, updateItem, getTags, state, source } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } = useNewRelatedCards(
+    visible,
+    !editingItem
+  );
   const insets = useSafeAreaInsets();
 
   const inputRef = useRef<NoteRichTextInputHandle>(null);
@@ -233,6 +238,7 @@ export function NewNoteModal({
       setIsLyricsPickerOpen(false);
       setView('editor');
       setIsFormattingOpen(false);
+      await saveRelatedItems(item);
       onSaved?.(item);
       onClose();
     } catch {
@@ -616,8 +622,10 @@ export function NewNoteModal({
                     </Text>
                   </Pressable>
                 )}
+                {relatedSection}
               </ScrollView>
             )}
+            {relatedPicker}
           </View>
 
           {/* Action buttons at the bottom */}
@@ -639,6 +647,7 @@ export function NewNoteModal({
                 : undefined
             }
           >
+            {relatedAction}
             {view === 'editor' && isFormattingOpen ? (
               <>
                 <Button

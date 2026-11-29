@@ -22,6 +22,7 @@ import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
 import { useLibraryData } from '@/hooks/useLibrary';
 import { type ResolvedMetadata, resolveUrlMetadata } from '@/lib/library/metadata';
 import type { LinkUploadItem } from '@/lib/library/storage';
@@ -52,6 +53,8 @@ export function NewLinkModal({
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
   const { addLinkItem, getTags } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } =
+    useNewRelatedCards(visible);
   const insets = useSafeAreaInsets();
   const inputRef = useRef<TextInput>(null);
   const titleInputRef = useRef<TextInput>(null);
@@ -283,6 +286,7 @@ export function NewLinkModal({
       setResolvedMetadata(null);
       resolvedInputUrlRef.current = '';
       lastFetchedUrlRef.current = '';
+      await saveRelatedItems(item);
       onSaved?.(item);
       onClose();
     } catch (e) {
@@ -462,10 +466,14 @@ export function NewLinkModal({
                 />
               </Pressable>
             </View>
+            {relatedSection}
           </ScrollView>
+          {relatedPicker}
 
           {/* Action buttons at the bottom */}
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom} />
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom}>
+            {relatedAction}
+          </ActionFooter>
         </View>
       </KeyboardAvoidingView>
     </Modal>

@@ -23,6 +23,7 @@ import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
 import { useLibraryData } from '@/hooks/useLibrary';
 import type { PickedAudioAsset } from '@/lib/library/storage';
 import type { AudioItem } from '@/lib/library/types';
@@ -42,6 +43,8 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
   const { addAudio, getTags } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } =
+    useNewRelatedCards(visible);
   const insets = useSafeAreaInsets();
   const titleInputRef = useRef<TextInput>(null);
   const tagsInputRef = useRef<TextInput>(null);
@@ -158,6 +161,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
       });
       player.pause();
       resetForm();
+      await saveRelatedItems(item);
       onSaved?.(item);
       onClose();
     } catch (error) {
@@ -297,9 +301,13 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
                 />
               </Pressable>
             </View>
+            {relatedSection}
           </ScrollView>
+          {relatedPicker}
 
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom} />
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom}>
+            {relatedAction}
+          </ActionFooter>
         </View>
       </KeyboardAvoidingView>
     </Modal>

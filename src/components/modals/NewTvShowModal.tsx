@@ -24,6 +24,7 @@ import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { AddItemModalShell } from '@/components/modals/AddItemModalShell';
 import { TagsBox } from '@/components/TagsBox';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
 import { useLibraryData } from '@/hooks/useLibrary';
 import type { TvShowItem } from '@/lib/library/types';
 import {
@@ -61,6 +62,8 @@ export function NewTvShowModal({
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
   const { addTvShowItem, getTags } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } =
+    useNewRelatedCards(visible);
   const insets = useSafeAreaInsets();
   const searchInputRef = useRef<TextInput>(null);
   const tagsInputRef = useRef<TextInput>(null);
@@ -299,6 +302,7 @@ export function NewTvShowModal({
         }
       );
       resetAndClose();
+      await saveRelatedItems(item);
       onSaved?.(item);
     } catch (error) {
       console.error('Failed to save TV show:', error);
@@ -528,7 +532,7 @@ export function NewTvShowModal({
                     autoTagsRef.current = autoTagsRef.current.filter((tag) => tag !== removed);
                   }}
                 />
-                <View className="py-6 px-8 gap-4 border-t border-gray4">
+                <View className="py-6 px-8 gap-4">
                   <View className="flex-row items-center gap-2">
                     <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
                     <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
@@ -554,8 +558,12 @@ export function NewTvShowModal({
                 </View>
               </View>
             )}
+            {relatedSection}
           </ScrollView>
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay />
+          {relatedPicker}
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay>
+            {relatedAction}
+          </ActionFooter>
         </View>
       </KeyboardAvoidingView>
     </AddItemModalShell>

@@ -25,6 +25,7 @@ import { Button } from '@/components/Button';
 import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { TagsBox } from '@/components/TagsBox';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
 
 import { LocalizedText } from '@/components/LocalizedText';
 import { useLibraryData } from '@/hooks/useLibrary';
@@ -83,6 +84,8 @@ export function NewImageModal({
   const autoTagsRef = useRef<string[]>([]);
 
   const { addImage, getTags } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } =
+    useNewRelatedCards(visible);
   const incomingAssets = useMemo(
     () =>
       imageAssets?.length
@@ -317,7 +320,10 @@ export function NewImageModal({
       setTagInput('');
       setNote('');
       setEditedSelection(null);
-      if (savedItems[0]) onSaved?.(savedItems[0]);
+      if (savedItems[0]) {
+        for (const item of savedItems) await saveRelatedItems(item);
+        onSaved?.(savedItems[0]);
+      }
       onClose();
     } catch (e) {
       console.error('Failed to save image:', e);
@@ -509,10 +515,13 @@ export function NewImageModal({
                 />
               </Pressable>
             </View>
+            {relatedSection}
           </ScrollView>
+          {relatedPicker}
 
           {/* Action buttons at the bottom */}
           <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay>
+            {relatedAction}
             {selectedAssets.length > 0 && selectedAssets.length < MAX_IMAGE_SELECTION && (
               <Button
                 accessibilityLabel={translate('Add images')}
