@@ -4,6 +4,20 @@ name: Navigate tabs and inspect settings
 - launchApp:
     clearState: true
 - assertVisible: 'Start your collection here'
+- tapOn:
+    id: 'board-switch-space-button'
+- assertVisible: 'Switch space'
+- assertVisible: 'Libraries & Recents'
+- tapOn:
+    id: 'space-picker-back-to-board'
+- assertVisible: 'Start your collection here'
+- tapOn:
+    id: 'board-switch-space-button'
+- scrollUntilVisible:
+    element: 'E2E Library'
+    direction: DOWN
+- tapOn: 'E2E Library'
+- assertVisible: 'Start your collection here'
 - tapOn: 'Folders'
 - assertVisible: 'Want to'
 - tapOn: 'Profile'

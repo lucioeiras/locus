@@ -365,6 +365,8 @@ const portugueseCatalog = {
   'Create a folder to organize these cards.': 'Crie uma pasta para organizar estes cartões.',
   'Create a new folder': 'Criar uma pasta',
   'Current space': 'Espaço atual',
+  'Switch space': 'Trocar de espaço',
+  'Switch space. Current space: %{name}': 'Trocar de espaço. Espaço atual: %{name}',
   DELETE: 'EXCLUIR',
   'Downloading model': 'Baixando modelo',
   "Enter the book's ISBN (10 or 13 digits) to automatically fetch its details, authors, cover and synopsis.":

@@ -6,6 +6,7 @@ import { Pressable as MockPressable, Text as MockText, View as MockView } from '
 
 let mockParams: Record<string, string> = {};
 const mockSetParams = jest.fn();
+const mockPush = jest.fn();
 const mockOverlay = jest.fn();
 let mockQuery = '';
 let mockTag: string | null = null;
@@ -35,7 +36,10 @@ const mockItems: LibraryItem[] = [
   },
 ];
 jest.mock('expo-router', () => ({
-  router: { setParams: (...args: unknown[]) => mockSetParams(...args) },
+  router: {
+    setParams: (...args: unknown[]) => mockSetParams(...args),
+    push: (...args: unknown[]) => mockPush(...args),
+  },
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (callback: () => void) => mockUseEffect(callback, [callback]),
 }));
@@ -46,6 +50,7 @@ jest.mock('@/hooks/useLibrary', () => {
   const hooks = {
     useLibrary: () => ({
       source: { kind: 'local' },
+      currentFolderName: 'Test Library',
       state: { status: 'ready', result: { items: mockItems, issues: [], pendingDownloads: 0 } },
       searchQuery: mockQuery,
       searchTag: mockTag,
@@ -109,10 +114,11 @@ jest.mock('@shopify/flash-list', () => ({
           ListHeaderComponent,
           ListEmptyComponent,
           maintainVisibleContentPosition,
+          contentContainerStyle,
         }: any,
         ref: any
       ) => {
-        mockFlashListProps({ maintainVisibleContentPosition });
+        mockFlashListProps({ maintainVisibleContentPosition, contentContainerStyle });
         React.useImperativeHandle(ref, () => ({
           scrollToOffset: (...args: unknown[]) => mockScrollToOffset(...args),
         }));
@@ -207,10 +213,28 @@ beforeEach(() => {
   mockTag = null;
   mockSetItemsPinned.mockResolvedValue(true);
 });
+it('shows the Locus logo and opens the space picker from the board header', async () => {
+  await render(<BoardScreen />);
+
+  expect(screen.getByLabelText('Locus')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Filters' })).toBeTruthy();
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Switch space. Current space: Test Library' })
+  );
+
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/', params: { switchSpace: '1' } });
+});
 it('filters loaded cards by the selected day', async () => {
   await render(<BoardScreen />);
   expect(screen.getByText('Today note')).toBeTruthy();
   expect(screen.queryByText('Yesterday note')).toBeNull();
+});
+it('keeps the initial header spacing inside the scrolling content', async () => {
+  await render(<BoardScreen />);
+
+  expect(mockFlashListProps).toHaveBeenLastCalledWith(
+    expect.objectContaining({ contentContainerStyle: expect.objectContaining({ paddingTop: 114 }) })
+  );
 });
 it('preserves the board scroll offset when search results change', async () => {
   mockParams = {};
@@ -221,9 +245,9 @@ it('preserves the board scroll offset when search results change', async () => {
   mockQuery = '';
   await view.rerender(<BoardScreen />);
 
-  expect(mockFlashListProps).toHaveBeenLastCalledWith({
-    maintainVisibleContentPosition: { disabled: true },
-  });
+  expect(mockFlashListProps).toHaveBeenLastCalledWith(
+    expect.objectContaining({ maintainVisibleContentPosition: { disabled: true } })
+  );
 });
 it('ignores invalid dates', async () => {
   mockParams.addedOn = '2026-02-31';

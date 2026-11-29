@@ -40,10 +40,12 @@ import Sortable from 'react-native-sortables';
 
 import { BoardAddMenu } from '@/components/board/BoardAddMenu';
 import { BoardAddModals } from '@/components/board/BoardAddModals';
+import { BoardHeader } from '@/components/board/BoardHeader';
 import { BoardPinnedItems } from '@/components/board/BoardPinnedItems';
 import { BOARD_FILTER_HEADER_HEIGHT, BoardFilters } from '@/components/board/BoardFilters';
 import { Button } from '@/components/Button';
 import { ItemCard } from '@/components/cards/ItemCard';
+import { ProgressiveBlur } from '@/components/effects/ProgressiveBlur';
 import { LocalizedText } from '@/components/LocalizedText';
 import { CardSelectionBar } from '@/components/menus/CardSelectionBar';
 import {
@@ -82,6 +84,7 @@ export default function BoardScreen() {
   const boardListRef = useRef<FlashListRef<LibraryItem>>(null);
   const {
     source,
+    currentFolderName,
     state,
     refresh,
     refreshing,
@@ -99,7 +102,12 @@ export default function BoardScreen() {
   } = useLibrary();
   const searchBlurTargetRef = useRef<View>(null);
   const insets = useSafeAreaInsets();
-  const filterHeaderTop = Math.max(64, insets.top + 8);
+  const headerTop = Math.max(64, insets.top + 8);
+  const headerBottom = headerTop + BOARD_FILTER_HEADER_HEIGHT;
+  const openSpacePicker = () => {
+    Keyboard.dismiss();
+    router.push({ pathname: '/', params: { switchSpace: '1' } });
+  };
   const setFloatingTabOverlay = useFloatingTabOverlay();
   const [searchRowHeight, setSearchRowHeight] = useState(56);
   const searchBarBottom = 40 + insets.bottom;
@@ -231,14 +239,6 @@ export default function BoardScreen() {
     col0: -1,
     col1: -1,
   });
-  const goBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace('/');
-    }
-  };
-
   const reportItemCol = useCallback(
     (index: number, col: number) => {
       itemColsRef.current.set(index, col);
@@ -672,7 +672,7 @@ export default function BoardScreen() {
           {state.status === 'error' && (
             <Centered title={translate("Couldn't open the library")} message={state.error}>
               <Pressable
-                onPress={goBack}
+                onPress={openSpacePicker}
                 className="mt-6 rounded-full bg-gray4 px-5 py-2.5 active:opacity-80"
               >
                 <Text className="font-sans-medium text-sm text-gray11">
@@ -683,55 +683,66 @@ export default function BoardScreen() {
           )}
 
           {state.status === 'ready' && (
-            <View className="flex-1">
-              <View
-                className="flex-1"
-                style={{ paddingTop: filterHeaderTop + BOARD_FILTER_HEADER_HEIGHT }}
-              >
-                <BlurTargetView ref={searchBlurTargetRef} style={{ flex: 1 }}>
-                  <BoardGridContext.Provider value={gridContextValue}>
-                    <FlashList<LibraryItem>
-                      ref={boardListRef}
-                      data={displayedItems}
-                      renderItem={renderItem}
-                      keyExtractor={keyExtractor}
-                      numColumns={2}
-                      masonry
-                      optimizeItemArrangement
-                      maintainVisibleContentPosition={{ disabled: true }}
-                      extraData={extraData}
-                      CellRendererComponent={CellRenderer}
-                      contentContainerStyle={styles.contentContainer}
-                      showsVerticalScrollIndicator={false}
-                      keyboardDismissMode="on-drag"
-                      keyboardShouldPersistTaps="handled"
-                      onScrollBeginDrag={() => setAnimateReorder(false)}
-                      onMomentumScrollBegin={() => setAnimateReorder(false)}
-                      refreshControl={
-                        <RefreshControl
-                          refreshing={refreshing}
-                          onRefresh={refresh}
-                          tintColor={themeColors.gray9}
-                        />
-                      }
-                      ListHeaderComponent={renderHeader()}
-                      ListEmptyComponent={renderEmpty}
+            <BlurTargetView ref={searchBlurTargetRef} style={{ flex: 1 }}>
+              <BoardGridContext.Provider value={gridContextValue}>
+                <FlashList<LibraryItem>
+                  ref={boardListRef}
+                  data={displayedItems}
+                  renderItem={renderItem}
+                  keyExtractor={keyExtractor}
+                  numColumns={2}
+                  masonry
+                  optimizeItemArrangement
+                  maintainVisibleContentPosition={{ disabled: true }}
+                  extraData={extraData}
+                  CellRendererComponent={CellRenderer}
+                  contentContainerStyle={{ ...styles.contentContainer, paddingTop: headerBottom }}
+                  showsVerticalScrollIndicator={false}
+                  keyboardDismissMode="on-drag"
+                  keyboardShouldPersistTaps="handled"
+                  onScrollBeginDrag={() => setAnimateReorder(false)}
+                  onMomentumScrollBegin={() => setAnimateReorder(false)}
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={refreshing}
+                      onRefresh={refresh}
+                      tintColor={themeColors.gray9}
+                      progressViewOffset={headerBottom}
                     />
-                  </BoardGridContext.Provider>
-                </BlurTargetView>
-              </View>
-              <BoardFilters
-                top={filterHeaderTop}
-                selectedType={activeType}
-                onSelectType={handleTypeFilter}
-                selectedStatus={activeStatus}
-                onSelectStatus={handleStatusFilter}
-                showArchived={showArchived}
-                onToggleArchived={() => setShowArchived((value) => !value)}
-                canClear={hasActiveFilter}
-                onClear={clearFilters}
-              />
-            </View>
+                  }
+                  ListHeaderComponent={renderHeader()}
+                  ListEmptyComponent={renderEmpty}
+                />
+              </BoardGridContext.Provider>
+            </BlurTargetView>
+          )}
+
+          {state.status === 'ready' && (
+            <ProgressiveBlur
+              edge="top"
+              height={headerBottom + 40}
+              darkLayerOpacity={0.9}
+              blurTarget={searchBlurTargetRef}
+              style={styles.headerBlur}
+            />
+          )}
+          <BoardHeader
+            top={headerTop}
+            currentSpace={currentFolderName}
+            onSwitchSpace={openSpacePicker}
+          />
+          {state.status === 'ready' && (
+            <BoardFilters
+              top={headerTop}
+              selectedType={activeType}
+              onSelectType={handleTypeFilter}
+              selectedStatus={activeStatus}
+              onSelectStatus={handleStatusFilter}
+              showArchived={showArchived}
+              onToggleArchived={() => setShowArchived((value) => !value)}
+              canClear={hasActiveFilter}
+              onClear={clearFilters}
+            />
           )}
 
           <BoardAddModals
@@ -850,6 +861,7 @@ function keyExtractor(item: LibraryItem): string {
 }
 
 const styles = StyleSheet.create({
+  headerBlur: { zIndex: 0 },
   contentContainer: {
     paddingHorizontal: 4,
     paddingBottom: 200,

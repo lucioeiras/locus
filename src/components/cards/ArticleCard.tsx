@@ -15,6 +15,7 @@ type ArticleCardProps = {
   origin: string;
   progressStatus?: ArticleItem['progressStatus'];
   compactHeight?: number;
+  hideProgressStatus?: boolean;
 };
 
 export const ArticleCard = ({
@@ -23,6 +24,7 @@ export const ArticleCard = ({
   origin,
   progressStatus,
   compactHeight,
+  hideProgressStatus = false,
 }: ArticleCardProps) => {
   const compact = compactHeight !== undefined;
 
@@ -58,10 +60,14 @@ export const ArticleCard = ({
                 {decodeHTML(origin)}
               </Text>
             </View>
-            <ProgressStatus type="article" status={progressStatus} align="start" />
           </>
         )}
       </View>
+      {!compact && !hideProgressStatus && (
+        <View className="my-2.5">
+          <ProgressStatus type="article" status={progressStatus} />
+        </View>
+      )}
     </View>
   );
 };

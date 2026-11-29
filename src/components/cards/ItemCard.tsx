@@ -28,6 +28,7 @@ type ItemCardProps = {
   item: LibraryItem;
   linkedItem?: LinkableItem;
   hideTitleAndAuthor?: boolean;
+  hideProgressStatus?: boolean;
   showAudioPlaybackRate?: boolean;
   compactAudioWaveform?: boolean;
   stackedAudioControls?: boolean;
@@ -52,6 +53,7 @@ export const ItemCard = memo(function ItemCard({
   item,
   linkedItem,
   hideTitleAndAuthor = false,
+  hideProgressStatus = false,
   showAudioPlaybackRate = false,
   compactAudioWaveform = false,
   stackedAudioControls = false,
@@ -143,6 +145,7 @@ export const ItemCard = memo(function ItemCard({
             origin={item.origin}
             progressStatus={item.progressStatus}
             compactHeight={fixedHeight}
+            hideProgressStatus={hideProgressStatus}
           />
         );
       case 'youtube':
@@ -152,6 +155,7 @@ export const ItemCard = memo(function ItemCard({
             thumbnail={item.thumbnail}
             progressStatus={item.progressStatus}
             compactHeight={fixedHeight}
+            hideProgressStatus={hideProgressStatus}
           />
         );
       case 'tiktok':
@@ -255,6 +259,7 @@ export const ItemCard = memo(function ItemCard({
     compactTikTokThumbnail,
     fixedHeight,
     hideTitleAndAuthor,
+    hideProgressStatus,
     interactiveTweetLongPress,
     interactiveTweetPress,
     item,

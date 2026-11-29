@@ -155,6 +155,7 @@ export function CardPreview({
             <ItemCard
               item={displayItem}
               hideTitleAndAuthor
+              hideProgressStatus
               showAudioPlaybackRate
               showImageCarousel={item.type === 'image'}
               onPress={handleOpenSavedImage}
@@ -165,6 +166,7 @@ export function CardPreview({
             <ItemCard
               item={displayItem}
               hideTitleAndAuthor
+              hideProgressStatus
               showAudioPlaybackRate
               onImagePress={
                 item.type === 'tweet' || item.type === 'reddit' ? handleOpenImage : undefined

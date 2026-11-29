@@ -1,18 +1,28 @@
 import { useAppTheme } from '@/lib/theme';
-import { router } from 'expo-router';
-import { ChevronRight, Cloud, Smartphone, FolderPlus, Trash2 } from 'lucide-react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import {
+  ArrowLeft,
+  ChevronRight,
+  Cloud,
+  Smartphone,
+  FolderPlus,
+  Trash2,
+} from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useLibraryData } from '@/hooks/useLibrary';
 import type { LibrarySource, SavedFolder } from '@/lib/library/storage';
+import { Button } from '@/components/Button';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
 export default function FolderSelectScreen() {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
+  const { switchSpace } = useLocalSearchParams<{ switchSpace?: string }>();
+  const isSwitchingSpace = switchSpace === '1';
   const {
     source,
     selectFolder,
@@ -41,13 +51,29 @@ export default function FolderSelectScreen() {
     );
   }
 
+  const returnToBoard = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/board');
+    }
+  };
+
+  const openBoard = () => {
+    if (isSwitchingSpace) {
+      returnToBoard();
+    } else {
+      router.push('/board');
+    }
+  };
+
   const handlePickFolder = async () => {
     if (opening) return;
     setOpening(true);
     try {
       const selected = await pickAndOpenFolder();
       if (selected) {
-        router.push('/board');
+        openBoard();
       }
     } catch (e) {
       Alert.alert(translate('Error opening folder'), e instanceof Error ? e.message : String(e));
@@ -61,7 +87,7 @@ export default function FolderSelectScreen() {
     setOpening(true);
     try {
       await selectFolder(targetSource);
-      router.push('/board');
+      openBoard();
     } catch (e) {
       Alert.alert(translate('Error opening folder'), e instanceof Error ? e.message : String(e));
     } finally {
@@ -93,16 +119,34 @@ export default function FolderSelectScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-gray2" edges={['top', 'left', 'right']}>
+      {isSwitchingSpace && (
+        <View className="self-start px-4 pt-2">
+          <Button
+            testID="space-picker-back-to-board"
+            accessibilityLabel={translate('Back to board')}
+            size="small"
+            icon={<ArrowLeft size={20} />}
+            onPress={returnToBoard}
+            disabled={opening}
+          />
+        </View>
+      )}
       <ScrollView
-        contentContainerClassName="h-full p-8 items-center justify-center"
+        contentContainerClassName="grow items-center justify-center p-8"
         showsVerticalScrollIndicator={false}
       >
         <Text className="font-sans-medium text-4xl text-gray13 text-center">
-          <LocalizedText>Welcome to</LocalizedText>{' '}
-          <Text className="font-serif-italic text-4xl text-blue2 text-center">
-            {' '}
-            <LocalizedText>Locus</LocalizedText>
-          </Text>
+          {isSwitchingSpace ? (
+            <LocalizedText>Switch space</LocalizedText>
+          ) : (
+            <>
+              <LocalizedText>Welcome to</LocalizedText>{' '}
+              <Text className="font-serif-italic text-4xl text-blue2 text-center">
+                {' '}
+                <LocalizedText>Locus</LocalizedText>
+              </Text>
+            </>
+          )}
         </Text>
         <Text className="font-sans text-lg text-gray10 mt-3 text-center">
           <LocalizedText>Open your space folder or create a new one.</LocalizedText>

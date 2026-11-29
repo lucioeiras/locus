@@ -17,6 +17,7 @@ type YouTubeCardProps = {
   thumbnail: string;
   progressStatus?: YouTubeItem['progressStatus'];
   compactHeight?: number;
+  hideProgressStatus?: boolean;
 };
 
 export const YouTubeCard = ({
@@ -24,6 +25,7 @@ export const YouTubeCard = ({
   thumbnail,
   progressStatus,
   compactHeight,
+  hideProgressStatus = false,
 }: YouTubeCardProps) => {
   const compact = compactHeight !== undefined;
 
@@ -62,7 +64,6 @@ export const YouTubeCard = ({
 
         {!compact && (
           <>
-            <ProgressStatus type="youtube" status={progressStatus} align="start" />
             <View className="flex-row items-center gap-2 mt-2">
               <YoutubeLogoIcon size={14} color="#F43F5E" weight="fill" />
               <Text className="font-sans-semibold text-sm text-pink1">
@@ -72,6 +73,11 @@ export const YouTubeCard = ({
           </>
         )}
       </View>
+      {!compact && !hideProgressStatus && (
+        <View className="my-2.5">
+          <ProgressStatus type="youtube" status={progressStatus} />
+        </View>
+      )}
     </View>
   );
 };
