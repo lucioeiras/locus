@@ -9,7 +9,7 @@ import { translate, useLocalization } from '@/lib/i18n';
 const iconSize = 28;
 
 export default function TabLayout() {
-  const { colors: themeColors } = useAppTheme();
+  const { colors: themeColors, isDark } = useAppTheme();
   useLocalization();
   return (
     <FloatingTabOverlayProvider>
@@ -18,7 +18,7 @@ export default function TabLayout() {
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: themeColors.gray13,
-          tabBarInactiveTintColor: themeColors.gray10,
+          tabBarInactiveTintColor: isDark ? themeColors.gray9 : themeColors.gray11,
           tabBarBackground: () => <ProgressiveBlur height={160} darkLayerOpacity={0.9} />,
           tabBarStyle: {
             position: 'absolute',

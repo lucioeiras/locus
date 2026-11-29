@@ -119,7 +119,7 @@ export function SearchBar({
               style={StyleSheet.absoluteFill}
             />
 
-            <Search size={18} color={themeColors.gray13} strokeWidth={2} />
+            <Search size={18} color={themeColors.gray8} strokeWidth={2} />
 
             <View className="flex-1 flex-row flex-nowrap items-center gap-2">
               {filters.map((filter) => {
@@ -178,7 +178,7 @@ export function SearchBar({
                 onChangeText={onChangeText}
                 placeholder={translate(filters.length > 0 ? 'Search within...' : placeholder)}
                 accessibilityLabel={translate(placeholder)}
-                placeholderTextColor={themeColors.gray10}
+                placeholderTextColor={isDark ? themeColors.gray9 : themeColors.gray11}
                 className="min-w-0 flex-1 font-sans text-2xl text-gray13 leading-tight"
                 returnKeyType="search"
                 multiline={false}

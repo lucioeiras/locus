@@ -101,7 +101,7 @@ export default function BoardScreen() {
   const insets = useSafeAreaInsets();
   const setFloatingTabOverlay = useFloatingTabOverlay();
   const [searchRowHeight, setSearchRowHeight] = useState(56);
-  const searchBarBottom = 48 + insets.bottom;
+  const searchBarBottom = 40 + insets.bottom;
   const {
     isAddMenuOpen,
     captureInput,
