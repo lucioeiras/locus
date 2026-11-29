@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useIncomingShare, type SharePayload } from 'expo-sharing';
 import { useMemo, useRef, useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { NewImageModal } from '@/components/modals/NewImageModal';
@@ -18,92 +18,52 @@ function ShareBatch({ payloads, clear }: { payloads: SharePayload[]; clear: () =
   const { source } = useLibraryData();
   const [destination] = useState(() => getSourceId(source));
   const wrongSource = destination !== getSourceId(source);
-  const cards = useMemo(
-    () =>
-      payloads.flatMap((payload) => {
-        const card = cardFromPayload(payload);
-        return card ? [card] : [];
-      }),
-    [payloads]
-  );
+  const cards = useMemo(() => {
+    const unique = new Map<string, NonNullable<ReturnType<typeof cardFromPayload>>>();
+    for (const payload of payloads) {
+      const card = cardFromPayload(payload);
+      if (!card) continue;
+      const key =
+        card.kind === 'link'
+          ? `link:${card.url}`
+          : card.kind === 'note'
+            ? `note:${card.text}`
+            : `${card.kind}:${card.asset.uri}`;
+      if (!unique.has(key)) unique.set(key, card);
+    }
+    return [...unique.values()];
+  }, [payloads]);
   const [index, setIndex] = useState(0);
-  const [editing, setEditing] = useState(false);
   const saved = useRef<number | null>(null);
   const card = cards[index];
-  const unsupported = payloads.length - cards.length;
-  const progress = translate('Shared item %{current} of %{total}', {
-    current: index + 1,
-    total: cards.length,
-  });
   const finish = () => {
     clear();
     router.replace('/(tabs)/board');
   };
   const advance = () => {
     saved.current = null;
-    setEditing(false);
     setIndex((current) => current + 1);
   };
   const onClose = () => {
-    if (saved.current === index) advance();
-    else setEditing(false);
+    if (saved.current !== index) {
+      finish();
+      return;
+    }
+    if (index + 1 >= cards.length) finish();
+    else advance();
   };
   const onSaved = () => {
     saved.current = index;
   };
-  const discard = () =>
-    Alert.alert(
-      translate('Discard remaining shared items?'),
-      translate('Unsaved items will be removed from this share. Saved cards will be kept.'),
-      [
-        { text: translate('Cancel'), style: 'cancel' },
-        { text: translate('Discard'), style: 'destructive', onPress: finish },
-      ]
-    );
-  const visible = editing && !wrongSource;
+  const visible = Boolean(card) && !wrongSource;
   return (
-    <View className="flex-1 bg-gray2 items-center justify-center px-8 gap-4">
-      <Text
-        accessibilityLiveRegion="polite"
-        className="font-sans-semibold text-xl text-gray13 text-center"
-      >
-        {card
-          ? progress
-          : translate(cards.length ? 'Shared items processed' : 'Nothing to add from this share')}
-      </Text>
-      {unsupported > 0 && (
-        <Text className="font-sans text-base text-gray9 text-center">
-          {translate('%{count} shared item(s) are unsupported and cannot be imported.', {
-            count: unsupported,
-          })}
-        </Text>
-      )}
+    <View className="flex-1 bg-gray2 items-center justify-center px-8">
       {wrongSource && (
         <Text accessibilityRole="alert" className="font-sans text-base text-gray9 text-center">
           {translate(
             'The library changed. Return to the original space to continue importing these items.'
           )}
         </Text>
-      )}
-      {card && (
-        <>
-          <Button
-            accessibilityLabel={translate('Open shared item')}
-            text={translate('Open shared item')}
-            disabled={wrongSource}
-            onPress={() => setEditing(true)}
-          />
-          <Button
-            accessibilityLabel={translate('Skip shared item')}
-            text={translate('Skip shared item')}
-            onPress={advance}
-          />
-          <Button
-            accessibilityLabel={translate('Discard remaining shared items')}
-            text={translate('Discard remaining shared items')}
-            onPress={discard}
-          />
-        </>
       )}
       {!card && (
         <Button
@@ -116,7 +76,6 @@ function ShareBatch({ payloads, clear }: { payloads: SharePayload[]; clear: () =
         <NewLinkModal
           key={index}
           visible={visible}
-          shareProgress={progress}
           initialUrl={card.url}
           initialTitle={card.title}
           onClose={onClose}
@@ -127,7 +86,6 @@ function ShareBatch({ payloads, clear }: { payloads: SharePayload[]; clear: () =
         <NewNoteModal
           key={index}
           visible={visible}
-          shareProgress={progress}
           initialText={card.text}
           onClose={onClose}
           onSaved={onSaved}
@@ -137,7 +95,6 @@ function ShareBatch({ payloads, clear }: { payloads: SharePayload[]; clear: () =
         <NewImageModal
           key={index}
           visible={visible}
-          shareProgress={progress}
           imageAsset={card.asset}
           onClose={onClose}
           onSaved={onSaved}
@@ -147,7 +104,6 @@ function ShareBatch({ payloads, clear }: { payloads: SharePayload[]; clear: () =
         <NewPdfModal
           key={index}
           visible={visible}
-          shareProgress={progress}
           pdfAsset={card.asset}
           onClose={onClose}
           onSaved={onSaved}
@@ -159,10 +115,5 @@ function ShareBatch({ payloads, clear }: { payloads: SharePayload[]; clear: () =
 
 export default function HandleShareScreen() {
   const { sharedPayloads, clearSharedPayloads } = useIncomingShare();
-  const signature = JSON.stringify(sharedPayloads);
-  const [inbox, setInbox] = useState({ signature, payloads: sharedPayloads });
-  if (inbox.signature !== signature) {
-    setInbox({ signature, payloads: [...inbox.payloads, ...sharedPayloads] });
-  }
-  return <ShareBatch payloads={inbox.payloads} clear={clearSharedPayloads} />;
+  return <ShareBatch payloads={sharedPayloads} clear={clearSharedPayloads} />;
 }

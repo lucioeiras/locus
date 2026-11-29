@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { SharePayload } from 'expo-sharing';
 import HandleShareScreen from '@/app/handle-share';
 
@@ -86,7 +86,7 @@ beforeEach(() => {
   mockSaveFails = false;
 });
 
-it('clears a completed share and returns to the board', async () => {
+it('returns to the board when no content was shared', async () => {
   const view = await render(<HandleShareScreen />);
   await fireEvent.press(view.getByText('Back to board'));
   expect(mockClearSharedPayloads).toHaveBeenCalledTimes(1);
@@ -94,7 +94,7 @@ it('clears a completed share and returns to the board', async () => {
   expect(mockReplace).toHaveBeenCalledWith('/(tabs)/board');
 });
 
-it('processes two images and two PDFs, indicates unsupported items and clears only on completion', async () => {
+it('opens each supported shared item directly and returns after the last save', async () => {
   mockPayloads = [
     { shareType: 'image', value: 'file:///one.jpg' },
     { shareType: 'file', mimeType: 'unknown/type', value: 'file:///unknown' },
@@ -103,16 +103,26 @@ it('processes two images and two PDFs, indicates unsupported items and clears on
     { shareType: 'file', mimeType: 'application/pdf', value: 'file:///two.pdf' },
   ];
   const view = await render(<HandleShareScreen />);
-  expect(view.getByText('1 shared item(s) are unsupported and cannot be imported.')).toBeTruthy();
+  expect(view.getByText('file:///one.jpg')).toBeTruthy();
   for (const uri of ['file:///one.jpg', 'file:///two.jpg', 'file:///one.pdf', 'file:///two.pdf']) {
-    await fireEvent.press(view.getByLabelText('Open shared item'));
     expect(view.getByText(uri)).toBeTruthy();
     await fireEvent.press(view.getByLabelText('Save incoming'));
-    expect(mockClearSharedPayloads).not.toHaveBeenCalled();
+    if (uri !== 'file:///two.pdf') expect(mockClearSharedPayloads).not.toHaveBeenCalled();
   }
-  expect(view.getByText('Shared items processed')).toBeTruthy();
-  await fireEvent.press(view.getByLabelText('Back to board'));
   expect(mockClearSharedPayloads).toHaveBeenCalledTimes(1);
+  expect(mockReplace).toHaveBeenCalledWith('/(tabs)/board');
+});
+
+it('deduplicates the URL and text representations of one shared tweet', async () => {
+  mockPayloads = [
+    { shareType: 'url', value: 'https://x.com/example/status/123' },
+    { shareType: 'text', value: 'https://x.com/example/status/123' },
+  ];
+  const view = await render(<HandleShareScreen />);
+  expect(view.queryByText(/Shared item \d+ of \d+/)).toBeNull();
+  await fireEvent.press(view.getByLabelText('Save incoming'));
+  expect(mockClearSharedPayloads).toHaveBeenCalledTimes(1);
+  expect(mockReplace).toHaveBeenCalledWith('/(tabs)/board');
 });
 
 it('preserves the current item on save failure and lets the user skip explicitly', async () => {
@@ -121,27 +131,13 @@ it('preserves the current item on save failure and lets the user skip explicitly
     { shareType: 'text', value: 'Second note' },
   ];
   const view = await render(<HandleShareScreen />);
-  await fireEvent.press(view.getByLabelText('Open shared item'));
   mockSaveFails = true;
   await fireEvent.press(view.getByLabelText('Save incoming'));
   expect(view.getByText('First note')).toBeTruthy();
   expect(mockClearSharedPayloads).not.toHaveBeenCalled();
   await fireEvent.press(view.getByLabelText('Close incoming'));
-  await fireEvent.press(view.getByLabelText('Skip shared item'));
-  await fireEvent.press(view.getByLabelText('Open shared item'));
-  expect(view.getByText('Second note')).toBeTruthy();
-});
-
-it('requires confirmation before discarding the remainder', async () => {
-  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  mockPayloads = [{ shareType: 'text', value: 'Note' }];
-  const view = await render(<HandleShareScreen />);
-  await fireEvent.press(view.getByLabelText('Discard remaining shared items'));
-  expect(mockClearSharedPayloads).not.toHaveBeenCalled();
-  const actions = alert.mock.calls[0][2]!;
-  actions.find((action) => action.style === 'destructive')!.onPress!();
   expect(mockClearSharedPayloads).toHaveBeenCalledTimes(1);
-  alert.mockRestore();
+  expect(mockReplace).toHaveBeenCalledWith('/(tabs)/board');
 });
 
 it('blocks saving into a different library without losing the batch', async () => {
@@ -149,11 +145,9 @@ it('blocks saving into a different library without losing the batch', async () =
   const view = await render(<HandleShareScreen />);
   mockSource = 'other';
   await view.rerender(<HandleShareScreen />);
-  await fireEvent.press(view.getByLabelText('Open shared item'));
   expect(view.queryByLabelText('Save incoming')).toBeNull();
   expect(mockClearSharedPayloads).not.toHaveBeenCalled();
   mockSource = 'local';
   await view.rerender(<HandleShareScreen />);
-  await fireEvent.press(view.getByLabelText('Open shared item'));
   expect(view.getByText('Note')).toBeTruthy();
 });
