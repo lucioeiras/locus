@@ -41,7 +41,7 @@ import Sortable from 'react-native-sortables';
 import { BoardAddMenu } from '@/components/board/BoardAddMenu';
 import { BoardAddModals } from '@/components/board/BoardAddModals';
 import { BoardPinnedItems } from '@/components/board/BoardPinnedItems';
-import { BoardTypeFilters } from '@/components/board/BoardTypeFilters';
+import { BOARD_FILTER_HEADER_HEIGHT, BoardFilters } from '@/components/board/BoardFilters';
 import { Button } from '@/components/Button';
 import { ItemCard } from '@/components/cards/ItemCard';
 import { LocalizedText } from '@/components/LocalizedText';
@@ -99,6 +99,7 @@ export default function BoardScreen() {
   } = useLibrary();
   const searchBlurTargetRef = useRef<View>(null);
   const insets = useSafeAreaInsets();
+  const filterHeaderTop = Math.max(64, insets.top + 8);
   const setFloatingTabOverlay = useFloatingTabOverlay();
   const [searchRowHeight, setSearchRowHeight] = useState(56);
   const searchBarBottom = 40 + insets.bottom;
@@ -156,7 +157,7 @@ export default function BoardScreen() {
     handleTypeFilter,
     handleStatusFilter,
     displayedItems,
-    clearTypeStatusFilters,
+    resetBoardFilters,
   } = useBoardFilters({
     state,
     searchItems,
@@ -349,19 +350,11 @@ export default function BoardScreen() {
     return (
       <View
         testID="board-list-header"
-        className={hasActiveFilter ? 'mb-3 pb-2' : 'pb-2'}
+        className={hasActiveFilter ? 'mb-2 pb-1' : 'pb-1'}
         style={{ zIndex: 100, elevation: 100 }}
       >
-        <BoardTypeFilters
-          selectedType={activeType}
-          onSelect={handleTypeFilter}
-          selectedStatus={activeStatus}
-          onSelectStatus={handleStatusFilter}
-          showArchived={showArchived}
-          onToggleArchived={() => setShowArchived((value) => !value)}
-        />
         {showArchived && (
-          <Text className="mx-4 mt-5 text-center font-sans text-sm text-gray9">
+          <Text className="mx-4 mt-2 text-center font-sans text-sm text-gray9">
             {archiveRetentionDays === 0
               ? translate('Archived cards are not deleted automatically.')
               : translate('Archived cards are deleted after %{count} days.', {
@@ -400,12 +393,7 @@ export default function BoardScreen() {
     );
   }, [
     state,
-    activeType,
-    handleTypeFilter,
-    activeStatus,
-    handleStatusFilter,
     showArchived,
-    setShowArchived,
     archiveRetentionDays,
     hasActiveFilter,
     pinnedItems,
@@ -415,6 +403,12 @@ export default function BoardScreen() {
     handleRemovePinnedItem,
     themeColors.amber3,
   ]);
+
+  const clearFilters = useCallback(() => {
+    setSearchQuery('');
+    clearSearchTag();
+    resetBoardFilters();
+  }, [setSearchQuery, clearSearchTag, resetBoardFilters]);
 
   const renderEmpty = useCallback(() => {
     if (hasActiveFilter) {
@@ -473,13 +467,7 @@ export default function BoardScreen() {
           }
         >
           <Pressable
-            onPress={() => {
-              setSearchQuery('');
-              clearSearchTag();
-              clearTypeStatusFilters();
-              clearFolderFilter();
-              clearDateFilter();
-            }}
+            onPress={clearFilters}
             className="mt-6 rounded-full bg-gray4 px-5 py-2.5 active:opacity-80"
           >
             <Text className="font-sans-medium text-sm text-gray11">
@@ -516,13 +504,9 @@ export default function BoardScreen() {
     searchType,
     searchQuery,
     searchTag,
-    setSearchQuery,
-    clearSearchTag,
-    clearTypeStatusFilters,
+    clearFilters,
     activeFolderKind,
     folderLabel,
-    clearFolderFilter,
-    clearDateFilter,
     locale,
     themeColors.gray1,
     openAddMenu,
@@ -700,7 +684,10 @@ export default function BoardScreen() {
 
           {state.status === 'ready' && (
             <View className="flex-1">
-              <View className="flex-1">
+              <View
+                className="flex-1"
+                style={{ paddingTop: filterHeaderTop + BOARD_FILTER_HEADER_HEIGHT }}
+              >
                 <BlurTargetView ref={searchBlurTargetRef} style={{ flex: 1 }}>
                   <BoardGridContext.Provider value={gridContextValue}>
                     <FlashList<LibraryItem>
@@ -733,6 +720,17 @@ export default function BoardScreen() {
                   </BoardGridContext.Provider>
                 </BlurTargetView>
               </View>
+              <BoardFilters
+                top={filterHeaderTop}
+                selectedType={activeType}
+                onSelectType={handleTypeFilter}
+                selectedStatus={activeStatus}
+                onSelectStatus={handleStatusFilter}
+                showArchived={showArchived}
+                onToggleArchived={() => setShowArchived((value) => !value)}
+                canClear={hasActiveFilter}
+                onClear={clearFilters}
+              />
             </View>
           )}
 
@@ -854,7 +852,6 @@ function keyExtractor(item: LibraryItem): string {
 const styles = StyleSheet.create({
   contentContainer: {
     paddingHorizontal: 4,
-    paddingTop: 64,
     paddingBottom: 200,
     flexGrow: 1,
   },

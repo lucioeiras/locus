@@ -238,7 +238,7 @@ export function BoardPinnedItems({ items, isEditing, onPress, onReorder, onRemov
     <View
       ref={containerRef}
       testID="pinned-cards-container"
-      className="mx-3 mb-3 mt-5 rounded-xl border border-gray4 p-3"
+      className="mx-3 mb-3 mt-2 rounded-xl border border-gray4 p-3"
       style={{ position: 'relative', overflow: 'hidden' }}
     >
       <ScrollView

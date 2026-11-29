@@ -238,11 +238,26 @@ it('combines the day with text and tag filters and clears all filters from the e
   await fireEvent.press(screen.getByText('Clear filters'));
   expect(mockSetQuery).toHaveBeenCalledWith('');
   expect(mockClearTag).toHaveBeenCalled();
-  expect(mockSetParams).toHaveBeenCalledWith({ addedOn: '' });
+  expect(mockSetParams).toHaveBeenCalledWith({ folderKind: '', folderKey: '', addedOn: '' });
+});
+it('clears the archive view and the day filter from the dropdown', async () => {
+  await render(<BoardScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Filters' }));
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Archived' }));
+  expect(screen.getByText('Archived cards are not deleted automatically.')).toBeTruthy();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Filters' }));
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Clear filters' }));
+
+  expect(mockSetParams).toHaveBeenCalledWith({ folderKind: '', folderKey: '', addedOn: '' });
+  expect(screen.queryByText('Archived cards are not deleted automatically.')).toBeNull();
+  expect(screen.queryByTestId('board-filters-main')).toBeNull();
 });
 it('combines date and type filters and resets type when opening the day again', async () => {
   const view = await render(<BoardScreen />);
-  await fireEvent.press(screen.getByText('Books'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Filters' }));
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Type: All' }));
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Books' }));
   expect(screen.getByText('No results found')).toBeTruthy();
   mockParams = { ...mockParams, activityToken: '2' };
   await view.rerender(<BoardScreen />);
@@ -251,7 +266,9 @@ it('combines date and type filters and resets type when opening the day again', 
 
 it('keeps the type filter when the date filter is removed', async () => {
   const view = await render(<BoardScreen />);
-  await fireEvent.press(screen.getByText('Books'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Filters' }));
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Type: All' }));
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Books' }));
   mockParams = { ...mockParams, addedOn: '' };
   await view.rerender(<BoardScreen />);
   expect(screen.getByText('No results found')).toBeTruthy();
@@ -271,11 +288,11 @@ it('shows pinned cards only when the board has no active filters', async () => {
 it('adds breathing room below the filters when the pinned row is hidden', async () => {
   mockParams = {};
   const view = await render(<BoardScreen />);
-  expect(screen.getByTestId('board-list-header').props.className).toBe('pb-2');
+  expect(screen.getByTestId('board-list-header').props.className).toBe('pb-1');
 
   mockQuery = 'Today';
   await view.rerender(<BoardScreen />);
-  expect(screen.getByTestId('board-list-header').props.className).toBe('mb-3 pb-2');
+  expect(screen.getByTestId('board-list-header').props.className).toBe('mb-2 pb-1');
 });
 
 it('keeps the pinned row visible but excludes it from card selection', async () => {

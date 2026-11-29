@@ -46,9 +46,11 @@ export function useBoardFilters({
     setSelectedType(null);
     setSelectedStatus(null);
   }
-  const clearTypeStatusFilters = useCallback(() => {
+  const resetBoardFilters = useCallback(() => {
     setSelectedType(null);
     setSelectedStatus(null);
+    setShowArchived(false);
+    router.setParams({ folderKind: '', folderKey: '', addedOn: '' });
   }, []);
   const activeDay = addedDate ? addedOn : null;
   const clearDateFilter = useCallback(() => router.setParams({ addedOn: '' }), []);
@@ -158,6 +160,6 @@ export function useBoardFilters({
     handleTypeFilter,
     handleStatusFilter,
     displayedItems,
-    clearTypeStatusFilters,
+    resetBoardFilters,
   };
 }
