@@ -443,7 +443,7 @@ export function NewMovieModal({
                 <Pressable
                   onPress={() => setSelectedMovie(null)}
                   hitSlop={10}
-                  className="p-2 rounded-2xl bg-gray4 active:opacity-70"
+                  className="p-2 rounded-full bg-gray4 active:opacity-70"
                   accessibilityRole="button"
                   accessibilityLabel={translate('Change movie')}
                 >
@@ -476,7 +476,7 @@ export function NewMovieModal({
                   <Pressable
                     onPress={handleClearSearch}
                     hitSlop={10}
-                    className="p-1.5 rounded-2xl bg-gray4 items-center justify-center active:opacity-70"
+                    className="p-1.5 rounded-full bg-gray4 items-center justify-center active:opacity-70"
                     accessibilityRole="button"
                     accessibilityLabel={translate('Clear search')}
                   >

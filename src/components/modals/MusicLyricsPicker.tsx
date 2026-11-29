@@ -253,7 +253,7 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                       number: index + 1,
                       line,
                     })}
-                    className={`rounded-2xl px-5 py-3 mb-2 ${index >= start && index <= end ? 'bg-gray6' : 'active:bg-gray3'}`}
+                    className={`rounded-full px-5 py-3 mb-2 ${index >= start && index <= end ? 'bg-gray6' : 'active:bg-gray3'}`}
                   >
                     <Text
                       className={`font-sans-bold text-2xl leading-9 ${index >= start && index <= end ? 'text-gray13' : 'text-gray7'}`}

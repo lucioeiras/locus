@@ -116,7 +116,7 @@ export default function FolderSelectScreen() {
         <Pressable
           onPress={handlePickFolder}
           disabled={opening}
-          className="w-full max-w-80 py-3 flex-row items-center justify-center gap-2 bg-gray13 rounded-2xl mt-8"
+          className="w-full max-w-80 py-3 flex-row items-center justify-center gap-2 bg-gray13 rounded-full mt-8"
         >
           {opening ? (
             <ActivityIndicator size={20} color={themeColors.gray1} />
@@ -144,7 +144,7 @@ export default function FolderSelectScreen() {
                   key={item.id}
                   onPress={() => handleSelectFolder(item.source)}
                   disabled={opening}
-                  className="flex-row items-center justify-between rounded-2xl border border-gray4/80 bg-gray3/90 p-4 active:bg-zinc-850"
+                  className="flex-row items-center justify-between rounded-full border border-gray4/80 bg-gray3/90 p-4 active:bg-zinc-850"
                 >
                   <View className="flex-1 flex-row items-center gap-3.5 mr-2">
                     <View className="h-11 w-11 items-center justify-center rounded-xl bg-gray4/70">

@@ -352,7 +352,7 @@ export function ImageViewerModal({
             pointerEvents="none"
             accessibilityRole="text"
             accessibilityLabel={`${currentImageIndex + 1} / ${images.length}`}
-            className="absolute bottom-8 self-center rounded-2xl bg-black/65 px-3 py-1.5"
+            className="absolute bottom-8 self-center rounded-full bg-black/65 px-3 py-1.5"
           >
             <Text className="font-sans-medium text-sm text-white">
               {currentImageIndex + 1} / {images.length}

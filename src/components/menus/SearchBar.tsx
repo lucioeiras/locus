@@ -97,7 +97,7 @@ export function SearchBar({
         onLayout={onRowLayout}
       >
         <View
-          className="flex-1 rounded-2xl"
+          className="flex-1 rounded-full"
           style={{
             shadowColor: '#A1A1AA',
             shadowOffset: { width: 0, height: 4 },
@@ -107,7 +107,7 @@ export function SearchBar({
           }}
         >
           <View
-            className="h-full flex-row items-center overflow-hidden rounded-2xl border border-gray13/15 px-6 py-4 gap-4"
+            className="h-full flex-row items-center overflow-hidden rounded-full border border-gray13/15 px-6 py-4 gap-4"
             style={{ backgroundColor: colorWithAlpha(themeColors.gray2, '33') }}
           >
             <BlurView
@@ -154,7 +154,7 @@ export function SearchBar({
                       kind: translate(filter.kind),
                       label: filter.label,
                     })}
-                    className="max-w-full flex-row items-center gap-1.5 rounded-2xl border px-3 py-1.5 active:opacity-70"
+                    className="max-w-full flex-row items-center gap-1.5 rounded-full border px-3 py-1.5 active:opacity-70"
                     style={{
                       backgroundColor: colorWithAlpha(iconColor, '1F'),
                       borderColor: colorWithAlpha(iconColor, '66'),
@@ -192,7 +192,7 @@ export function SearchBar({
               <Pressable
                 onPress={handleClear}
                 hitSlop={10}
-                className="p-1.5 rounded-2xl bg-gray5 items-center justify-center active:opacity-70"
+                className="p-1.5 rounded-full bg-gray5 items-center justify-center active:opacity-70"
                 accessibilityLabel={translate('Clear search')}
                 accessibilityRole="button"
               >

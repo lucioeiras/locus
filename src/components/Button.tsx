@@ -61,7 +61,7 @@ export function Button({
   const inheritedSize = useContext(ButtonSizeContext);
   const foreground =
     selectedColor && selected
-      ? selectedColor
+      ? themeColors.gray2
       : (contentColor ?? (variant === 'primary' ? themeColors.gray2 : themeColors.gray13));
   const isSmall = (size ?? inheritedSize) === 'small';
   const iconElement = isValidElement<{ size?: number; color?: string }>(icon) ? icon : undefined;
@@ -75,7 +75,7 @@ export function Button({
 
   return (
     <View
-      className="rounded-2xl"
+      className="rounded-full"
       style={{
         flexGrow: 0,
         flexShrink: 0,
@@ -91,12 +91,11 @@ export function Button({
         testID={testID}
         onPress={onPress}
         disabled={disabled}
-        className={`flex-row items-center justify-center overflow-hidden rounded-2xl active:opacity-80 disabled:opacity-50 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : 'px-6 py-4') : isSmall ? 'p-3' : 'p-4'} ${variant === 'secondary' && 'border border-gray4'}`}
+        className={`flex-row items-center justify-center overflow-hidden rounded-full active:opacity-80 disabled:opacity-50 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : 'px-6 py-4') : isSmall ? 'p-3' : 'p-4'} ${variant === 'secondary' && !(selectedColor && selected) && 'border border-gray4'}`}
         style={
           selectedColor && selected
             ? {
-                backgroundColor: colorWithAlpha(selectedColor, '1F'),
-                borderColor: colorWithAlpha(selectedColor, '66'),
+                backgroundColor: selectedColor,
               }
             : variant === 'primary'
               ? { backgroundColor: backgroundColor ?? themeColors.gray13 }
@@ -132,7 +131,7 @@ export function Button({
                 right: 0,
                 bottom: 0,
                 left: 0,
-                borderRadius: 16,
+                borderRadius: 999,
                 backgroundColor: colorWithAlpha(themeColors.gray2, '33'),
               }}
             />

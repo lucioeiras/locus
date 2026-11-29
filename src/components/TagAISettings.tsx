@@ -208,7 +208,7 @@ export function TagAISettings({
             </View>
             <View className="gap-2">
               <View
-                className={`rounded-2xl border bg-gray3 px-4 pt-3 ${focused === 'key' ? 'border-blue-400' : 'border-gray6'}`}
+                className={`rounded-full border bg-gray3 px-4 pt-3 ${focused === 'key' ? 'border-blue-400' : 'border-gray6'}`}
               >
                 <View className="flex-row items-center gap-2">
                   <KeyRound size={14} color={colors.gray9} />

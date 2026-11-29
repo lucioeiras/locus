@@ -324,7 +324,7 @@ export function ArticleReaderModal({
                 </Text>
                 <Pressable
                   onPress={() => void loadArticle()}
-                  className="flex-row items-center gap-2 rounded-2xl bg-gray4 px-4 py-3"
+                  className="flex-row items-center gap-2 rounded-full bg-gray4 px-4 py-3"
                 >
                   <RotateCw size={16} color={colors.gray13} />
                   <Text className="font-sans-medium text-gray13">
@@ -441,7 +441,7 @@ export function ArticleReaderModal({
                       fontSize: Math.max(16, readerPreferences.fontSize - 2),
                     })
                   }
-                  className="rounded-2xl border border-gray5 p-2 disabled:opacity-40"
+                  className="rounded-full border border-gray5 p-2 disabled:opacity-40"
                 >
                   <Minus size={16} color={colors.gray13} />
                 </Pressable>
@@ -460,7 +460,7 @@ export function ArticleReaderModal({
                       fontSize: Math.min(30, readerPreferences.fontSize + 2),
                     })
                   }
-                  className="rounded-2xl border border-gray5 p-2 disabled:opacity-40"
+                  className="rounded-full border border-gray5 p-2 disabled:opacity-40"
                 >
                   <Plus size={16} color={colors.gray13} />
                 </Pressable>
@@ -476,7 +476,7 @@ export function ArticleReaderModal({
                   accessibilityRole="button"
                   accessibilityState={{ selected: readerPreferences.fontFamily === fontFamily }}
                   onPress={() => updateReaderPreferences({ fontFamily })}
-                  className={`flex-1 items-center rounded-2xl px-4 py-3 ${readerPreferences.fontFamily === fontFamily ? '' : 'border border-gray5'}`}
+                  className={`flex-1 items-center rounded-full px-4 py-3 ${readerPreferences.fontFamily === fontFamily ? '' : 'border border-gray5'}`}
                   style={
                     readerPreferences.fontFamily === fontFamily
                       ? { backgroundColor: colors.gray13 }
@@ -505,7 +505,7 @@ export function ArticleReaderModal({
                   accessibilityRole="button"
                   accessibilityState={{ selected: readerPreferences.lineHeight === lineHeight }}
                   onPress={() => updateReaderPreferences({ lineHeight })}
-                  className={`flex-1 items-center rounded-2xl px-3 py-3 ${readerPreferences.lineHeight === lineHeight ? '' : 'border border-gray5'}`}
+                  className={`flex-1 items-center rounded-full px-3 py-3 ${readerPreferences.lineHeight === lineHeight ? '' : 'border border-gray5'}`}
                   style={
                     readerPreferences.lineHeight === lineHeight
                       ? { backgroundColor: colors.gray13 }

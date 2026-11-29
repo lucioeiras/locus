@@ -121,7 +121,7 @@ export const ImageCard = ({
       {hasGallery && (
         <View
           accessibilityLabel={`${gallery.length} ${translate('images')}`}
-          className="absolute right-2 top-2 rounded-2xl bg-black/75 px-3 py-1.5"
+          className="absolute right-2 top-2 rounded-full bg-black/75 px-3 py-1.5"
           pointerEvents="none"
         >
           <Text className="font-sans-semibold text-sm text-white">

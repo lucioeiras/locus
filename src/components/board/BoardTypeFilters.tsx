@@ -99,7 +99,7 @@ function FilterDropdown<T extends string>({
   const selected = options.find((option) => option.value === value);
   const TriggerIcon = selected?.icon ?? EmptyIcon;
   const triggerLabel = selected?.label ?? emptyLabel;
-  const foreground = selected ? selectedColor : themeColors.gray13;
+  const foreground = selected ? themeColors.gray2 : themeColors.gray13;
 
   return (
     <View
@@ -122,12 +122,11 @@ function FilterDropdown<T extends string>({
         accessibilityState={{ expanded: open, selected: Boolean(selected) }}
         onPress={onToggle}
         onAccessibilityEscape={onClose}
-        className="h-9 flex-1 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-gray4 px-2 active:opacity-80"
+        className={`h-9 flex-1 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-full px-2 active:opacity-80 ${selected ? '' : 'border border-gray4'}`}
         style={
           selected
             ? {
-                backgroundColor: colorWithAlpha(selectedColor, '1F'),
-                borderColor: colorWithAlpha(selectedColor, '66'),
+                backgroundColor: selectedColor,
               }
             : undefined
         }
@@ -140,7 +139,7 @@ function FilterDropdown<T extends string>({
               pointerEvents="none"
               style={{ position: 'absolute', inset: 0 }}
             />
-            <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-gray2/20" />
+            <View pointerEvents="none" className="absolute inset-0 rounded-full bg-gray2/20" />
           </>
         )}
         <TriggerIcon size={16} color={foreground} />
@@ -289,12 +288,11 @@ export function BoardTypeFilters({
         accessibilityLabel={translate('Show archived cards')}
         accessibilityState={{ selected: showArchived }}
         onPress={onToggleArchived}
-        className="h-9 flex-1 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-gray4 px-2 active:opacity-80"
+        className={`h-9 flex-1 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-full px-2 active:opacity-80 ${showArchived ? '' : 'border border-gray4'}`}
         style={{
           ...(showArchived
             ? {
-                backgroundColor: colorWithAlpha(themeColors.gray13, '1F'),
-                borderColor: colorWithAlpha(themeColors.gray13, '66'),
+                backgroundColor: themeColors.gray13,
               }
             : {}),
           shadowColor: themeColors.gray13,
@@ -312,19 +310,24 @@ export function BoardTypeFilters({
               pointerEvents="none"
               style={{ position: 'absolute', inset: 0 }}
             />
-            <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-gray2/20" />
+            <View pointerEvents="none" className="absolute inset-0 rounded-full bg-gray2/20" />
           </>
         )}
         <Archive
           size={16}
-          color={showArchived ? themeColors.gray13 : themeColors.gray13}
+          color={showArchived ? themeColors.gray2 : themeColors.gray13}
           strokeWidth={2}
         />
         <Text
           numberOfLines={1}
           ellipsizeMode="tail"
           className={`min-w-0 font-sans-${showArchived ? 'semibold' : 'medium'} text-sm text-gray11`}
-          style={{ flexShrink: 1, maxWidth: '76%', textAlign: 'center' }}
+          style={{
+            color: showArchived ? themeColors.gray2 : themeColors.gray13,
+            flexShrink: 1,
+            maxWidth: '76%',
+            textAlign: 'center',
+          }}
         >
           {translate('Archived')}
         </Text>

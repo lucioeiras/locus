@@ -190,7 +190,7 @@ export function SourcePreview({
         <Pressable
           onPress={onRemove}
           hitSlop={10}
-          className="p-2 rounded-2xl bg-gray4 active:opacity-70"
+          className="p-2 rounded-full bg-gray4 active:opacity-70"
           accessibilityRole="button"
           accessibilityLabel={translate('Remove source')}
         >

@@ -31,7 +31,7 @@ export function AIModelSelect({
         accessibilityValue={{ text: selected?.name ?? t('Select a model') }}
         disabled={disabled}
         onPress={() => setExpanded((previous) => !previous)}
-        className={`rounded-2xl border bg-gray3 px-4 pt-3 ${expanded ? 'border-blue-400' : 'border-gray6'}`}
+        className={`rounded-full border bg-gray3 px-4 pt-3 ${expanded ? 'border-blue-400' : 'border-gray6'}`}
       >
         <View className="flex-row items-center gap-2">
           <Cpu size={14} color={colors.gray9} />
@@ -54,7 +54,7 @@ export function AIModelSelect({
         <View
           accessibilityRole="radiogroup"
           accessibilityLabel={t('Available AI models')}
-          className="overflow-hidden rounded-2xl border border-gray6 bg-gray3"
+          className="overflow-hidden rounded-full border border-gray6 bg-gray3"
         >
           {options.map((option) => (
             <Pressable

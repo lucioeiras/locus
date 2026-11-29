@@ -6,7 +6,7 @@ import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
 
 export const DROPDOWN_ROW_CLASS =
-  'min-h-12 flex-row items-center rounded-2xl px-4 py-3 active:bg-gray4';
+  'min-h-12 flex-row items-center rounded-full px-4 py-3 active:bg-gray4';
 
 export function DropdownPanel({
   children,
