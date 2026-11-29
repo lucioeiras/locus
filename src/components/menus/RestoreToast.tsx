@@ -80,10 +80,13 @@ export function RestoreToast({
       }}
     >
       <View
-        className="relative flex-row flex-wrap items-center justify-center gap-3 overflow-hidden rounded-3xl border border-gray13/10 px-2 py-2"
-        style={{ backgroundColor: colorWithAlpha(themeColors.gray3, 'e0'), maxWidth: '100%' }}
+        className="relative w-full flex-row flex-wrap items-center justify-center gap-3 overflow-hidden rounded-full border border-gray13/10 px-2 py-2 justify-between"
+        style={{ backgroundColor: colorWithAlpha(themeColors.gray3, 'e0') }}
       >
-        <Text className="px-2 font-sans-medium text-base text-gray10" style={{ flexShrink: 1 }}>
+        <Text
+          className="px-2 font-sans-medium text-base text-gray10 ml-2"
+          style={{ flexShrink: 1 }}
+        >
           {translate(count === 1 ? 'You deleted %{count} card' : 'You deleted %{count} cards', {
             count,
           })}
