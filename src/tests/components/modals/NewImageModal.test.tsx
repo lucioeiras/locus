@@ -4,9 +4,19 @@ import { generateAutoTagsAsync } from '@/lib/tags/autoTags';
 
 const mockGetTags = jest.fn(() => []);
 const mockAddImage = jest.fn();
+// The related cards picker in add forms reads library state and search.
+const mockRelatedCardsLibrary = {
+  state: { status: 'loading' as const },
+  searchItems: () => [],
+  setRelatedItems: () => Promise.resolve(),
+};
 jest.mock('@/hooks/useLibrary', () => {
   const hooks = {
-    useLibrary: () => ({ addImage: mockAddImage, getTags: mockGetTags }),
+    useLibrary: () => ({
+      ...mockRelatedCardsLibrary,
+      addImage: mockAddImage,
+      getTags: mockGetTags,
+    }),
   };
   return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
 });

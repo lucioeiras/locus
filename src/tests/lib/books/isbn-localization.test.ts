@@ -20,7 +20,8 @@ describe('Google Books language selection', () => {
       title: 'Title',
     });
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      expect.stringContaining(`langRestrict=${language}`)
+      expect.stringContaining(`langRestrict=${language}`),
+      expect.anything()
     );
   });
 });

@@ -101,7 +101,8 @@
       "^@/assets/(.*)$": "<rootDir>/assets/$1",
       "^@/(.*)$": "<rootDir>/src/$1",
       "\\.svg$": "<rootDir>/__mocks__/svgMock.tsx",
-      "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js"
+      "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js",
+      "^whisper\\.rn$": "<rootDir>/node_modules/whisper.rn/lib/commonjs/index.js"
     },
     "setupFilesAfterEnv": [
       "<rootDir>/jest.setup.ts"

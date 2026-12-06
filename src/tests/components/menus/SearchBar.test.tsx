@@ -4,6 +4,7 @@ import { Text } from 'react-native';
 
 import { SearchBar } from '@/components/menus/SearchBar';
 import { setActiveLanguage } from '@/lib/i18n/locale';
+import { colorWithAlpha, palettes } from '@/lib/theme/palette';
 
 describe('SearchBar', () => {
   it('renders the default placeholder and forwards typed text', async () => {
@@ -114,8 +115,11 @@ it('shows and removes a date filter independently of other filters', async () =>
       ]}
     />
   );
-  expect(getByLabelText('Remove date filter 10/13/2026').props.className).toContain(
-    'bg-amber-500/15'
+  // Date filters are tinted with the theme's amber color.
+  expect(
+    [palettes.dark.amber3, palettes.light.amber3].map((color) => colorWithAlpha(color, '1F'))
+  ).toContain(
+    StyleSheet.flatten(getByLabelText('Remove date filter 10/13/2026').props.style).backgroundColor
   );
   await fireEvent.press(getByLabelText('Remove date filter 10/13/2026'));
   expect(removeDate).toHaveBeenCalledTimes(1);
