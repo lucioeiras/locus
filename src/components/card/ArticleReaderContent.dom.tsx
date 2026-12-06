@@ -11,6 +11,7 @@ import {
   type HighlightColor,
 } from '@/lib/articleHighlights';
 import { offsetsFromRange, selectHighlightAt } from '@/lib/articleHighlightDom';
+import { readerTopPadding } from '@/lib/articleReaderLayout';
 import { ArticleReaderBlocks } from './ArticleReaderBlocks';
 import type { ArticleReaderPreferences } from '@/lib/articleReaderPreferences';
 import type { ThemeColors } from '@/lib/theme';
@@ -167,7 +168,7 @@ export default function ArticleReaderContent({
         fontFamily: fontFamily === 'sans' ? 'ReaderSans, sans-serif' : 'Georgia, serif',
         fontSize,
         lineHeight: lineHeight === 'compact' ? 1.6 : lineHeight === 'wide' ? 1.9 : 1.75,
-        paddingTop: topPadding + 30,
+        paddingTop: readerTopPadding(topPadding),
         paddingBottom: bottomPadding,
       }}
     >
