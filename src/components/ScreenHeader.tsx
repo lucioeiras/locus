@@ -16,14 +16,17 @@ export const SCREEN_HEADER_HEIGHT = SCREEN_HEADER_OFFSET + SCREEN_HEADER_ROW_HEI
 export function ScreenHeaderBackdrop({
   top,
   blurTarget,
+  extraHeight = 0,
 }: {
   top: number;
   blurTarget?: RefObject<View | null>;
+  /** Extends the blur below the header, e.g. over a floating search field. */
+  extraHeight?: number;
 }) {
   return (
     <ProgressiveBlur
       edge="top"
-      height={top + SCREEN_HEADER_HEIGHT + 28}
+      height={top + SCREEN_HEADER_HEIGHT + 28 + extraHeight}
       intensity={55}
       darkLayerOpacity={0.9}
       blurTarget={blurTarget}
@@ -56,6 +59,7 @@ export function ScreenHeader({
   right,
   blurTarget,
   blur = true,
+  blurExtraHeight = 0,
   testID,
 }: {
   top: number;
@@ -65,11 +69,15 @@ export function ScreenHeader({
   blurTarget?: RefObject<View | null>;
   /** Set to false when nothing scrolls under the header (fixed content below it). */
   blur?: boolean;
+  /** Extends the blur below the header, e.g. over a floating search field. */
+  blurExtraHeight?: number;
   testID?: string;
 }) {
   return (
     <>
-      {blur && <ScreenHeaderBackdrop top={top} blurTarget={blurTarget} />}
+      {blur && (
+        <ScreenHeaderBackdrop top={top} blurTarget={blurTarget} extraHeight={blurExtraHeight} />
+      )}
       <View
         testID={testID}
         pointerEvents="box-none"

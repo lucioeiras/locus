@@ -7,11 +7,15 @@ import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-nativ
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
+import { ActionFooter } from '@/components/ActionFooter';
+import { ProgressiveBlur } from '@/components/effects/ProgressiveBlur';
 import { ScreenHeader, SCREEN_HEADER_HEIGHT } from '@/components/ScreenHeader';
 import type { LibraryItem } from '@/lib/library/types';
 import { RelatedCardTile } from './RelatedCardTile';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
+
+const SEARCH_FIELD_HEIGHT = 52;
 
 type Props = {
   itemId: string;
@@ -71,13 +75,10 @@ export function RelatedCardsPicker({
 
   return (
     <Modal visible animationType="slide" onRequestClose={close}>
-      <View
-        className="flex-1 bg-gray2"
-        style={{ paddingTop: insets.top + SCREEN_HEADER_HEIGHT + 12 }}
-      >
+      <View className="flex-1 bg-gray2">
         <ScreenHeader
           top={insets.top}
-          blur={false}
+          blurExtraHeight={SEARCH_FIELD_HEIGHT + 12}
           title={translate('Select related cards')}
           left={
             <Button
@@ -107,49 +108,6 @@ export function RelatedCardsPicker({
             />
           }
         />
-        <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
-          <Search size={20} color={themeColors.gray11} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder={translate('Search your library')}
-            accessibilityLabel={translate('Search related cards')}
-            placeholderTextColor={themeColors.gray7}
-            className="flex-1 font-sans text-lg text-gray13 leading-tight"
-            autoCorrect={false}
-            autoCapitalize="none"
-          />
-          {!!query && (
-            <Pressable
-              onPress={() => setQuery('')}
-              accessibilityRole="button"
-              accessibilityLabel={translate('Clear search')}
-              hitSlop={12}
-            >
-              <X size={20} color={themeColors.gray11} />
-            </Pressable>
-          )}
-        </View>
-        <Text className="px-8 pb-3 text-center font-sans-medium text-sm text-gray13">
-          <Text className="font-sans-bold">
-            {selectedIdsToSave.length}
-            {'  '}
-          </Text>
-          <Text className="font-sans-semibold text-gray9">
-            <LocalizedText>selected</LocalizedText>
-          </Text>
-          {saving && (
-            <Text accessibilityLabel={translate('Saving related cards')}>
-              {'  '}
-              <LocalizedText>Saving…</LocalizedText>
-            </Text>
-          )}
-        </Text>
-        {error && (
-          <Text accessibilityRole="alert" className="px-6 pb-4 font-sans text-sm text-red1">
-            {error}
-          </Text>
-        )}
         <FlashList
           data={matches}
           keyExtractor={(item) => item.id}
@@ -160,7 +118,8 @@ export function RelatedCardsPicker({
           keyboardDismissMode="on-drag"
           contentContainerStyle={{
             paddingHorizontal: 4,
-            paddingBottom: Math.max(insets.bottom, 16) + 24,
+            paddingTop: insets.top + SCREEN_HEADER_HEIGHT + 12 + SEARCH_FIELD_HEIGHT + 16,
+            paddingBottom: Math.max(insets.bottom, 12) + 96,
           }}
           renderItem={({ item }) => (
             <RelatedCardTile
@@ -183,6 +142,66 @@ export function RelatedCardsPicker({
             </Text>
           }
         />
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: 'absolute',
+            top: insets.top + SCREEN_HEADER_HEIGHT + 12,
+            left: 0,
+            right: 0,
+            zIndex: 40,
+          }}
+        >
+          <View
+            className="mx-6 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4"
+            style={{ height: SEARCH_FIELD_HEIGHT }}
+          >
+            <Search size={20} color={themeColors.gray11} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={translate('Search your library')}
+              accessibilityLabel={translate('Search related cards')}
+              placeholderTextColor={themeColors.gray7}
+              className="flex-1 font-sans text-lg text-gray13 leading-tight"
+              autoCorrect={false}
+              autoCapitalize="none"
+            />
+            {!!query && (
+              <Pressable
+                onPress={() => setQuery('')}
+                accessibilityRole="button"
+                accessibilityLabel={translate('Clear search')}
+                hitSlop={12}
+              >
+                <X size={20} color={themeColors.gray11} />
+              </Pressable>
+            )}
+          </View>
+          {error && (
+            <Text accessibilityRole="alert" className="px-8 pt-3 font-sans text-sm text-red1">
+              {error}
+            </Text>
+          )}
+        </View>
+        <ProgressiveBlur height={120} intensity={55} darkLayerOpacity={0.9} includeBottomInset />
+        <ActionFooter bottomInset={insets.bottom} overlay>
+          <Text className="text-center font-sans-medium text-base text-gray13">
+            <Text className="font-sans-bold">
+              {selectedIdsToSave.length}
+              {'  '}
+            </Text>
+            <Text className="font-sans-semibold text-gray9">
+              <LocalizedText>selected</LocalizedText>
+            </Text>
+            {saving && (
+              <Text accessibilityLabel={translate('Saving related cards')}>
+                {'  '}
+                <LocalizedText>Saving…</LocalizedText>
+              </Text>
+            )}
+          </Text>
+        </ActionFooter>
       </View>
     </Modal>
   );
