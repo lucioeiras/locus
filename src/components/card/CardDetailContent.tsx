@@ -37,7 +37,8 @@ import { isLinkableItem } from '@/lib/library/links';
 import { getRelatedItems } from '@/lib/library/related';
 import { getLibraryFolders, getSourceId } from '@/lib/library/storage';
 import type { LibraryItem, LibraryItemType } from '@/lib/library/types';
-import { CardActions } from './CardActions';
+import { ActionFooter } from '@/components/ActionFooter';
+import { CARD_ACTIONS_PILL_HEIGHT, CardActions } from './CardActions';
 import { ArticleReaderModal } from './ArticleReaderModal';
 import { ArticleAISummary } from './ArticleAISummary';
 import { useArticleContent } from '@/hooks/useArticleContent';
@@ -730,7 +731,7 @@ export function CardDetailContent({
               section2Y.current = e.nativeEvent.layout.y;
             }}
             className="w-full flex-1 bg-gray2"
-            style={{ paddingBottom: 140 }}
+            style={{ paddingBottom: Math.max(insets.bottom, 12) + 48 }}
           >
             <Pressable
               onPress={() => {
@@ -740,8 +741,43 @@ export function CardDetailContent({
               style={StyleSheet.absoluteFill}
             />
 
+            {/* Actions pill, centered on the boundary between preview and info */}
+            <View
+              className="z-10"
+              style={{ marginTop: -CARD_ACTIONS_PILL_HEIGHT / 2 }}
+            >
+              <CardActions
+                item={item}
+                onEditNote={() => {
+                  if (item.type === 'note') setIsNoteEditorOpen(true);
+                }}
+                onDelete={handleDelete}
+                onAddToFolder={() => {
+                  Keyboard.dismiss();
+                  setIsFolderPickerOpen(true);
+                }}
+                onManageRelatedCards={() => {
+                  Keyboard.dismiss();
+                  setIsRelatedPickerOpen(true);
+                }}
+                onAddSource={() => {
+                  Keyboard.dismiss();
+                  setIsLinkPickerOpen(true);
+                }}
+                onDownload={handleDownload}
+                onCopy={handleCopy}
+                onShare={handleShare}
+                onOpenLink={handleOpenLink}
+                onOpenReadingMode={() => setIsArticleReaderOpen(true)}
+                onOpenPdf={handleOpenPdf}
+                onTranscribeAudio={handleTranscribeAudioManually}
+                isTranscribingAudio={isTranscribingAudio}
+                showTranscribeAudio={item.type === 'audio' && !transcript.trim()}
+              />
+            </View>
+
             {/* Title Section */}
-            <View className="pt-8 pb-4 px-6">
+            <View className="pt-6 pb-4 px-6">
               <TextInput
                 value={title}
                 onChangeText={setTitle}
@@ -979,35 +1015,8 @@ export function CardDetailContent({
           </View>
         </ScrollView>
 
-        <CardActions
-          item={item}
-          bottomInset={insets.bottom}
-          onEditNote={() => {
-            if (item.type === 'note') setIsNoteEditorOpen(true);
-          }}
-          onDelete={handleDelete}
-          onAddToFolder={() => {
-            Keyboard.dismiss();
-            setIsFolderPickerOpen(true);
-          }}
-          onManageRelatedCards={() => {
-            Keyboard.dismiss();
-            setIsRelatedPickerOpen(true);
-          }}
-          onAddSource={() => {
-            Keyboard.dismiss();
-            setIsLinkPickerOpen(true);
-          }}
-          onDownload={handleDownload}
-          onCopy={handleCopy}
-          onShare={handleShare}
-          onOpenLink={handleOpenLink}
-          onOpenReadingMode={() => setIsArticleReaderOpen(true)}
-          onOpenPdf={handleOpenPdf}
-          onTranscribeAudio={handleTranscribeAudioManually}
-          isTranscribingAudio={isTranscribingAudio}
-          showTranscribeAudio={item.type === 'audio' && !transcript.trim()}
-        />
+        {/* Floating only to offer "hide keyboard" while typing. */}
+        <ActionFooter bottomInset={insets.bottom} overlay />
       </KeyboardAvoidingView>
 
       {item.type === 'article' && (

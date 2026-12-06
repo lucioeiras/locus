@@ -14,15 +14,19 @@ import {
   Trash2,
 } from 'lucide-react-native';
 
+import { BlurView } from 'expo-blur';
+import { Pressable, View } from 'react-native';
+
 import { translate, useLocalization } from '@/lib/i18n';
-import { ActionFooter } from '@/components/ActionFooter';
-import { Button } from '@/components/Button';
+import { colorWithAlpha } from '@/lib/theme/palette';
 
 import type { LibraryItem } from '@/lib/library/types';
 
+/** Height of the actions pill; the detail screen centers it on the section boundary. */
+export const CARD_ACTIONS_PILL_HEIGHT = 56;
+
 type CardActionsProps = {
   item: LibraryItem;
-  bottomInset?: number;
   onDelete: () => void;
   onAddToFolder: () => void;
   onManageRelatedCards: () => void;
@@ -41,7 +45,6 @@ type CardActionsProps = {
 
 export function CardActions({
   item,
-  bottomInset = 0,
   onDelete,
   onAddToFolder,
   onManageRelatedCards,
@@ -57,7 +60,7 @@ export function CardActions({
   isTranscribingAudio = false,
   showTranscribeAudio,
 }: CardActionsProps) {
-  const { colors: themeColors } = useAppTheme();
+  const { colors: themeColors, isDark } = useAppTheme();
   useLocalization();
   const isLink = ['link', 'article', 'youtube', 'tiktok', 'tweet', 'reddit'].includes(item.type);
   const isArticle = item.type === 'article';
@@ -69,24 +72,24 @@ export function CardActions({
   const actions = [
     {
       accessibilityLabel: 'Delete',
-      icon: <Trash2 size={24} color="#EF4444" />,
+      icon: <Trash2 size={22} color="#EF4444" />,
       onPress: onDelete,
     },
     {
       accessibilityLabel: 'Add to folder',
-      icon: <FolderPlus size={24} color={themeColors.gray13} />,
+      icon: <FolderPlus size={22} color={themeColors.gray13} />,
       onPress: onAddToFolder,
     },
     {
       accessibilityLabel: 'Manage related cards',
-      icon: <Share2 size={24} color={themeColors.gray13} />,
+      icon: <Share2 size={22} color={themeColors.gray13} />,
       onPress: onManageRelatedCards,
     },
     ...(isNoteOrQuote
       ? [
           {
             accessibilityLabel: 'Add source',
-            icon: <Bookmark size={24} color={themeColors.gray13} />,
+            icon: <Bookmark size={22} color={themeColors.gray13} />,
             onPress: onAddSource,
           },
         ]
@@ -95,7 +98,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Download image',
-            icon: <Download size={24} color={themeColors.gray13} />,
+            icon: <Download size={22} color={themeColors.gray13} />,
             onPress: onDownload,
           },
         ]
@@ -107,7 +110,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Transcribe audio',
-            icon: <Mic size={24} color={themeColors.gray13} />,
+            icon: <Mic size={22} color={themeColors.gray13} />,
             onPress: onTranscribeAudio,
           },
         ]
@@ -121,7 +124,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Copy',
-            icon: <Copy size={24} color={themeColors.gray13} />,
+            icon: <Copy size={22} color={themeColors.gray13} />,
             onPress: onCopy,
           },
         ]
@@ -130,7 +133,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Edit note',
-            icon: <SquarePen size={24} color={themeColors.gray13} />,
+            icon: <SquarePen size={22} color={themeColors.gray13} />,
             onPress: onEditNote,
           },
         ]
@@ -146,7 +149,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Share',
-            icon: <Upload size={24} color={themeColors.gray13} />,
+            icon: <Upload size={22} color={themeColors.gray13} />,
             onPress: onShare,
           },
         ]
@@ -155,7 +158,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: translate('Reading mode'),
-            icon: <BookOpenText size={24} color={themeColors.gray13} />,
+            icon: <BookOpenText size={22} color={themeColors.gray13} />,
             onPress: onOpenReadingMode,
           },
         ]
@@ -169,7 +172,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Open link',
-            icon: <ExternalLink size={24} color={themeColors.gray13} />,
+            icon: <ExternalLink size={22} color={themeColors.gray13} />,
             onPress: onOpenLink,
           },
         ]
@@ -178,7 +181,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Open PDF',
-            icon: <FileText size={24} color={themeColors.gray13} strokeWidth={2} />,
+            icon: <FileText size={22} color={themeColors.gray13} strokeWidth={2} />,
             onPress: onOpenPdf,
           },
         ]
@@ -186,10 +189,40 @@ export function CardActions({
   ];
 
   return (
-    <ActionFooter bottomInset={bottomInset} overlay>
+    <View
+      testID="card-actions-pill"
+      className="flex-row items-center self-center overflow-hidden rounded-full border border-gray4"
+      style={{ height: CARD_ACTIONS_PILL_HEIGHT, paddingHorizontal: 6 }}
+    >
+      <BlurView
+        intensity={48}
+        tint={isDark ? 'dark' : 'light'}
+        pointerEvents="none"
+        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+      />
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          backgroundColor: colorWithAlpha(themeColors.gray2, '99'),
+        }}
+      />
       {actions.map((action) => (
-        <Button key={action.accessibilityLabel} {...action} />
+        <Pressable
+          key={action.accessibilityLabel}
+          onPress={action.onPress}
+          accessibilityRole="button"
+          accessibilityLabel={action.accessibilityLabel}
+          hitSlop={4}
+          className="h-11 w-11 items-center justify-center rounded-full active:opacity-60"
+        >
+          {action.icon}
+        </Pressable>
       ))}
-    </ActionFooter>
+    </View>
   );
 }
