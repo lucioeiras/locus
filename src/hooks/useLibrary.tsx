@@ -114,6 +114,7 @@ export type LibraryContextValue = {
       linkedItemId?: string;
       forceNote?: boolean;
       author?: string;
+      note?: string;
     }
   ) => Promise<NoteItem | QuoteItem>;
   addLinkItem: (
@@ -448,6 +449,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
         linkedItemId?: string;
         forceNote?: boolean;
         author?: string;
+        note?: string;
       }
     ) => {
       const targetSource = source ?? { kind: 'local', name: 'App Library' };

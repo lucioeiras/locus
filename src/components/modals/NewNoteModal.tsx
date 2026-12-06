@@ -28,6 +28,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -104,6 +105,8 @@ export function NewNoteModal({
   const [text, setText] = useState(editingItem?.text ?? initialText ?? '');
   const [title, setTitle] = useState(editingItem?.title ?? '');
   const [author, setAuthor] = useState('');
+  const [cardNote, setCardNote] = useState(editingItem?.note ?? '');
+  const cardNoteInputRef = useRef<TextInput>(null);
   const [tags, setTags] = useState<string[]>(editingItem?.tags ?? []);
   const [tagInput, setTagInput] = useState('');
   const [saving, setSaving] = useState(false);
@@ -148,6 +151,7 @@ export function NewNoteModal({
     setText('');
     setTitle('');
     setAuthor('');
+    setCardNote('');
     setTags([]);
     setAutoTags([]);
     autoTagsRef.current = [];
@@ -216,6 +220,7 @@ export function NewNoteModal({
             tags: finalTags.length > 0 ? finalTags : undefined,
             autoTags: savedAutoTags.length > 0 ? savedAutoTags : undefined,
             linkedItemId: musicId,
+            note: cardNote.trim() || undefined,
           })) as NoteItem | QuoteItem)
         : await addTextItem(trimmed, title.trim() || undefined, {
             tags: finalTags.length > 0 ? finalTags : undefined,
@@ -223,10 +228,12 @@ export function NewNoteModal({
             linkedItemId: musicId,
             forceNote: Boolean(lyricsSong),
             author: isQuoteText(trimmed) && !lyricsSong ? author.trim() || undefined : undefined,
+            note: cardNote.trim() || undefined,
           });
       setText('');
       setTitle('');
       setAuthor('');
+      setCardNote('');
       setTags([]);
       setAutoTags([]);
       autoTagsRef.current = [];
@@ -352,6 +359,7 @@ export function NewNoteModal({
     (isQuote && author.trim()) ||
     tags.length > 0 ||
     tagInput.trim() ||
+    cardNote.trim() ||
     linkedItemId ||
     lyricsSong
   );
@@ -590,12 +598,39 @@ export function NewNoteModal({
                   tagInput={tagInput}
                   onTagInputChange={setTagInput}
                   inputRef={tagsInputRef}
-                  onSubmitEditing={handleSave}
+                  onSubmitEditing={() => cardNoteInputRef.current?.focus()}
                   onRemoveTag={(removed) => {
                     rememberRemovedTag(removed);
                     autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
                   }}
                 />
+
+                {/* Notes section: context about the card that is not part of its content */}
+                <View className="py-5 px-6 gap-3">
+                  <View className="flex-row items-center gap-2 px-2">
+                    <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                    <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
+                      {translate('Note')}
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => cardNoteInputRef.current?.focus()}
+                    className="w-full rounded-2xl bg-gray3 px-4 py-3"
+                  >
+                    <TextInput
+                      ref={cardNoteInputRef}
+                      value={cardNote}
+                      onChangeText={setCardNote}
+                      placeholder={translate('Add notes about this card...')}
+                      placeholderTextColor={themeColors.gray7}
+                      multiline
+                      textAlignVertical="top"
+                      className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
+                      style={styles.borderlessInput}
+                      underlineColorAndroid="transparent"
+                    />
+                  </Pressable>
+                </View>
 
                 {lyricsSong ? (
                   <SourcePreview

@@ -250,6 +250,22 @@ it('keeps the editor mounted and laid out while switching information tabs', asy
   expect(mockEditorUnmount).not.toHaveBeenCalled();
 });
 
+it('saves a card note written in the information view', async () => {
+  mockAddTextItem.mockResolvedValue({ type: 'note', id: 'note' });
+  const view = await render(<NewNoteModal visible initialText="Body" onClose={jest.fn()} />);
+  await fireEvent.press(view.getByLabelText('Note info'));
+  await fireEvent.changeText(
+    view.getByPlaceholderText('Add notes about this card...'),
+    '  Context  '
+  );
+  await fireEvent.press(view.getByLabelText('Save note'));
+  expect(mockAddTextItem).toHaveBeenCalledWith(
+    'Body',
+    undefined,
+    expect.objectContaining({ note: 'Context' })
+  );
+});
+
 it.each([false, true])(
   'focuses a note after slow editor initialization (editing: %s)',
   async (editing) => {
