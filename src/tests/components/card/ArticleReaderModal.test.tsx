@@ -510,10 +510,28 @@ describe('header and footer actions', () => {
     expect(style.bottom).toBeUndefined();
   });
 
-  it('blurs the top and bottom edges', async () => {
-    await render(<ArticleReaderModal {...props} onClose={jest.fn()} />);
-    const edges = jest.mocked(ProgressiveBlur).mock.calls.map(([blur]) => blur.edge);
-    expect(edges).toEqual(expect.arrayContaining(['top', 'bottom']));
+  it('always blurs the top edge but the bottom only while the footer has something to show', async () => {
+    const view = await render(<ArticleReaderModal {...props} onClose={jest.fn()} />);
+    const latest = () => {
+      const calls = jest.mocked(ProgressiveBlur).mock.calls;
+      const lastTop = calls.map(([blur]) => blur.edge).lastIndexOf('top');
+      return calls.slice(lastTop).map(([blur]) => blur.edge);
+    };
+    expect(latest()).toEqual(['top']);
+    jest.mocked(ProgressiveBlur).mockClear();
+    await select();
+    expect(latest()).toEqual(['top', 'bottom']);
+    jest.mocked(ProgressiveBlur).mockClear();
+    await act(() =>
+      jest.mocked(ArticleReaderContent).mock.lastCall![0].onSelectionStateChange({
+        text: '',
+        saving: false,
+        feedback: null,
+        highlightId: null,
+      })
+    );
+    expect(latest()).toEqual(['top']);
+    expect(view.queryByTestId('reader-footer-actions')).toBeNull();
   });
 
   it('shows larger Save as note and Highlight buttons only while text is selected', async () => {

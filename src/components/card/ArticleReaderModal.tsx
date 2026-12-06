@@ -249,6 +249,13 @@ export function ArticleReaderModal({
     void persistHighlights(removeHighlight(highlightsRef.current, selectedHighlight.id));
   }, [persistHighlights, selectedHighlight]);
   const showColorPill = !!selectedHighlight || (pickingColor && !!selection.text);
+  // The footer (and its blur) is only on screen while it has something to show.
+  const showFooter =
+    showColorPill ||
+    !!selection.text ||
+    selection.saving ||
+    !!selection.feedback ||
+    highlightFailed;
 
   const loadArticle = useCallback(async () => {
     setFailed(false);
@@ -437,18 +444,16 @@ export function ArticleReaderModal({
           darkLayerOpacity={0.9}
           blurTarget={blurTargetRef}
         />
-        <ProgressiveBlur
-          edge="bottom"
-          height={110}
-          intensity={55}
-          darkLayerOpacity={0.9}
-          blurTarget={blurTargetRef}
-        />
-        {(showColorPill ||
-          selection.text ||
-          selection.saving ||
-          selection.feedback ||
-          highlightFailed) && (
+        {showFooter && (
+          <ProgressiveBlur
+            edge="bottom"
+            height={110}
+            intensity={55}
+            darkLayerOpacity={0.9}
+            blurTarget={blurTargetRef}
+          />
+        )}
+        {showFooter && (
           <View
             testID="reader-footer-actions"
             pointerEvents="box-none"
