@@ -1,9 +1,9 @@
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme } from '@/lib/theme';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
-import { Search, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
@@ -16,9 +16,10 @@ import {
 } from '@/lib/library/links';
 import type { LibraryItem } from '@/lib/library/types';
 import { ScreenHeader, SCREEN_HEADER_HEIGHT } from '@/components/ScreenHeader';
+import { COMPACT_SEARCH_BAR_HEIGHT, CompactSearchBar } from '@/components/menus/CompactSearchBar';
 import { translate, useLocalization } from '@/lib/i18n';
 
-const SEARCH_FIELD_HEIGHT = 52;
+const SEARCH_FIELD_HEIGHT = COMPACT_SEARCH_BAR_HEIGHT;
 
 type Props = {
   visible: boolean;
@@ -53,11 +54,6 @@ export function SourcePicker({ visible, items, selectedId, onSelect, onClose }: 
     },
     [onSelect, onClose]
   );
-
-  const handleClear = () => {
-    setQuery('');
-    inputRef.current?.focus();
-  };
 
   const renderItem = useCallback(
     ({ item }: ListRenderItemInfo<LinkableItem>) => (
@@ -119,32 +115,13 @@ export function SourcePicker({ visible, items, selectedId, onSelect, onClose }: 
           }}
         >
           {/* Search Bar */}
-          <View
-            className="mx-6 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4"
-            style={{ height: SEARCH_FIELD_HEIGHT }}
-          >
-            <Search size={20} color={themeColors.gray11} />
-            <TextInput
-              ref={inputRef}
+          <View className="mx-6">
+            <CompactSearchBar
               value={query}
               onChangeText={setQuery}
               placeholder={translate('Search your library')}
-              placeholderTextColor={themeColors.gray7}
-              className="flex-1 font-sans text-lg text-gray13 leading-tight"
-              autoCorrect={false}
-              autoCapitalize="none"
-              clearButtonMode="never"
+              inputRef={inputRef}
             />
-            {query.length > 0 && (
-              <Pressable
-                onPress={handleClear}
-                hitSlop={10}
-                className="p-1.5 rounded-full bg-gray4 items-center justify-center active:opacity-70"
-                accessibilityLabel={translate('Clear search')}
-              >
-                <X size={12} color={themeColors.gray11} strokeWidth={2} />
-              </Pressable>
-            )}
           </View>
         </View>
       </View>

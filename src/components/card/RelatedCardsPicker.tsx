@@ -1,21 +1,22 @@
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme } from '@/lib/theme';
 import { FlashList } from '@shopify/flash-list';
-import { Check, Search, X } from 'lucide-react-native';
+import { Check, X } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { ActionFooter } from '@/components/ActionFooter';
 import { ProgressiveBlur } from '@/components/effects/ProgressiveBlur';
 import { ScreenHeader, SCREEN_HEADER_HEIGHT } from '@/components/ScreenHeader';
+import { COMPACT_SEARCH_BAR_HEIGHT, CompactSearchBar } from '@/components/menus/CompactSearchBar';
 import type { LibraryItem } from '@/lib/library/types';
 import { RelatedCardTile } from './RelatedCardTile';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
-const SEARCH_FIELD_HEIGHT = 52;
+const SEARCH_FIELD_HEIGHT = COMPACT_SEARCH_BAR_HEIGHT;
 
 type Props = {
   itemId: string;
@@ -152,31 +153,13 @@ export function RelatedCardsPicker({
             zIndex: 40,
           }}
         >
-          <View
-            className="mx-6 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4"
-            style={{ height: SEARCH_FIELD_HEIGHT }}
-          >
-            <Search size={20} color={themeColors.gray11} />
-            <TextInput
+          <View className="mx-6">
+            <CompactSearchBar
               value={query}
               onChangeText={setQuery}
               placeholder={translate('Search your library')}
               accessibilityLabel={translate('Search related cards')}
-              placeholderTextColor={themeColors.gray7}
-              className="flex-1 font-sans text-lg text-gray13 leading-tight"
-              autoCorrect={false}
-              autoCapitalize="none"
             />
-            {!!query && (
-              <Pressable
-                onPress={() => setQuery('')}
-                accessibilityRole="button"
-                accessibilityLabel={translate('Clear search')}
-                hitSlop={12}
-              >
-                <X size={20} color={themeColors.gray11} />
-              </Pressable>
-            )}
           </View>
           {error && (
             <Text accessibilityRole="alert" className="px-8 pt-3 font-sans text-sm text-red1">
