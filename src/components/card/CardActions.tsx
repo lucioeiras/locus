@@ -191,8 +191,8 @@ export function CardActions({
   return (
     <View
       testID="card-actions-pill"
-      className="flex-row items-center self-center overflow-hidden rounded-full border border-gray4"
-      style={{ height: CARD_ACTIONS_PILL_HEIGHT, paddingHorizontal: 6 }}
+      className="flex-row items-center gap-2 self-center overflow-hidden rounded-full border border-gray4"
+      style={{ height: CARD_ACTIONS_PILL_HEIGHT, paddingHorizontal: 16 }}
     >
       <BlurView
         intensity={48}
