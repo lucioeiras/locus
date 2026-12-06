@@ -7,10 +7,11 @@ import {
   updateItemInLibrary,
   updateItemsInLibrary,
 } from '@/lib/library/storage';
+import { searchCachedItemIds } from '@/lib/library/cache';
 import type { LibraryItem } from '@/lib/library/types';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({}));
-jest.mock('@/lib/library/cache', () => ({}));
+jest.mock('@/lib/library/cache', () => ({ searchCachedItemIds: jest.fn().mockReturnValue([]) }));
 jest.mock('@/lib/library/storage', () => ({
   getSavedLibrarySource: jest.fn().mockResolvedValue({ kind: 'local' }),
   getRecentFolders: jest.fn().mockResolvedValue([]),
@@ -159,4 +160,14 @@ it('puts newly pinned cards first and preserves the existing pinned order', asyn
       ],
     },
   });
+});
+
+it('reuses loaded cards for index matches and preserves SQL result order', async () => {
+  await open();
+  jest.mocked(searchCachedItemIds).mockReturnValue(['b', 'missing', 'a']);
+  const filter = { searchQuery: 'Beta', tag: 'topic', type: 'note' as const };
+  const matches = library.searchItems(filter);
+  expect(searchCachedItemIds).toHaveBeenCalledWith('local', filter);
+  expect(matches).toEqual([b, a]);
+  expect(matches[0]).toBe(b);
 });

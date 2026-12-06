@@ -1,9 +1,10 @@
+import { LibraryRecoveryError, releaseDeletedItemBackups } from '@/lib/library/storage';
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
 import { BlurView } from 'expo-blur';
 import { router, useFocusEffect } from 'expo-router';
 import { Check, X } from 'lucide-react-native';
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -30,7 +31,7 @@ import { Button } from '@/components/Button';
 import { ItemCard } from '@/components/cards/ItemCard';
 import { useFloatingTabOverlay } from '@/components/menus/FloatingTabOverlay';
 import { RestoreToast } from '@/components/menus/RestoreToast';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { advanceReviewQueue, createReviewQueue, getReviewSwipeAction } from '@/lib/library/review';
 import { isArchived } from '@/lib/library/archive';
 import { getSourceId, type DeletedItemBackup } from '@/lib/library/storage';
@@ -43,29 +44,46 @@ type ReviewQueueState = { sourceId: string; ids: string[] };
 export default function ReviewScreen() {
   const { colors: themeColors, isDark } = useAppTheme();
   useLocalization();
-  const { source, state, deleteItems, restoreItems } = useLibrary();
+  const { source, state, deleteItems, restoreItems } = useLibraryData();
   const setFloatingTabOverlay = useFloatingTabOverlay();
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const sourceId = getSourceId(source);
   const items = useMemo(
-    () =>
-      state.status === 'ready'
-        ? state.result.items.filter(
-            (item) =>
-              !isArchived(item) &&
-              (!('progressStatus' in item) ||
-                (item.progressStatus !== 'in-progress' && item.progressStatus !== 'completed'))
-          )
-        : [],
+    () => (state.status === 'ready' ? state.result.items.filter((item) => !isArchived(item)) : []),
     [state]
   );
   const availableIds = useMemo(() => new Set(items.map((item) => item.id)), [items]);
   const [reviewQueue, setReviewQueue] = useState<ReviewQueueState | null>(null);
   const [restoreBackup, setRestoreBackup] = useState<DeletedItemBackup[] | null>(null);
   const [isToastVisible, setIsToastVisible] = useState(false);
+  const [recoveryFailed, setRecoveryFailed] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const restoringRef = useRef(false);
+  const backupsRef = useRef<DeletedItemBackup[]>([]);
+  const lifetime = useRef(0);
+  const activeSource = useRef(sourceId);
+  useLayoutEffect(() => {
+    lifetime.current += 1;
+    activeSource.current = sourceId;
+    backupsRef.current = [];
+    restoringRef.current = false;
+    return () => {
+      lifetime.current += 1;
+    };
+  }, [sourceId]);
   const [pendingDeletes, setPendingDeletes] = useState<Promise<DeletedItemBackup[]>[]>([]);
   const [outgoingItem, setOutgoingItem] = useState<LibraryItem | null>(null);
+  const [recoverySource, setRecoverySource] = useState(sourceId);
+  if (recoverySource !== sourceId) {
+    setRecoverySource(sourceId);
+    setOutgoingItem(null);
+    setRestoreBackup(null);
+    setIsToastVisible(false);
+    setPendingDeletes([]);
+    setRecoveryFailed(false);
+    setRestoring(false);
+  }
   const translateX = useSharedValue(0);
   const outgoingTranslateX = useSharedValue(0);
   const isLeaving = useSharedValue(false);
@@ -107,15 +125,19 @@ export default function ReviewScreen() {
   );
 
   const finishSwipe = useCallback(() => {
+    if (activeSource.current !== sourceId) return;
     setOutgoingItem(null);
     translateX.set(0);
     isLeaving.set(false);
-  }, [isLeaving, translateX]);
+  }, [isLeaving, translateX, sourceId]);
 
   const beginSwipe = useCallback(
     (direction: 'keep' | 'delete', startX = 0, _velocity = 0, startsAtGesturePosition = false) => {
-      if (!currentItem || outgoingItem) return;
+      if (!currentItem || outgoingItem || restoringRef.current) return;
+      const generation = lifetime.current;
+      const isCurrent = () => activeSource.current === sourceId && lifetime.current === generation;
 
+      if (!isCurrent()) return;
       const item = currentItem;
       isLeaving.set(true);
       setOutgoingItem(item);
@@ -129,6 +151,10 @@ export default function ReviewScreen() {
         const deletion = new Promise<DeletedItemBackup[]>((resolve, reject) => {
           const startDelete = () => {
             requestAnimationFrame(() => {
+              if (!isCurrent()) {
+                resolve([]);
+                return;
+              }
               deleteItems([item.id]).then(resolve, reject);
             });
           };
@@ -138,14 +164,29 @@ export default function ReviewScreen() {
         setPendingDeletes((current) => [...current, deletion]);
         void deletion.then(
           (backups) => {
-            if (backups.length > 0) setRestoreBackup((current) => [...(current ?? []), ...backups]);
+            if (!isCurrent()) return;
+            if (backups.length > 0) {
+              backupsRef.current = [...backupsRef.current, ...backups];
+              setRestoreBackup(backupsRef.current);
+            }
             setPendingDeletes((current) => current.filter((pending) => pending !== deletion));
           },
           (error: unknown) => {
-            setIsToastVisible(false);
+            if (!isCurrent()) return;
+            setReviewQueue((current) =>
+              current?.sourceId === sourceId
+                ? { ...current, ids: [item.id, ...current.ids.filter((id) => id !== item.id)] }
+                : current
+            );
+            if (error instanceof LibraryRecoveryError) {
+              backupsRef.current = [...backupsRef.current, ...error.backups];
+              setRestoreBackup(backupsRef.current);
+              setIsToastVisible(true);
+              setRecoveryFailed(true);
+            } else setIsToastVisible(false);
             Alert.alert(
               translate('Error'),
-              error instanceof Error ? error.message : 'Failed to delete card'
+              error instanceof Error ? translate(error.message) : translate('Failed to delete card')
             );
             setPendingDeletes((current) => current.filter((pending) => pending !== deletion));
           }
@@ -168,6 +209,7 @@ export default function ReviewScreen() {
       outgoingItem,
       outgoingTranslateX,
       pendingDeletes,
+      sourceId,
       windowWidth,
     ]
   );
@@ -180,6 +222,8 @@ export default function ReviewScreen() {
         .onUpdate((event) => {
           if (!isLeaving.value) translateX.set(event.translationX);
         })
+        // Gesture completion schedules beginSwipe on the JS thread after rendering.
+        // eslint-disable-next-line react-hooks/refs
         .onEnd((event) => {
           if (isLeaving.value) return;
           if (outgoingItem) {
@@ -264,32 +308,47 @@ export default function ReviewScreen() {
   }));
 
   const handleRestore = useCallback(async () => {
-    let backups = restoreBackup ?? [];
-    if (pendingDeletes.length > 0) {
-      try {
-        const pendingBackups = await Promise.all(pendingDeletes);
-        backups = [...backups, ...pendingBackups.flat()];
-      } catch {
-        return;
-      }
-    }
-    if (backups.length === 0) return;
-    setIsToastVisible(false);
-    setRestoreBackup(null);
+    if (restoringRef.current || activeSource.current !== sourceId) return;
+    const generation = lifetime.current;
+    const isCurrent = () => activeSource.current === sourceId && lifetime.current === generation;
+    restoringRef.current = true;
+    setRestoring(true);
     try {
+      await Promise.allSettled(pendingDeletes);
+      if (!isCurrent()) return;
+      const backups = backupsRef.current;
+      if (!backups.length) return;
+      setIsToastVisible(false);
       await restoreItems(backups);
+      if (!isCurrent()) return;
+      backupsRef.current = [];
+      setRestoreBackup(null);
+      setRecoveryFailed(false);
     } catch (error) {
+      if (!isCurrent()) return;
+      if (error instanceof LibraryRecoveryError) backupsRef.current = error.backups;
+      setRestoreBackup(backupsRef.current);
+      setIsToastVisible(true);
+      setRecoveryFailed(true);
       Alert.alert(
         translate('Error'),
-        error instanceof Error ? error.message : 'Failed to restore card'
+        error instanceof Error ? translate(error.message) : translate('Failed to restore card')
       );
+    } finally {
+      if (isCurrent()) {
+        restoringRef.current = false;
+        setRestoring(false);
+      }
     }
-  }, [pendingDeletes, restoreBackup, restoreItems]);
+  }, [pendingDeletes, restoreItems, sourceId]);
 
   const handleDismissToast = useCallback(() => {
+    if (recoveryFailed || restoringRef.current || pendingDeletes.length) return;
+    releaseDeletedItemBackups(source, backupsRef.current);
+    backupsRef.current = [];
     setIsToastVisible(false);
     setRestoreBackup(null);
-  }, []);
+  }, [source, recoveryFailed, pendingDeletes.length]);
 
   const openDetails = useCallback((item: LibraryItem) => {
     router.push({ pathname: '/card/[id]', params: { id: item.id } });
@@ -347,7 +406,7 @@ export default function ReviewScreen() {
   );
 
   return (
-    <View className="flex-1 bg-theme-canvas">
+    <View className="flex-1 bg-gray2">
       <BoardBackdrop items={items} sourceId={sourceId} />
       <BlurView
         intensity={64}
@@ -359,7 +418,7 @@ export default function ReviewScreen() {
         pointerEvents="none"
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: colorWithAlpha(themeColors.canvas, '8c') },
+          { backgroundColor: colorWithAlpha(themeColors.gray2, '8c') },
         ]}
       />
 
@@ -369,14 +428,14 @@ export default function ReviewScreen() {
             <View className="flex-1 items-center justify-center">
               <ActivityIndicator
                 accessibilityLabel={translate('Loading cards')}
-                color={themeColors.secondary}
+                color={themeColors.gray9}
               />
             </View>
           )}
 
           {state.status === 'error' && (
             <View className="flex-1 items-center justify-center gap-3 px-4">
-              <Text className="text-center font-sans text-base text-theme-secondary">
+              <Text className="text-center font-sans text-base text-gray9">
                 <LocalizedText>Could not load your library.</LocalizedText>
               </Text>
             </View>
@@ -384,10 +443,10 @@ export default function ReviewScreen() {
 
           {state.status === 'ready' && items.length === 0 && (
             <View className="flex-1 items-center justify-center px-4">
-              <Text className="text-center font-sans-semibold text-lg text-theme-foreground">
+              <Text className="text-center font-sans-semibold text-lg text-gray13">
                 <LocalizedText>No cards to review yet</LocalizedText>
               </Text>
-              <Text className="mt-2 text-center font-sans text-base text-theme-secondary">
+              <Text className="mt-2 text-center font-sans text-base text-gray9">
                 <LocalizedText>Cards you save will appear here.</LocalizedText>
               </Text>
             </View>
@@ -426,7 +485,7 @@ export default function ReviewScreen() {
                           className="absolute right-3 top-5 rounded-lg border-2 border-emerald-400 px-3 py-1"
                           style={[{ transform: [{ rotate: '-12deg' }] }, keepStampAnimatedStyle]}
                         >
-                          <Text className="font-sans-bold text-xl tracking-widest text-theme-green">
+                          <Text className="font-sans-bold text-xl tracking-widest text-green2">
                             <LocalizedText>KEEP</LocalizedText>
                           </Text>
                         </Animated.View>
@@ -435,7 +494,7 @@ export default function ReviewScreen() {
                           className="absolute left-3 top-5 rounded-lg border-2 border-rose-400 px-3 py-1"
                           style={[{ transform: [{ rotate: '12deg' }] }, deleteStampAnimatedStyle]}
                         >
-                          <Text className="font-sans-bold text-xl tracking-widest text-theme-pink">
+                          <Text className="font-sans-bold text-xl tracking-widest text-pink1">
                             <LocalizedText>DELETE</LocalizedText>
                           </Text>
                         </Animated.View>
@@ -472,7 +531,7 @@ export default function ReviewScreen() {
                         className="absolute right-3 top-5 rounded-lg border-2 border-emerald-400 px-3 py-1"
                         style={[{ transform: [{ rotate: '-12deg' }] }, outgoingKeepStampStyle]}
                       >
-                        <Text className="font-sans-bold text-xl tracking-widest text-theme-green">
+                        <Text className="font-sans-bold text-xl tracking-widest text-green2">
                           <LocalizedText>KEEP</LocalizedText>
                         </Text>
                       </Animated.View>
@@ -481,7 +540,7 @@ export default function ReviewScreen() {
                         className="absolute left-3 top-5 rounded-lg border-2 border-rose-400 px-3 py-1"
                         style={[{ transform: [{ rotate: '12deg' }] }, outgoingDeleteStampStyle]}
                       >
-                        <Text className="font-sans-bold text-xl tracking-widest text-theme-pink">
+                        <Text className="font-sans-bold text-xl tracking-widest text-pink1">
                           <LocalizedText>DELETE</LocalizedText>
                         </Text>
                       </Animated.View>
@@ -492,7 +551,7 @@ export default function ReviewScreen() {
                   <View className="items-center justify-center">
                     <ActivityIndicator
                       accessibilityLabel={translate('Preparing review cards')}
-                      color={themeColors.secondary}
+                      color={themeColors.gray9}
                     />
                   </View>
                 )}
@@ -503,6 +562,8 @@ export default function ReviewScreen() {
 
         <RestoreToast
           visible={isToastVisible}
+          persistent={recoveryFailed || pendingDeletes.length > 0}
+          restoring={restoring}
           count={(restoreBackup?.length ?? 0) + pendingDeletes.length}
           bottomOffset={160 + insets.bottom}
           onRestore={() => void handleRestore()}

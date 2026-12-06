@@ -16,9 +16,9 @@ export function ActivityCalendar({ month, byDay, onChangeMonth, onPressDate }: P
   const { language } = useLocalization();
   const locale = language === 'pt' ? 'pt-BR' : 'en-US';
   const weekdays =
-    language === 'pt' ? ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    language === 'pt' ? ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
   const calendarWeekday = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
-  const firstWeekday = language === 'pt' ? (calendarWeekday + 6) % 7 : calendarWeekday;
+  const firstWeekday = calendarWeekday;
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const cells = Array.from(
     { length: Math.ceil((firstWeekday + days) / 7) * 7 },
@@ -34,9 +34,9 @@ export function ActivityCalendar({ month, byDay, onChangeMonth, onPressDate }: P
           className="h-12 w-12 items-start justify-center"
           onPress={() => onChangeMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
         >
-          <ChevronLeft size={18} color={themeColors.body} />
+          <ChevronLeft size={18} color={themeColors.gray10} />
         </Pressable>
-        <Text className="font-sans-semibold text-base text-theme-foreground">
+        <Text className="font-sans-semibold text-base text-gray13">
           {month.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}
         </Text>
         <Pressable
@@ -45,12 +45,12 @@ export function ActivityCalendar({ month, byDay, onChangeMonth, onPressDate }: P
           className="h-12 w-12 items-end justify-center"
           onPress={() => onChangeMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
         >
-          <ChevronRight size={18} color={themeColors.body} />
+          <ChevronRight size={18} color={themeColors.gray10} />
         </Pressable>
       </View>
       <View className="mb-2 flex-row">
         {weekdays.map((day, i) => (
-          <Text key={i} className="flex-1 text-center font-sans-medium text-xs text-theme-muted">
+          <Text key={i} className="flex-1 text-center font-sans-medium text-xs text-gray7">
             {day}
           </Text>
         ))}
@@ -70,7 +70,9 @@ export function ActivityCalendar({ month, byDay, onChangeMonth, onPressDate }: P
               ? isDark
                 ? `rgb(${Math.round(30 + 117 * intensity)}, ${Math.round(58 + 139 * intensity)}, ${Math.round(138 + 115 * intensity)})`
                 : `rgb(${Math.round(219 - 126 * intensity)}, ${Math.round(234 - 37 * intensity)}, ${Math.round(254 - intensity)})`
-              : themeColors.surface;
+              : key < today
+                ? themeColors.gray4
+                : themeColors.gray3;
           return (
             <Pressable
               key={i}
@@ -89,10 +91,10 @@ export function ActivityCalendar({ month, byDay, onChangeMonth, onPressDate }: P
               <View
                 testID={`activity-day-${key}`}
                 style={{ backgroundColor }}
-                className={`flex-1 overflow-hidden rounded-lg p-1 ${key === today ? 'border border-theme-foreground' : ''}`}
+                className={`flex-1 overflow-hidden rounded-lg p-1 ${key === today ? 'border border-gray13' : ''}`}
               >
                 <Text
-                  className={`font-sans-medium text-xs ${isDark && count >= 5 ? 'text-theme-canvas' : count > 0 ? 'text-theme-foreground' : 'text-theme-muted'}`}
+                  className={`font-sans-medium text-xs ${isDark && count >= 5 ? 'text-gray2' : count > 0 ? 'text-gray13' : key < today ? 'text-gray9' : 'text-gray7'}`}
                 >
                   {day}
                 </Text>
@@ -102,7 +104,7 @@ export function ActivityCalendar({ month, byDay, onChangeMonth, onPressDate }: P
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     minimumFontScale={0.65}
-                    className={`absolute bottom-1 left-1 right-1 text-right font-sans-bold text-sm ${isDark && count >= 5 ? 'text-theme-canvas' : count > 0 ? 'text-theme-foreground' : 'text-theme-muted'}`}
+                    className={`absolute bottom-1 left-1 right-1 text-right font-sans-bold text-sm ${isDark && count >= 5 ? 'text-gray2' : count > 0 ? 'text-gray13' : 'text-gray7'}`}
                   >
                     {count}
                   </Text>

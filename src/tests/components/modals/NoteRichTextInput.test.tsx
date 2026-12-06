@@ -5,20 +5,14 @@ import { NoteRichTextInput } from '@/components/modals/NoteRichTextInput';
 import type { NoteRichTextInputHandle } from '@/components/modals/NoteRichTextInput.types';
 import type { NoteEditorDOMProps } from '@/components/modals/NoteEditor.dom';
 import { LibraryAssetContext } from '@/lib/library/assetContext';
+import { palettes } from '@/lib/theme/palette';
 import * as Clipboard from 'expo-clipboard';
 import { loadEditorFonts } from '@/lib/noteEditor/fonts';
 
 let mockDOM: NoteEditorDOMProps;
 const mockDOMRender = jest.fn();
 const mockDOMFocus = jest.fn();
-const mockColors = {
-  canvas: '#fff',
-  surface: '#ededf0',
-  heading: '#111',
-  strongBorder: '#ccc',
-  blueSoft: '#00f',
-  muted: '#888',
-};
+let mockColors = palettes.light;
 jest.mock('@/lib/theme', () => ({ useAppTheme: () => ({ colors: mockColors }) }));
 jest.mock('@/components/modals/NoteEditor.dom', () => {
   const { View } = jest.requireActual('react-native');
@@ -47,7 +41,10 @@ const props = {
   onError: jest.fn(),
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockColors = palettes.light;
+});
 it('waits for DOM initialization and returns acknowledged Markdown', async () => {
   const ref = createRef<NoteRichTextInputHandle>();
   await render(<NoteRichTextInput {...props} ref={ref} />);
@@ -121,14 +118,14 @@ it('applies theme and locale changes without resetting the document', async () =
   const view = await render(<NoteRichTextInput {...props} />);
   await act(() => mockDOM.onReady());
   await act(() => mockDOM.onChange('In progress'));
-  mockColors.canvas = '#111';
+  mockColors = palettes.dark;
   await view.rerender(
     <NoteRichTextInput {...props} value="In progress" placeholder="Escreva aqui" />
   );
-  expect(mockDOM.colors.background).toBe('#111');
+  expect(mockDOM.colors.gray2).toBe(palettes.dark.gray2);
+  expect(mockDOM.placeholderTextColor).toBe(props.placeholderTextColor);
   expect(mockDOM.placeholder).toBe('Escreva aqui');
   expect(mockDOM.request).toBeNull();
-  mockColors.canvas = '#fff';
 });
 it('applies an external replacement received during slow initialization', async () => {
   const view = await render(<NoteRichTextInput {...props} />);
@@ -218,37 +215,31 @@ it('waits for initialization then focuses through the native imperative call wit
 });
 
 it('covers initial WebView painting and recovery with the active dark background', async () => {
-  const originalCanvas = mockColors.canvas;
-  mockColors.canvas = '#111';
-  try {
-    const view = await render(<NoteRichTextInput {...props} />);
-    const loading = view.getByTestId('note-editor-loading');
-    expect(StyleSheet.flatten(loading.props.style)).toEqual(
-      expect.objectContaining({
-        backgroundColor: '#111',
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        left: 0,
-        right: 0,
-      })
-    );
-    expect(loading.props.pointerEvents).toBe('none');
-    expect(mockDOM.dom?.style).toEqual(expect.objectContaining({ backgroundColor: '#111' }));
-    expect(mockDOM.dom?.containerStyle).toEqual(
-      expect.objectContaining({ backgroundColor: '#111' })
-    );
-    await act(() => mockDOM.onReady());
-    expect(view.queryByTestId('note-editor-loading')).toBeNull();
-    await act(async () => {
-      (mockDOM.dom?.onContentProcessDidTerminate as () => void)();
-    });
-    expect(
-      StyleSheet.flatten(view.getByTestId('note-editor-loading').props.style).backgroundColor
-    ).toBe('#111');
-  } finally {
-    mockColors.canvas = originalCanvas;
-  }
+  mockColors = palettes.dark;
+  const backgroundColor = palettes.dark.gray2;
+  const view = await render(<NoteRichTextInput {...props} />);
+  const loading = view.getByTestId('note-editor-loading');
+  expect(StyleSheet.flatten(loading.props.style)).toEqual(
+    expect.objectContaining({
+      backgroundColor,
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      left: 0,
+      right: 0,
+    })
+  );
+  expect(loading.props.pointerEvents).toBe('none');
+  expect(mockDOM.dom?.style).toEqual(expect.objectContaining({ backgroundColor }));
+  expect(mockDOM.dom?.containerStyle).toEqual(expect.objectContaining({ backgroundColor }));
+  await act(() => mockDOM.onReady());
+  expect(view.queryByTestId('note-editor-loading')).toBeNull();
+  await act(async () => {
+    (mockDOM.dom?.onContentProcessDidTerminate as () => void)();
+  });
+  expect(
+    StyleSheet.flatten(view.getByTestId('note-editor-loading').props.style).backgroundColor
+  ).toBe(backgroundColor);
 });
 
 it('exposes insertion commands only when supported and forwards requests to the host', async () => {

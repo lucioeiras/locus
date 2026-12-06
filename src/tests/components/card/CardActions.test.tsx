@@ -53,10 +53,8 @@ describe('CardActions', () => {
     expect(actions.onEditNote).toHaveBeenCalledTimes(1);
   });
 
-  it('shows Log reading as the final primary action when enabled', async () => {
-    const actions = makeActions();
-    const onLogReading = jest.fn();
-    const item: LibraryItem = {
+  it('never shows reading or play log actions for books and games', async () => {
+    const book: LibraryItem = {
       ...base,
       id: 'book',
       type: 'book',
@@ -64,34 +62,11 @@ describe('CardActions', () => {
       isbn: '',
       authors: [],
     };
-    const { getByLabelText, queryByLabelText, queryByText } = await render(
-      <CardActions item={item} {...actions} showLogReading onLogReading={onLogReading} />
-    );
-
-    const logButton = getByLabelText('Log reading');
-    expect(logButton.props.accessibilityState?.disabled).toBeFalsy();
-    expect(queryByText('Log reading')).toBeNull();
-    expect(queryByLabelText('Copy')).toBeNull();
-    await fireEvent.press(logButton);
-    expect(onLogReading).toHaveBeenCalledTimes(1);
-    expect(queryByLabelText('Log reading')).toBeTruthy();
-  });
-
-  it('hides Log reading when disabled', async () => {
-    const actions = makeActions();
-    const item: LibraryItem = {
-      ...base,
-      id: 'book',
-      type: 'book',
-      title: 'Book',
-      isbn: '',
-      authors: [],
-    };
-    const { queryByLabelText } = await render(
-      <CardActions item={item} {...actions} onLogReading={jest.fn()} />
-    );
-
-    expect(queryByLabelText('Log reading')).toBeNull();
+    const game: LibraryItem = { ...base, id: 'game', type: 'game', title: 'Game', cover: '' };
+    const bookView = await render(<CardActions item={book} {...makeActions()} />);
+    expect(bookView.queryByLabelText('Log reading')).toBeNull();
+    const gameView = await render(<CardActions item={game} {...makeActions()} />);
+    expect(gameView.queryByLabelText('Log play')).toBeNull();
   });
 
   it('adds download action for image cards', async () => {
@@ -154,33 +129,17 @@ describe('CardActions', () => {
   });
 });
 
-it('shows the primary play log action only when enabled', async () => {
-  const item: LibraryItem = { ...base, id: 'game', type: 'game', title: 'Game', cover: '' };
-  const onLogPlay = jest.fn();
-  const view = await render(
-    <CardActions item={item} {...makeActions()} showLogPlay onLogPlay={onLogPlay} />
-  );
-  await fireEvent.press(view.getByLabelText('Log play'));
-  expect(onLogPlay).toHaveBeenCalledTimes(1);
-  await view.rerender(<CardActions item={item} {...makeActions()} onLogPlay={onLogPlay} />);
-  expect(view.queryByLabelText('Log play')).toBeNull();
+it('hides Copy for games while preserving Share', async () => {
+  const actions = makeActions();
+  const item: LibraryItem = {
+    ...base,
+    id: 'game',
+    type: 'game',
+    title: 'Game',
+    cover: '',
+  };
+  const view = await render(<CardActions item={item} {...actions} />);
+  expect(view.queryByLabelText('Copy')).toBeNull();
+  await fireEvent.press(view.getByLabelText('Share'));
+  expect(actions.onShare).toHaveBeenCalledTimes(1);
 });
-
-it.each([undefined, 'want', 'in-progress', 'completed', 'abandoned'] as const)(
-  'hides Copy for games with status %s while preserving Share',
-  async (progressStatus) => {
-    const actions = makeActions();
-    const item: LibraryItem = {
-      ...base,
-      id: 'game',
-      type: 'game',
-      title: 'Game',
-      cover: '',
-      progressStatus,
-    };
-    const view = await render(<CardActions item={item} {...actions} />);
-    expect(view.queryByLabelText('Copy')).toBeNull();
-    await fireEvent.press(view.getByLabelText('Share'));
-    expect(actions.onShare).toHaveBeenCalledTimes(1);
-  }
-);

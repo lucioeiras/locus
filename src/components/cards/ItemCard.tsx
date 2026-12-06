@@ -141,7 +141,6 @@ export const ItemCard = memo(function ItemCard({
             articleTitle={item.title}
             thumbnail={item.thumbnail}
             origin={item.origin}
-            progressStatus={item.progressStatus}
             compactHeight={fixedHeight}
           />
         );
@@ -150,7 +149,6 @@ export const ItemCard = memo(function ItemCard({
           <YouTubeCard
             videoTitle={item.title}
             thumbnail={item.thumbnail}
-            progressStatus={item.progressStatus}
             compactHeight={fixedHeight}
           />
         );
@@ -201,7 +199,6 @@ export const ItemCard = memo(function ItemCard({
             publisher={item.publisher}
             publishedDate={item.publishedDate}
             pageCount={item.pageCount}
-            progressStatus={item.progressStatus}
           />
         );
       case 'music':
@@ -224,7 +221,6 @@ export const ItemCard = memo(function ItemCard({
             voteAverage={item.voteAverage}
             genres={item.genres}
             runtime={item.runtime}
-            progressStatus={item.progressStatus}
             onAspectRatioChange={onPinnedAspectRatioChange}
           />
         );
@@ -233,19 +229,13 @@ export const ItemCard = memo(function ItemCard({
           <TvShowCard
             title={item.title}
             poster={item.poster}
-            progressStatus={item.progressStatus}
             hideTitleAndAuthor={hideTitleAndAuthor}
             onAspectRatioChange={onPinnedAspectRatioChange}
           />
         );
       case 'game':
         return (
-          <GameCard
-            title={item.title}
-            cover={item.cover}
-            hideTitleAndAuthor={hideTitleAndAuthor}
-            progressStatus={item.progressStatus}
-          />
+          <GameCard title={item.title} cover={item.cover} hideTitleAndAuthor={hideTitleAndAuthor} />
         );
     }
   }, [
@@ -302,7 +292,7 @@ export const ItemCard = memo(function ItemCard({
           ...(fixedHeight
             ? {
                 height: '100%',
-                backgroundColor: fixedHeightBackgroundColor ?? themeColors.surface,
+                backgroundColor: fixedHeightBackgroundColor ?? themeColors.gray3,
               }
             : {}),
           overflow:
@@ -328,7 +318,7 @@ export const ItemCard = memo(function ItemCard({
             className={`w-6 h-6 rounded-full items-center justify-center ${
               isSelected
                 ? 'bg-blue-500 border-2 border-blue-500'
-                : 'bg-theme-surface border-2 border-theme-foreground'
+                : 'bg-gray3 border-2 border-gray13'
             }`}
           >
             {isSelected && <Check size={12} color="#FFFFFF" strokeWidth={2} />}

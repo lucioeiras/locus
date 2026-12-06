@@ -3,17 +3,12 @@ import { Image as ExpoImage } from 'expo-image';
 import { cssInterop } from 'nativewind';
 import { Text, View } from 'react-native';
 
-import type { ArticleItem } from '@/lib/library/types';
-
-import { ProgressStatus } from './ProgressStatus';
-
 cssInterop(ExpoImage, { className: 'style' });
 
 type ArticleCardProps = {
   articleTitle: string;
   thumbnail: string;
   origin: string;
-  progressStatus?: ArticleItem['progressStatus'];
   compactHeight?: number;
 };
 
@@ -21,7 +16,6 @@ export const ArticleCard = ({
   articleTitle,
   thumbnail,
   origin,
-  progressStatus,
   compactHeight,
 }: ArticleCardProps) => {
   const compact = compactHeight !== undefined;
@@ -37,14 +31,14 @@ export const ArticleCard = ({
 
       <View
         testID={compact ? 'pinned-title-container' : undefined}
-        className={`w-full bg-theme-surface/80 rounded-b-xl ${compact ? 'justify-center px-3' : 'p-5 gap-3'}`}
+        className={`w-full bg-gray3/80 rounded-b-xl ${compact ? 'justify-center px-3' : 'p-5 gap-3'}`}
         style={compact ? { height: compactHeight / 2 } : undefined}
       >
         <Text
           className={
             compact
-              ? 'font-sans-medium text-lg leading-6 text-theme-foreground'
-              : 'font-sans-medium text-lg leading-[1.6] text-theme-foreground'
+              ? 'font-sans-medium text-lg leading-6 text-gray13'
+              : 'font-sans-medium text-lg leading-[1.6] text-gray13'
           }
           numberOfLines={compact ? 2 : 3}
         >
@@ -54,11 +48,10 @@ export const ArticleCard = ({
         {!compact && (
           <>
             <View className="flex-row items-center gap-2 mt-1 mb-2">
-              <Text className="font-sans-semibold text-sm text-theme-secondary" numberOfLines={1}>
+              <Text className="font-sans-semibold text-sm text-gray9" numberOfLines={1}>
                 {decodeHTML(origin)}
               </Text>
             </View>
-            <ProgressStatus type="article" status={progressStatus} align="start" />
           </>
         )}
       </View>

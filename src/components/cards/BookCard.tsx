@@ -2,9 +2,6 @@ import { decodeHTML } from 'entities';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { BookCover } from '../effects/BookCover';
-import { ProgressStatus } from './ProgressStatus';
-
-import type { MediaProgressStatus } from '@/lib/library/types';
 
 type BookCardProps = {
   title: string;
@@ -14,7 +11,6 @@ type BookCardProps = {
   publisher?: string;
   publishedDate?: string;
   pageCount?: number;
-  progressStatus?: MediaProgressStatus;
 };
 
 export const BookCard = ({
@@ -25,7 +21,6 @@ export const BookCard = ({
   publisher,
   publishedDate,
   pageCount,
-  progressStatus,
 }: BookCardProps) => {
   const [aspectRatio, setAspectRatio] = useState<number>(coverAspectRatio ?? 2 / 3);
 
@@ -50,14 +45,9 @@ export const BookCard = ({
 
       {!hideTitleAndAuthor && (
         <View className="w-full gap-1.5 my-3 items-center">
-          <Text
-            className="font-sans-medium text-sm leading-[1.4] text-theme-foreground"
-            numberOfLines={3}
-          >
+          <Text className="font-sans-medium text-sm leading-[1.4] text-gray13" numberOfLines={3}>
             {cleanTitle}
           </Text>
-
-          <ProgressStatus type="book" status={progressStatus} />
         </View>
       )}
     </View>

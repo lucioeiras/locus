@@ -86,17 +86,13 @@ export const AudioCard = memo(function AudioCard({
               flex: 1,
               height: Math.max(3, (amplitude / 100) * (stackedControls ? 40 : 26)),
               borderRadius: 2,
-              backgroundColor:
-                index < playedBars ? themeColors.foreground : themeColors.strongBorder,
+              backgroundColor: index < playedBars ? themeColors.gray13 : themeColors.gray6,
             }}
           />
         ))
       ) : (
-        <View
-          pointerEvents="none"
-          className="h-1 w-full overflow-hidden rounded-full bg-theme-border"
-        >
-          <View className="h-full bg-theme-foreground" style={{ width: `${progress * 100}%` }} />
+        <View pointerEvents="none" className="h-1 w-full overflow-hidden rounded-full bg-gray5">
+          <View className="h-full bg-gray13" style={{ width: `${progress * 100}%` }} />
         </View>
       )}
     </Pressable>
@@ -114,9 +110,9 @@ export const AudioCard = memo(function AudioCard({
         onPress={togglePlayback}
         icon={
           status.playing ? (
-            <Pause size={16} color={themeColors.canvas} fill={themeColors.canvas} />
+            <Pause size={16} color={themeColors.gray2} fill={themeColors.gray2} />
           ) : (
-            <Play size={16} color={themeColors.foreground} fill={themeColors.foreground} />
+            <Play size={16} color={themeColors.gray13} fill={themeColors.gray13} />
           )
         }
       />
@@ -125,7 +121,7 @@ export const AudioCard = memo(function AudioCard({
 
   const timeText = (
     <Text
-      className={`font-sans ${compactWaveform ? 'text-xs' : 'text-sm'} text-theme-body ${stackedControls ? 'text-center' : ''}`}
+      className={`font-sans ${compactWaveform ? 'text-xs' : 'text-sm'} text-gray10 ${stackedControls ? 'text-center' : ''}`}
     >
       {timeLabel(current * 1000)} <LocalizedText>/ </LocalizedText>
       {timeLabel(duration * 1000)}
@@ -139,15 +135,15 @@ export const AudioCard = memo(function AudioCard({
       accessibilityLabel={translate('Playback speed %{speed}', {
         speed: rateLabel,
       })}
-      className="min-w-16 items-center rounded-full bg-theme-canvas/80 px-2 py-1 active:opacity-70"
+      className="min-w-16 items-center rounded-full bg-gray2/80 px-2 py-1 active:opacity-70"
     >
-      <Text className="font-sans-semibold text-lg text-theme-heading">{rateLabel}</Text>
+      <Text className="font-sans-semibold text-lg text-gray11">{rateLabel}</Text>
     </Pressable>
   ) : null;
 
   return (
     <View className="w-full">
-      <View className={`rounded-xl bg-theme-surface ${stackedControls ? 'h-full p-3' : 'p-4'}`}>
+      <View className={`rounded-xl bg-gray3 ${stackedControls ? 'h-full p-3' : 'p-4'}`}>
         {stackedControls ? (
           <View
             testID="audio-stacked-controls"
@@ -170,7 +166,7 @@ export const AudioCard = memo(function AudioCard({
       </View>
       {title && (
         <Text
-          className="font-sans-medium text-center text-xs text-theme-secondary leading-[1.6] mt-2"
+          className="font-sans-medium text-center text-xs text-gray9 leading-[1.6] mt-2"
           numberOfLines={2}
         >
           {title}

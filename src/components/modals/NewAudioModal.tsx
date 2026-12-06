@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
@@ -22,10 +23,10 @@ import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
+import { useLibraryData } from '@/hooks/useLibrary';
 import type { PickedAudioAsset } from '@/lib/library/storage';
 import type { AudioItem } from '@/lib/library/types';
-import { generateAutoTagsAsync } from '@/lib/tags/autoTags';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
@@ -41,7 +42,9 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
-  const { addAudio, getTags } = useLibrary();
+  const { addAudio, getTags } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } =
+    useNewRelatedCards(visible);
   const insets = useSafeAreaInsets();
   const titleInputRef = useRef<TextInput>(null);
   const tagsInputRef = useRef<TextInput>(null);
@@ -55,23 +58,37 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
   const [saving, setSaving] = useState(false);
   const player = useAudioPlayer(asset?.uri ?? null);
   const playerStatus = useAudioPlayerStatus(player);
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([title, note, asset?.uri]));
+
   const existingTags = useMemo(
     () => (visible ? getTags().map((tag) => tag.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const previous = autoTagsRef.current;
-    const combined = [...previous];
-    for (const tag of newAutoTags) if (!combined.includes(tag)) combined.push(tag);
-    autoTagsRef.current = combined;
-    setAutoTags(combined);
-    setTags((current) => {
-      const next = current.filter((tag) => !previous.includes(tag));
-      for (const tag of combined) if (!next.includes(tag)) next.push(tag);
-      return next;
-    });
-  }, []);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const previous = autoTagsRef.current;
+      const combined = [...previous];
+      for (const tag of newAutoTags) if (!combined.includes(tag)) combined.push(tag);
+      if (combined.length === previous.length) return;
+      autoTagsRef.current = combined;
+      setAutoTags(combined);
+      setTags((current) => {
+        const next = current.filter((tag) => !previous.includes(tag));
+        for (const tag of combined) if (!next.includes(tag)) next.push(tag);
+        return next;
+      });
+    },
+    [filterRemoved]
+  );
 
   const clearAutoTags = useCallback(() => {
     const remove = autoTagsRef.current;
@@ -96,7 +113,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
     }
     const timer = setTimeout(async () => {
       try {
-        const generated = await generateAutoTagsAsync({
+        const generated = await generateSessionTags({
           title: cleanTitle || 'Recorded audio',
           note: cleanNote,
           type: 'audio',
@@ -108,7 +125,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
       }
     }, 400);
     return () => clearTimeout(timer);
-  }, [visible, title, note, existingTags, clearAutoTags, updateAutoTags]);
+  }, [visible, title, note, existingTags, clearAutoTags, updateAutoTags, generateSessionTags]);
 
   const resetForm = () => {
     setTitle('');
@@ -121,6 +138,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
 
   const handleClose = () => {
     if (saving) return;
+    cancelTagGeneration();
     player.pause();
     resetForm();
     onClose();
@@ -128,6 +146,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
 
   const handleSave = async () => {
     if (!asset || saving) return;
+    cancelTagGeneration();
     setSaving(true);
     try {
       const finalTags = [...tags];
@@ -142,6 +161,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
       });
       player.pause();
       resetForm();
+      await saveRelatedItems(item);
       onSaved?.(item);
       onClose();
     } catch (error) {
@@ -185,11 +205,11 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -202,48 +222,49 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <View className="flex-row px-8 py-8 pt-0 gap-6 items-center max-h-48 border-b border-theme-raised">
+            <View className="flex-row px-8 py-8 pt-0 gap-6 items-center max-h-48 border-b border-gray4">
               <Pressable
                 onPress={() => (playerStatus.playing ? player.pause() : player.play())}
                 accessibilityRole="button"
                 accessibilityLabel={
                   playerStatus.playing ? 'Pause recording preview' : 'Play recording preview'
                 }
-                className="h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-theme-surface/80 border border-theme-raised active:opacity-70"
+                className="h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-gray3/80 border border-gray4 active:opacity-70"
               >
                 <Mic size={24} color="#EF4444" strokeWidth={2} />
-                <Text className="mt-2 font-sans-semibold text-xs text-theme-secondary">
+                <Text className="mt-2 font-sans-semibold text-xs text-gray9">
                   {playerStatus.playing ? 'Pause' : durationLabel}
                 </Text>
               </Pressable>
               <View className="flex-1 gap-3">
-                <Text className="font-sans-semibold text-2xl text-theme-foreground">
+                <Text className="font-sans-semibold text-2xl text-gray13">
                   <LocalizedText>Add a recording</LocalizedText>
                 </Text>
-                <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+                <Text className="font-sans text-base text-gray9 leading-relaxed">
                   <LocalizedText>Add a title, tags and note to this audio.</LocalizedText>
                 </Text>
               </View>
             </View>
 
-            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-theme-raised">
-              <Type size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+              <Type size={20} color={themeColors.gray10} />
               <TextInput
                 ref={titleInputRef}
                 value={title}
                 onChangeText={setTitle}
                 placeholder={translate('Add a title to this audio')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 returnKeyType="next"
                 onSubmitEditing={() => tagsInputRef.current?.focus()}
-                className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                className="flex-1 font-sans text-xl text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
               />
             </View>
 
             <TagsBox
-              containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
+              generationStatus={tagStatus}
+              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}
@@ -253,14 +274,15 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
               inputRef={tagsInputRef}
               onSubmitEditing={() => noteInputRef.current?.focus()}
               onRemoveTag={(removed) => {
+                rememberRemovedTag(removed);
                 autoTagsRef.current = autoTagsRef.current.filter((tag) => tag !== removed);
               }}
             />
 
             <View className="flex-1 py-6 px-8 gap-4">
               <View className="flex-row items-center gap-2">
-                <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Note</LocalizedText>
                 </Text>
               </View>
@@ -270,18 +292,22 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
                   value={note}
                   onChangeText={setNote}
                   placeholder={translate('Add a text note to this audio...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   multiline
                   textAlignVertical="top"
-                  className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[96px]"
+                  className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
                   style={styles.borderlessInput}
                   underlineColorAndroid="transparent"
                 />
               </Pressable>
             </View>
+            {relatedSection}
           </ScrollView>
+          {relatedPicker}
 
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom} />
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom}>
+            {relatedAction}
+          </ActionFooter>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -293,7 +319,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,

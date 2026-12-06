@@ -48,13 +48,13 @@ type Props = {
       | 'movie'
       | 'tvshow'
       | 'game'
+      | 'entertainment'
       | 'image'
       | 'pdf'
       | 'video'
       | 'audio'
   ) => void;
   onDismiss: () => void;
-  onCloseEntertainment: () => void;
   onCloseFolderPicker: () => void;
   onAddedToFolder: () => void;
 };
@@ -81,7 +81,6 @@ export function BoardAddModals({
   selectedItems,
   onClose,
   onDismiss,
-  onCloseEntertainment,
   onCloseFolderPicker,
   onAddedToFolder,
 }: Props) {
@@ -124,7 +123,7 @@ export function BoardAddModals({
       />
       <NewEntertainmentModal
         visible={isEntertainmentModalOpen}
-        onClose={onCloseEntertainment}
+        onClose={() => onClose('entertainment')}
         onDismiss={onDismiss}
       />
       <NewImageModal
@@ -151,6 +150,7 @@ export function BoardAddModals({
         visible={isAudioModalOpen}
         asset={pendingAudio}
         onClose={() => onClose('audio')}
+        onDismiss={onDismiss}
       />
       <AddToFolderModal
         visible={isFolderPickerOpen}

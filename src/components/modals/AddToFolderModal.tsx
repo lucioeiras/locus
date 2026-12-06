@@ -9,7 +9,7 @@ import { ActionFooter } from '@/components/ActionFooter';
 import { Button } from '@/components/Button';
 import { NewFolderModal } from '@/components/modals/NewFolderModal';
 import { FolderTile } from '@/components/organize/FolderTile';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { getTagGroups } from '@/lib/library/organize';
 import { getLibraryFolders, getSourceId, saveLibraryFolders } from '@/lib/library/storage';
 import type { LibraryItem } from '@/lib/library/types';
@@ -26,7 +26,7 @@ type Props = {
 export function AddToFolderModal({ visible, items, onClose, onAdded }: Props) {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
-  const { source, state, updateItems } = useLibrary();
+  const { source, state, updateItems } = useLibraryData();
   const insets = useSafeAreaInsets();
   const storageKey = `locus:folders:${getSourceId(source)}`;
   const [saved, setSaved] = useState<{ key: string; names: string[] } | null>(null);
@@ -155,17 +155,17 @@ export function AddToFolderModal({ visible, items, onClose, onAdded }: Props) {
       onRequestClose={handleClose}
       statusBarTranslucent
     >
-      <View className="flex-1 bg-theme-canvas" style={{ paddingTop: Math.max(insets.top, 16) }}>
+      <View className="flex-1 bg-gray2" style={{ paddingTop: Math.max(insets.top, 16) }}>
         <ScrollView
           className="flex-1"
           contentContainerClassName="flex-grow px-6 pb-12 pt-8"
           showsVerticalScrollIndicator={false}
         >
           <View className="gap-2 px-2 pb-8">
-            <Text className="font-sans-semibold text-2xl text-theme-foreground text-center">
+            <Text className="font-sans-semibold text-2xl text-gray13 text-center">
               <LocalizedText>Add to folder</LocalizedText>
             </Text>
-            <Text className="font-sans text-base text-theme-secondary text-center">
+            <Text className="font-sans text-base text-gray9 text-center">
               {translate(items.length === 1 ? '1 card selected' : '%{count} cards selected', {
                 count: items.length,
               })}
@@ -189,15 +189,13 @@ export function AddToFolderModal({ visible, items, onClose, onAdded }: Props) {
               );
             })}
           </View>
-          {folderNames === null && (
-            <ActivityIndicator className="py-6" color={themeColors.secondary} />
-          )}
+          {folderNames === null && <ActivityIndicator className="py-6" color={themeColors.gray9} />}
           {folderNames?.length === 0 && (
             <View className="flex-1 items-center justify-center px-8 py-12">
-              <Text className="font-sans-medium text-lg text-theme-bright">
+              <Text className="font-sans-medium text-lg text-gray12">
                 <LocalizedText>No folders yet</LocalizedText>
               </Text>
-              <Text className="mt-2 text-center font-sans text-base text-theme-muted">
+              <Text className="mt-2 text-center font-sans text-base text-gray7">
                 <LocalizedText>Create a folder to organize these cards.</LocalizedText>
               </Text>
             </View>
@@ -211,9 +209,9 @@ export function AddToFolderModal({ visible, items, onClose, onAdded }: Props) {
             disabled={saving}
             icon={
               saving ? (
-                <ActivityIndicator size={20} color={themeColors.secondary} />
+                <ActivityIndicator size={20} color={themeColors.gray9} />
               ) : (
-                <X size={20} color={themeColors.foreground} strokeWidth={2} />
+                <X size={20} color={themeColors.gray13} strokeWidth={2} />
               )
             }
             text={translate('Cancel')}
@@ -223,7 +221,7 @@ export function AddToFolderModal({ visible, items, onClose, onAdded }: Props) {
             variant="secondary"
             onPress={() => setIsCreateOpen(true)}
             disabled={saving}
-            icon={<Plus size={20} color={themeColors.foreground} strokeWidth={2} />}
+            icon={<Plus size={20} color={themeColors.gray13} strokeWidth={2} />}
             text={translate('New Folder')}
           />
         </ActionFooter>

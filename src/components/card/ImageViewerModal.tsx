@@ -341,7 +341,7 @@ export function ImageViewerModal({
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={translate('Close image')}
-            className="absolute right-4 h-11 w-11 items-center justify-center rounded-full bg-black/60"
+            className="absolute right-4 h-11 w-11 items-center justify-center rounded-xl bg-black/60"
             style={{ top: insets.top + 12 }}
           >
             <X size={24} color="#FFFFFF" />

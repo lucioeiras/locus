@@ -16,7 +16,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CardDetailContent } from '@/components/card/CardDetailContent';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData, useLibrarySearchActions } from '@/hooks/useLibrary';
 import type { LibraryItemType } from '@/lib/library/types';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -25,7 +25,8 @@ export default function CardDetailScreen() {
   const { colors: themeColors, isDark } = useAppTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { state, selectTag, selectCardType, setSearchQuery, clearSearchTag } = useLibrary();
+  const { state } = useLibraryData();
+  const { selectTag, selectCardType, setSearchQuery, clearSearchTag } = useLibrarySearchActions();
 
   const item = useMemo(() => {
     if (state.status !== 'ready') return null;
@@ -169,10 +170,7 @@ export default function CardDetailScreen() {
         style={[
           StyleSheet.absoluteFill,
           {
-            backgroundColor: colorWithAlpha(
-              themeColors.canvas,
-              item?.type === 'note' ? 'E6' : '66'
-            ),
+            backgroundColor: colorWithAlpha(themeColors.gray2, item?.type === 'note' ? 'E6' : '66'),
           },
         ]}
       />
@@ -192,7 +190,7 @@ export default function CardDetailScreen() {
           {...panResponder.panHandlers}
           className="w-full items-center py-2"
         >
-          <View className="w-12 h-1.5 rounded-full bg-theme-muted/70 active:bg-theme-body" />
+          <View className="w-12 h-1.5 rounded-full bg-gray7/70 active:bg-gray10" />
         </Pressable>
 
         <CardDetailContent

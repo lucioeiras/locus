@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Check, FileText, SquarePen, Type } from 'lucide-react-native';
@@ -22,10 +23,11 @@ import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { PdfPreview } from '@/components/PdfPreview';
 import { TagsBox } from '@/components/TagsBox';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
+import { useLibraryData } from '@/hooks/useLibrary';
 import type { PickedPdfAsset } from '@/lib/library/storage';
 import type { PdfItem } from '@/lib/library/types';
-import { generateAutoTagsAsync, isGibberishOrMachineId } from '@/lib/tags/autoTags';
+import { isGibberishOrMachineId } from '@/lib/tags/autoTags';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
@@ -38,13 +40,21 @@ function getCleanPdfTitle(fileName?: string | null): string {
 
 type NewPdfModalProps = {
   visible: boolean;
+  shareProgress?: string;
   pdfAsset: PickedPdfAsset | null;
   onClose: () => void;
   onDismiss?: () => void;
   onSaved?: (item: PdfItem) => void;
 };
 
-export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: NewPdfModalProps) {
+export function NewPdfModal({
+  visible,
+  shareProgress,
+  pdfAsset,
+  onClose,
+  onDismiss,
+  onSaved,
+}: NewPdfModalProps) {
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
@@ -60,36 +70,52 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
   const [autoTags, setAutoTags] = useState<string[]>([]);
   const autoTagsRef = useRef<string[]>([]);
 
-  const { addPdf, getTags } = useLibrary();
+  const { addPdf, getTags } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } =
+    useNewRelatedCards(visible);
   const insets = useSafeAreaInsets();
+
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([title, note, pdfAsset?.uri]));
 
   const existingTags = useMemo(
     () => (visible ? getTags().map((t) => t.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const prevAutoTags = autoTagsRef.current;
-    const combinedAutoTags = [...prevAutoTags];
-    for (const t of newAutoTags) {
-      if (!combinedAutoTags.includes(t)) {
-        combinedAutoTags.push(t);
-      }
-    }
-    autoTagsRef.current = combinedAutoTags;
-    setAutoTags(combinedAutoTags);
-
-    setTags((prev) => {
-      const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
-      const merged = [...manualTags];
-      for (const t of combinedAutoTags) {
-        if (!merged.includes(t)) {
-          merged.push(t);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const prevAutoTags = autoTagsRef.current;
+      const combinedAutoTags = [...prevAutoTags];
+      for (const t of newAutoTags) {
+        if (!combinedAutoTags.includes(t)) {
+          combinedAutoTags.push(t);
         }
       }
-      return merged;
-    });
-  }, []);
+      if (combinedAutoTags.length === prevAutoTags.length) return;
+      autoTagsRef.current = combinedAutoTags;
+      setAutoTags(combinedAutoTags);
+
+      setTags((prev) => {
+        const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
+        const merged = [...manualTags];
+        for (const t of combinedAutoTags) {
+          if (!merged.includes(t)) {
+            merged.push(t);
+          }
+        }
+        return merged;
+      });
+    },
+    [filterRemoved]
+  );
 
   const clearAutoTags = useCallback(() => {
     setTags((prev) => prev.filter((t) => !autoTagsRef.current.includes(t)));
@@ -123,7 +149,7 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
 
     const timer = setTimeout(async () => {
       try {
-        const auto = await generateAutoTagsAsync({
+        const auto = await generateSessionTags({
           title: cleanTitle || fallbackTitle,
           note: cleanNote,
           type: 'pdf',
@@ -138,10 +164,20 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [visible, title, note, fallbackTitle, existingTags, updateAutoTags, clearAutoTags]);
+  }, [
+    visible,
+    title,
+    note,
+    fallbackTitle,
+    existingTags,
+    updateAutoTags,
+    clearAutoTags,
+    generateSessionTags,
+  ]);
 
   const handleClose = () => {
     if (saving) return;
+    cancelTagGeneration();
     setTitle('');
     setTags([]);
     setAutoTags([]);
@@ -154,6 +190,7 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
   const handleSave = async () => {
     if (!pdfAsset || saving) return;
 
+    cancelTagGeneration();
     setSaving(true);
     try {
       const finalTags = [...tags];
@@ -176,6 +213,7 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
       autoTagsRef.current = [];
       setTagInput('');
       setNote('');
+      await saveRelatedItems(item);
       onSaved?.(item);
       onClose();
     } catch (e) {
@@ -212,6 +250,15 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
           className="flex-1 w-full relative"
         >
           <ModalCloseButton onPress={handleClose} disabled={saving} />
+          {shareProgress && (
+            <Text
+              accessibilityLiveRegion="polite"
+              className="absolute left-24 right-24 text-center font-sans text-sm text-gray9"
+              style={{ top: insets.top + 12 }}
+            >
+              {shareProgress}
+            </Text>
+          )}
           <ModalSaveButton>
             <Button
               size="small"
@@ -221,11 +268,11 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -239,8 +286,8 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
             showsVerticalScrollIndicator={false}
           >
             {/* Header */}
-            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48 border-b border-theme-raised">
-              <View className="w-20 h-24 bg-theme-foreground border border-theme-raised rounded-sm shadow-md overflow-hidden items-center justify-center">
+            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48 border-b border-gray4">
+              <View className="w-20 h-24 bg-gray13 border border-gray4 rounded-sm shadow-md overflow-hidden items-center justify-center">
                 {pdfAsset?.uri ? (
                   <PdfPreview uri={pdfAsset.uri} />
                 ) : (
@@ -249,33 +296,30 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
               </View>
 
               <View className="flex-1 gap-2">
-                <Text className="font-sans-semibold text-2xl text-theme-foreground">
+                <Text className="font-sans-semibold text-2xl text-gray13">
                   <LocalizedText>Add a new PDF</LocalizedText>
                 </Text>
-                <Text
-                  className="font-sans text-base text-theme-secondary leading-relaxed"
-                  numberOfLines={2}
-                >
+                <Text className="font-sans text-base text-gray9 leading-relaxed" numberOfLines={2}>
                   {pdfAsset?.fileName || translate('PDF Document')}
                 </Text>
               </View>
             </View>
 
             {/* Title Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-theme-raised">
-              <Type size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+              <Type size={20} color={themeColors.gray10} />
 
               <TextInput
                 ref={titleInputRef}
                 value={title}
                 onChangeText={setTitle}
                 placeholder={translate('Add a title to this PDF')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 returnKeyType="next"
                 onSubmitEditing={() => {
                   tagsInputRef.current?.focus();
                 }}
-                className="w-full font-sans text-xl text-theme-foreground leading-tight"
+                className="w-full font-sans text-xl text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
               />
@@ -283,7 +327,8 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
 
             {/* Tags section */}
             <TagsBox
-              containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
+              generationStatus={tagStatus}
+              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}
@@ -295,6 +340,7 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
                 noteInputRef.current?.focus();
               }}
               onRemoveTag={(removed) => {
+                rememberRemovedTag(removed);
                 autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
               }}
             />
@@ -302,8 +348,8 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
             {/* Notes section */}
             <View className="flex-1 py-6 px-8 gap-4">
               <View className="flex-row items-center gap-2">
-                <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Note</LocalizedText>
                 </Text>
               </View>
@@ -314,19 +360,23 @@ export function NewPdfModal({ visible, pdfAsset, onClose, onDismiss, onSaved }: 
                   value={note}
                   onChangeText={setNote}
                   placeholder={translate('Add a text note to this PDF...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   multiline
                   textAlignVertical="top"
-                  className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[96px]"
+                  className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
                   style={styles.borderlessInput}
                   underlineColorAndroid="transparent"
                 />
               </Pressable>
             </View>
+            {relatedSection}
           </ScrollView>
+          {relatedPicker}
 
           {/* Action buttons at the bottom */}
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom} />
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom}>
+            {relatedAction}
+          </ActionFooter>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -338,7 +388,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,

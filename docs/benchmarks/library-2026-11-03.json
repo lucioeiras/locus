@@ -1,0 +1,112 @@
+{
+  "before": {
+    "label": "before",
+    "environment": {
+      "runtime": "1.3.13",
+      "platform": "darwin",
+      "arch": "arm64",
+      "cpu": "Apple M1",
+      "sqlite": "bun:sqlite",
+      "filesystem": "node:fs adapter"
+    },
+    "volumes": [
+      {
+        "count": 100,
+        "coldMs": 13.226875000000007,
+        "warmMs": 3.2062080000000037,
+        "searchMeanMs": 0.4782252000000085,
+        "searchMaxMs": 0.739875000000012,
+        "importMs": 3.196291000000002,
+        "peakConcurrentReads": 101,
+        "eventLoopMaxLagMs": 5.136790999999988,
+        "sampledRssMiB": 56.953125,
+        "validItems": 100,
+        "invalidFiles": 1,
+        "pendingDownloads": 1
+      },
+      {
+        "count": 1000,
+        "coldMs": 57.39812499999999,
+        "warmMs": 20.707416000000023,
+        "searchMeanMs": 6.166041799999993,
+        "searchMaxMs": 9.667666999999994,
+        "importMs": 18.136875000000032,
+        "peakConcurrentReads": 1001,
+        "eventLoopMaxLagMs": 56.546249999999986,
+        "sampledRssMiB": 115.484375,
+        "validItems": 1000,
+        "invalidFiles": 1,
+        "pendingDownloads": 1
+      },
+      {
+        "count": 10000,
+        "coldMs": 541.5034580000001,
+        "warmMs": 227.36241699999982,
+        "searchMeanMs": 60.59794980000006,
+        "searchMaxMs": 70.34662500000013,
+        "importMs": 195.24049999999988,
+        "peakConcurrentReads": 10001,
+        "eventLoopMaxLagMs": 648.729583,
+        "sampledRssMiB": 406.546875,
+        "validItems": 10000,
+        "invalidFiles": 1,
+        "pendingDownloads": 1
+      }
+    ]
+  },
+  "after": {
+    "label": "after",
+    "environment": {
+      "runtime": "1.3.13",
+      "platform": "darwin",
+      "arch": "arm64",
+      "cpu": "Apple M1",
+      "sqlite": "bun:sqlite",
+      "filesystem": "node:fs adapter"
+    },
+    "volumes": [
+      {
+        "count": 100,
+        "coldMs": 20.310750000000013,
+        "warmMs": 2.4549590000000023,
+        "searchMeanMs": 0.2001335999999924,
+        "searchMaxMs": 0.4339589999999873,
+        "importMs": 2.813083000000006,
+        "peakConcurrentReads": 8,
+        "eventLoopMaxLagMs": 4.429999999999978,
+        "sampledRssMiB": 56.125,
+        "validItems": 100,
+        "invalidFiles": 1,
+        "pendingDownloads": 1
+      },
+      {
+        "count": 1000,
+        "coldMs": 56.976207999999986,
+        "warmMs": 16.33683400000001,
+        "searchMeanMs": 1.3339001999999938,
+        "searchMaxMs": 4.434041000000036,
+        "importMs": 19.06316700000002,
+        "peakConcurrentReads": 8,
+        "eventLoopMaxLagMs": 34.704791,
+        "sampledRssMiB": 90.15625,
+        "validItems": 1000,
+        "invalidFiles": 1,
+        "pendingDownloads": 1
+      },
+      {
+        "count": 10000,
+        "coldMs": 522.2318329999998,
+        "warmMs": 193.426958,
+        "searchMeanMs": 19.901933600000028,
+        "searchMaxMs": 51.61358400000017,
+        "importMs": 178.14416700000038,
+        "peakConcurrentReads": 8,
+        "eventLoopMaxLagMs": 274.825333,
+        "sampledRssMiB": 328.921875,
+        "validItems": 10000,
+        "invalidFiles": 1,
+        "pendingDownloads": 1
+      }
+    ]
+  }
+}

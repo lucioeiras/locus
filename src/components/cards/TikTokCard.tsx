@@ -50,8 +50,8 @@ export function TikTokCard({
         <Text
           className={
             compact
-              ? 'font-sans-medium text-lg leading-6 text-theme-foreground'
-              : 'font-sans-medium text-lg leading-[1.6] text-theme-foreground'
+              ? 'font-sans-medium text-lg leading-6 text-gray13'
+              : 'font-sans-medium text-lg leading-[1.6] text-gray13'
           }
           numberOfLines={compact ? 2 : 3}
         >

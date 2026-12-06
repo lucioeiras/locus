@@ -11,6 +11,7 @@ import type { SlashCommand } from '@/lib/noteEditor/slashCommands';
 import type { NoteEditorEngine } from '@/lib/noteEditor/engine';
 import type { EditorRequest, EditorResult } from '@/lib/noteEditor/bridge';
 import type { PickedImageAsset } from '@/lib/library/storage';
+import type { ThemeColors } from '@/lib/theme';
 import '@milkdown/crepe/theme/common/prosemirror.css';
 import '@milkdown/crepe/theme/common/reset.css';
 import '@milkdown/crepe/theme/common/cursor.css';
@@ -44,18 +45,8 @@ export type NoteEditorDOMProps = {
   dom?: DOMProps;
   value: string;
   request: EditorRequest | null;
-  colors: {
-    background: string;
-    surface: string;
-    foreground: string;
-    muted: string;
-    border: string;
-    link: string;
-    strong: string;
-    secondary: string;
-    bright: string;
-    inverse: string;
-  };
+  colors: ThemeColors;
+  placeholderTextColor: string;
   placeholder: string;
   blockLabels: BlockControlLabels;
   slashCommands: SlashCommand[];
@@ -209,16 +200,16 @@ export default function NoteEditorDOM({ ref, ...props }: NoteEditorDOMProps) {
       style={
         {
           ...NOTE_EDITOR_TYPOGRAPHY,
-          '--note-strong': colors.strong,
-          '--note-secondary': colors.secondary,
-          '--note-bright': colors.bright,
-          '--note-inverse': colors.inverse,
-          '--note-background': colors.background,
-          '--note-surface': colors.surface,
-          '--note-foreground': colors.foreground,
-          '--note-muted': colors.muted,
-          '--note-border': colors.border,
-          '--note-link': colors.link,
+          '--note-gray1': colors.gray1,
+          '--note-gray2': colors.gray2,
+          '--note-gray3': colors.gray3,
+          '--note-gray6': colors.gray6,
+          '--note-gray7': props.placeholderTextColor,
+          '--note-gray9': colors.gray9,
+          '--note-gray11': colors.gray11,
+          '--note-gray12': colors.gray12,
+          '--note-gray13': colors.gray13,
+          '--note-blue1': colors.blue1,
         } as React.CSSProperties
       }
     >

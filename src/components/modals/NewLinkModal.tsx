@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Check, LinkIcon, SquarePen, Type, X } from 'lucide-react-native';
@@ -21,15 +22,17 @@ import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { type ResolvedMetadata, resolveUrlMetadata } from '@/lib/library/metadata';
 import type { LinkUploadItem } from '@/lib/library/storage';
-import { generateAutoTags, generateAutoTagsAsync } from '@/lib/tags/autoTags';
+import { generateAutoTags } from '@/lib/tags/autoTags';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
 type NewLinkModalProps = {
   visible: boolean;
+  shareProgress?: string;
   initialUrl?: string;
   initialTitle?: string;
   onClose: () => void;
@@ -39,6 +42,7 @@ type NewLinkModalProps = {
 
 export function NewLinkModal({
   visible,
+  shareProgress,
   initialUrl,
   initialTitle,
   onClose,
@@ -48,7 +52,9 @@ export function NewLinkModal({
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
-  const { addLinkItem, getTags } = useLibrary();
+  const { addLinkItem, getTags } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } =
+    useNewRelatedCards(visible);
   const insets = useSafeAreaInsets();
   const inputRef = useRef<TextInput>(null);
   const titleInputRef = useRef<TextInput>(null);
@@ -63,36 +69,51 @@ export function NewLinkModal({
   const [saving, setSaving] = useState(false);
   const [resolvedMetadata, setResolvedMetadata] = useState<ResolvedMetadata | null>(null);
   const lastFetchedUrlRef = useRef<string>('');
+  const resolvedInputUrlRef = useRef('');
   const [autoTags, setAutoTags] = useState<string[]>([]);
   const autoTagsRef = useRef<string[]>([]);
+
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([url, title, note]));
 
   const existingTags = useMemo(
     () => (visible ? getTags().map((t) => t.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const prevAutoTags = autoTagsRef.current;
-    const combinedAutoTags = [...prevAutoTags];
-    for (const t of newAutoTags) {
-      if (!combinedAutoTags.includes(t)) {
-        combinedAutoTags.push(t);
-      }
-    }
-    autoTagsRef.current = combinedAutoTags;
-    setAutoTags(combinedAutoTags);
-
-    setTags((prev) => {
-      const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
-      const merged = [...manualTags];
-      for (const t of combinedAutoTags) {
-        if (!merged.includes(t)) {
-          merged.push(t);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const prevAutoTags = autoTagsRef.current;
+      const combinedAutoTags = [...prevAutoTags];
+      for (const t of newAutoTags) {
+        if (!combinedAutoTags.includes(t)) {
+          combinedAutoTags.push(t);
         }
       }
-      return merged;
-    });
-  }, []);
+      if (combinedAutoTags.length === prevAutoTags.length) return;
+      autoTagsRef.current = combinedAutoTags;
+      setAutoTags(combinedAutoTags);
+
+      setTags((prev) => {
+        const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
+        const merged = [...manualTags];
+        for (const t of combinedAutoTags) {
+          if (!merged.includes(t)) {
+            merged.push(t);
+          }
+        }
+        return merged;
+      });
+    },
+    [filterRemoved]
+  );
 
   const clearAutoTags = useCallback(() => {
     const tagsToRemove = [...autoTagsRef.current];
@@ -105,6 +126,7 @@ export function NewLinkModal({
     setUrl(newUrl);
     if (!newUrl.trim()) {
       setResolvedMetadata(null);
+      resolvedInputUrlRef.current = '';
       lastFetchedUrlRef.current = '';
       clearAutoTags();
       return;
@@ -139,67 +161,70 @@ export function NewLinkModal({
   const handleClearUrl = () => {
     setUrl('');
     setResolvedMetadata(null);
+    resolvedInputUrlRef.current = '';
     lastFetchedUrlRef.current = '';
     clearAutoTags();
     inputRef.current?.focus();
   };
 
   useEffect(() => {
+    if (!visible) return;
     let targetUrl = url.trim();
-    if (!targetUrl) {
-      return;
-    }
-
-    if (!/^https?:\/\//i.test(targetUrl)) {
-      targetUrl = `https://${targetUrl}`;
-    }
-
+    if (!targetUrl) return;
+    if (!/^https?:\/\//i.test(targetUrl)) targetUrl = `https://${targetUrl}`;
     try {
       const parsed = new URL(targetUrl);
-      if (!parsed.hostname.includes('.') || parsed.hostname.length < 4) {
-        return;
-      }
+      if (!parsed.hostname.includes('.') || parsed.hostname.length < 4) return;
     } catch {
       return;
     }
-
-    if (targetUrl === lastFetchedUrlRef.current) return;
-
+    if (targetUrl === resolvedInputUrlRef.current) return;
+    let active = true;
     const timer = setTimeout(async () => {
       lastFetchedUrlRef.current = targetUrl;
       try {
         const meta = await resolveUrlMetadata(targetUrl);
-        if (lastFetchedUrlRef.current !== targetUrl) return;
+        if (!active) return;
+        resolvedInputUrlRef.current = targetUrl;
         setResolvedMetadata(meta);
-
-        const title = 'title' in meta ? meta.title : 'siteTitle' in meta ? meta.siteTitle : '';
-        const text = 'text' in meta ? meta.text : 'description' in meta ? meta.description : '';
-        const origin = 'origin' in meta ? meta.origin : undefined;
-        const author = 'author' in meta ? meta.author : undefined;
-        const subreddit = 'subreddit' in meta ? meta.subreddit : undefined;
-
-        const auto = await generateAutoTagsAsync({
-          title,
-          text,
-          note: note.trim() || undefined,
-          url: meta.url,
-          origin,
-          author,
-          subreddit,
-          type: meta.type,
-          existingTags,
-        });
-
-        if (lastFetchedUrlRef.current !== targetUrl) return;
-
-        updateAutoTags(auto);
-      } catch (e) {
-        console.warn('Failed to pre-fetch metadata:', e);
+      } catch {
+        // Metadata is optional; keep the user's local content usable.
       }
     }, 400);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [url, visible]);
 
-    return () => clearTimeout(timer);
-  }, [url, existingTags, note, updateAutoTags]);
+  useEffect(() => {
+    if (!visible || saving || !resolvedMetadata) return;
+    const targetUrl = /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
+    if (targetUrl !== resolvedInputUrlRef.current) return;
+    const meta = resolvedMetadata;
+    void generateSessionTags({
+      title:
+        title.trim() || ('title' in meta ? meta.title : 'siteTitle' in meta ? meta.siteTitle : ''),
+      text: 'text' in meta ? meta.text : 'description' in meta ? meta.description : '',
+      note: note.trim() || undefined,
+      url: meta.url,
+      origin: 'origin' in meta ? meta.origin : undefined,
+      author: 'author' in meta ? meta.author : undefined,
+      subreddit: 'subreddit' in meta ? meta.subreddit : undefined,
+      type: meta.type,
+      existingTags,
+    }).then(updateAutoTags);
+  }, [
+    visible,
+    saving,
+    url,
+    title,
+    note,
+    resolvedMetadata,
+    existingTags,
+    generateSessionTags,
+    updateAutoTags,
+  ]);
 
   useEffect(() => {
     if (visible) {
@@ -212,6 +237,7 @@ export function NewLinkModal({
 
   const handleClose = () => {
     if (saving) return;
+    cancelTagGeneration();
     setUrl('');
     setTitle('');
     setTags([]);
@@ -220,6 +246,7 @@ export function NewLinkModal({
     setTagInput('');
     setNote('');
     setResolvedMetadata(null);
+    resolvedInputUrlRef.current = '';
     lastFetchedUrlRef.current = '';
     onClose();
   };
@@ -232,6 +259,7 @@ export function NewLinkModal({
       targetUrl = `https://${targetUrl}`;
     }
 
+    cancelTagGeneration();
     setSaving(true);
     try {
       const finalTags = [...tags];
@@ -256,7 +284,9 @@ export function NewLinkModal({
       setTagInput('');
       setNote('');
       setResolvedMetadata(null);
+      resolvedInputUrlRef.current = '';
       lastFetchedUrlRef.current = '';
+      await saveRelatedItems(item);
       onSaved?.(item);
       onClose();
     } catch (e) {
@@ -289,6 +319,15 @@ export function NewLinkModal({
           className="flex-1 w-full relative"
         >
           <ModalCloseButton onPress={handleClose} disabled={saving} />
+          {shareProgress && (
+            <Text
+              accessibilityLiveRegion="polite"
+              className="absolute left-24 right-24 text-center font-sans text-sm text-gray9"
+              style={{ top: insets.top + 12 }}
+            >
+              {shareProgress}
+            </Text>
+          )}
           <ModalSaveButton>
             <Button
               size="small"
@@ -298,11 +337,11 @@ export function NewLinkModal({
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -317,10 +356,10 @@ export function NewLinkModal({
           >
             {/* Header */}
             <View className="gap-3 px-8 py-8 pt-0">
-              <Text className="font-sans-semibold text-2xl text-theme-foreground">
+              <Text className="font-sans-semibold text-2xl text-gray13">
                 <LocalizedText>Add a new link</LocalizedText>
               </Text>
-              <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+              <Text className="font-sans text-base text-gray9 leading-relaxed">
                 <LocalizedText>
                   You can add any link, but YouTube videos, Tweets, Reddit posts, and articles have
                   special views.
@@ -329,15 +368,15 @@ export function NewLinkModal({
             </View>
 
             {/* Link Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-theme-raised">
-              <LinkIcon size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+              <LinkIcon size={20} color={themeColors.gray10} />
 
               <TextInput
                 ref={inputRef}
                 value={url}
                 onChangeText={handleUrlChange}
                 placeholder={translate('Type or paste your link here')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="url"
@@ -345,7 +384,7 @@ export function NewLinkModal({
                 onSubmitEditing={() => {
                   titleInputRef.current?.focus();
                 }}
-                className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                className="flex-1 font-sans text-xl text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
                 clearButtonMode="never"
@@ -355,29 +394,29 @@ export function NewLinkModal({
                 <Pressable
                   onPress={handleClearUrl}
                   hitSlop={10}
-                  className="p-1.5 rounded-full bg-theme-raised items-center justify-center active:opacity-70"
+                  className="p-1.5 rounded-full bg-gray4 items-center justify-center active:opacity-70"
                   accessibilityRole="button"
                   accessibilityLabel={translate('Clear link')}
                 >
-                  <X size={12} color={themeColors.heading} strokeWidth={2} />
+                  <X size={12} color={themeColors.gray11} strokeWidth={2} />
                 </Pressable>
               )}
             </View>
 
             {/* Title Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-theme-raised">
-              <Type size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+              <Type size={20} color={themeColors.gray10} />
               <TextInput
                 ref={titleInputRef}
                 value={title}
                 onChangeText={setTitle}
                 placeholder={translate('Add a title here...')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 returnKeyType="next"
                 onSubmitEditing={() => {
                   tagsInputRef.current?.focus();
                 }}
-                className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                className="flex-1 font-sans text-xl text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
               />
@@ -385,7 +424,8 @@ export function NewLinkModal({
 
             {/* Tags section */}
             <TagsBox
-              containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
+              generationStatus={tagStatus}
+              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}
@@ -397,6 +437,7 @@ export function NewLinkModal({
                 noteInputRef.current?.focus();
               }}
               onRemoveTag={(removed) => {
+                rememberRemovedTag(removed);
                 autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
               }}
             />
@@ -404,8 +445,8 @@ export function NewLinkModal({
             {/* Notes section */}
             <View className="flex-1 py-6 px-8 gap-4">
               <View className="flex-row items-center gap-2">
-                <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Note</LocalizedText>
                 </Text>
               </View>
@@ -416,19 +457,23 @@ export function NewLinkModal({
                   value={note}
                   onChangeText={setNote}
                   placeholder={translate('Add a text note to this link...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   multiline
                   textAlignVertical="top"
-                  className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[96px]"
+                  className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
                   style={styles.borderlessInput}
                   underlineColorAndroid="transparent"
                 />
               </Pressable>
             </View>
+            {relatedSection}
           </ScrollView>
+          {relatedPicker}
 
           {/* Action buttons at the bottom */}
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom} />
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom}>
+            {relatedAction}
+          </ActionFooter>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -440,7 +485,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,

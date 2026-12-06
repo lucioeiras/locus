@@ -1,8 +1,13 @@
+import { assertRequestActive } from '@/lib/cancellation';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 
-import { parseItem } from './parse';
-import { TRACKABLE_TYPES } from './activity';
+import { LEGACY_TRACKING_FIELDS, parseItem, stripLegacySeasonFields } from './parse';
+import { coordinateLibraryOperation } from './operations';
+import { mapLimited, mapSettledLimited } from './concurrency';
+import { createReloadCoordinator } from './reloads';
+import { parseArticleMarkdown, serializeArticleMarkdown } from './articleMarkdown';
+import { articleContentId, articleSummaryText } from './articleSummary';
 import { normalizeRelatedIds } from './related';
 import { parseAudioWaveform } from './audioWaveform';
 import { isQuoteText } from './quotes';
@@ -100,6 +105,17 @@ export function getLibraryDirectory(source: LibrarySource): Directory {
 
 export function getSourceId(source: LibrarySource): string {
   return source.kind === 'local' ? 'local' : source.uri;
+}
+
+function getLibraryOperationKey(source: LibrarySource): string {
+  return getLibraryDirectory(source).uri.replace(/\/+$/, '');
+}
+
+function queuedLibraryOperation<Args extends unknown[], Result>(
+  work: (source: LibrarySource, ...args: Args) => Promise<Result>
+) {
+  return (source: LibrarySource, ...args: Args): Promise<Result> =>
+    coordinateLibraryOperation(getLibraryOperationKey(source), () => work(source, ...args));
 }
 
 const STORAGE_KEY = 'locus:librarySource';
@@ -322,7 +338,15 @@ export type LoadResult = {
  * Only files that are newly added or whose modification time changed are read from disk.
  * Unchanged files are served instantaneously from SQLite.
  */
-export async function loadLibrary(source: LibrarySource): Promise<LoadResult> {
+const requestLibraryLoad = createReloadCoordinator<LoadResult>();
+
+export function loadLibrary(source: LibrarySource): Promise<LoadResult> {
+  return requestLibraryLoad(getSourceId(source), () =>
+    coordinateLibraryOperation(getLibraryOperationKey(source), () => loadLibraryUnqueued(source))
+  );
+}
+
+async function loadLibraryUnqueued(source: LibrarySource): Promise<LoadResult> {
   const root = getLibraryDirectory(source);
   const sourceId = getSourceId(source);
 
@@ -394,13 +418,10 @@ export async function loadLibrary(source: LibrarySource): Promise<LoadResult> {
   // Read only changed / new files from disk
   const issues: LoadIssue[] = [];
   if (filesToRead.length > 0) {
-    const readResults = await Promise.allSettled(
-      filesToRead.map(async ({ file, id, mtime }) => {
-        const rawJson = await file.text();
-        const parsed = parseItem(JSON.parse(rawJson));
-        return { id, mtime, rawJson, item: parsed };
-      })
-    );
+    const readResults = await mapSettledLimited(filesToRead, async ({ file, id, mtime }) => {
+      const rawJson = await file.text();
+      return { id, mtime, rawJson, item: parseItem(JSON.parse(rawJson)) };
+    });
 
     const entriesToUpsert: {
       id: string;
@@ -432,7 +453,51 @@ export async function loadLibrary(source: LibrarySource): Promise<LoadResult> {
   }
 
   // Resolve image references relative to this library's root
-  const items = cachedItems.map((item) => resolveImages(item, root));
+  const articleMigrations: { id: string; mtime: number; rawJson: string; item: LibraryItem }[] = [];
+  const items = await mapLimited(cachedItems, async (item) => {
+    if (item.type === 'article' && item.readingContent?.length && !item.readingContentFile) {
+      try {
+        const jsonFile = new File(root, `${item.id}.json`);
+        if (jsonFile.exists) {
+          const raw = JSON.parse(await jsonFile.text());
+          const markdownFile = new File(root, `${item.id}.md`);
+          markdownFile.create({ intermediates: true, overwrite: true });
+          markdownFile.write(serializeArticleMarkdown(item.readingContent));
+          const migratedRaw = {
+            ...raw,
+            readingContentFile: `${item.id}.md`,
+            readingContentVersion: 2,
+          };
+          delete migratedRaw.readingContent;
+          const rawJson = JSON.stringify(migratedRaw, null, 2);
+          jsonFile.write(rawJson);
+          item.readingContentFile = `${item.id}.md`;
+          item.readingContentVersion = 2;
+          articleMigrations.push({
+            id: item.id,
+            mtime: jsonFile.lastModified ?? Date.now(),
+            rawJson,
+            item,
+          });
+        }
+      } catch {
+        // Keep the cached extracted content usable if companion-file migration fails.
+      }
+    }
+    if (item.type === 'article' && item.readingContentFile) {
+      try {
+        const markdownFile = new File(root, item.readingContentFile);
+        if (markdownFile.exists) {
+          item.readingContent = parseArticleMarkdown(await markdownFile.text());
+          item.readingContentVersion ??= 2;
+        }
+      } catch {
+        // Leave the item usable; the reader can retry fetching the article if needed.
+      }
+    }
+    return resolveImages(item, root);
+  });
+  upsertCachedItems(sourceId, articleMigrations);
 
   return { items, issues, pendingDownloads };
 }
@@ -545,7 +610,7 @@ export type PickedAudioAsset = {
   waveform?: number[];
 };
 
-export async function addAudioToLibrary(
+export const addAudioToLibrary = queuedLibraryOperation(async function addAudioToLibrary(
   source: LibrarySource,
   asset: PickedAudioAsset,
   options?: { title?: string; note?: string; tags?: string[]; autoTags?: string[] }
@@ -596,7 +661,7 @@ export async function addAudioToLibrary(
     { id, mtime: jsonFile.lastModified ?? Date.now(), rawJson: jsonText, item },
   ]);
   return item;
-}
+});
 
 export type PickedVideoAsset = { uri: string; fileName?: string | null; fileSize?: number | null };
 
@@ -607,7 +672,7 @@ export type AddVideoOptions = {
   autoTags?: string[];
 };
 
-export async function addVideoToLibrary(
+export const addVideoToLibrary = queuedLibraryOperation(async function addVideoToLibrary(
   source: LibrarySource,
   asset: PickedVideoAsset,
   options?: AddVideoOptions
@@ -660,7 +725,7 @@ export async function addVideoToLibrary(
   const mtime = jsonFile.lastModified ?? Date.now();
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
   return item;
-}
+});
 
 export function generateId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -687,7 +752,7 @@ export type AddImageOptions = {
  * Copies a picked image into the library's `images/` folder and writes the
  * corresponding `<id>.json` metadata file to the root of the library.
  */
-export async function addImageToLibrary(
+export const addImageToLibrary = queuedLibraryOperation(async function addImageToLibrary(
   source: LibrarySource,
   asset: PickedImageAsset | PickedImageAsset[],
   options?: AddImageOptions
@@ -788,7 +853,7 @@ export async function addImageToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
 export type PickedPdfAsset = {
   uri: string;
@@ -808,7 +873,7 @@ export type AddPdfOptions = {
  * Copies a picked PDF into the library's `pdfs/` folder and writes the
  * corresponding `<id>.json` metadata file to the root of the library.
  */
-export async function addPdfToLibrary(
+export const addPdfToLibrary = queuedLibraryOperation(async function addPdfToLibrary(
   source: LibrarySource,
   asset: PickedPdfAsset,
   options?: AddPdfOptions
@@ -892,13 +957,13 @@ export async function addPdfToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
 /**
  * Creates a note or quote item file in the root of the library folder.
  * Automatically verifies if the text is a quote (starts and ends with ") or a note.
  */
-export async function addTextItemToLibrary(
+export const addTextItemToLibrary = queuedLibraryOperation(async function addTextItemToLibrary(
   source: LibrarySource,
   rawText: string,
   title?: string,
@@ -959,7 +1024,7 @@ export async function addTextItemToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
 export type LinkUploadItem =
   LinkItem | ArticleItem | YouTubeItem | TikTokItem | RedditItem | TweetItem;
@@ -968,7 +1033,7 @@ export type LinkUploadItem =
  * Loads metadata for the given URL and saves it as a link, youtube, reddit,
  * tweet, or article .json item file in the root of the library folder.
  */
-export async function addLinkItemToLibrary(
+export const addLinkItemToLibrary = queuedLibraryOperation(async function addLinkItemToLibrary(
   source: LibrarySource,
   url: string,
   options?: {
@@ -995,7 +1060,6 @@ export async function addLinkItemToLibrary(
         id,
         version: SCHEMA_VERSION,
         type: 'youtube',
-        progressStatus: 'want',
         url: metadata.url,
         title: metadata.title,
         thumbnail: metadata.thumbnail,
@@ -1050,7 +1114,6 @@ export async function addLinkItemToLibrary(
         id,
         version: SCHEMA_VERSION,
         type: 'article',
-        progressStatus: 'want',
         url: metadata.url,
         title: metadata.title,
         origin: metadata.origin,
@@ -1104,9 +1167,9 @@ export async function addLinkItemToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
-export async function addBookItemToLibrary(
+export const addBookItemToLibrary = queuedLibraryOperation(async function addBookItemToLibrary(
   source: LibrarySource,
   book: {
     isbn: string;
@@ -1138,7 +1201,6 @@ export async function addBookItemToLibrary(
     id,
     version: SCHEMA_VERSION,
     type: 'book',
-    progressStatus: 'want',
     isbn: book.isbn,
     title: book.title,
     authors: book.authors,
@@ -1172,9 +1234,9 @@ export async function addBookItemToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
-export async function addMusicItemToLibrary(
+export const addMusicItemToLibrary = queuedLibraryOperation(async function addMusicItemToLibrary(
   source: LibrarySource,
   music: {
     musicKind: 'song' | 'album';
@@ -1237,7 +1299,7 @@ export async function addMusicItemToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
 export type AddMovieOptions = {
   tmdbId: number;
@@ -1255,7 +1317,7 @@ export type AddMovieOptions = {
   cast?: MovieItem['cast'];
 };
 
-export async function addMovieItemToLibrary(
+export const addMovieItemToLibrary = queuedLibraryOperation(async function addMovieItemToLibrary(
   source: LibrarySource,
   movie: AddMovieOptions,
   options?: {
@@ -1276,7 +1338,6 @@ export async function addMovieItemToLibrary(
     id,
     version: SCHEMA_VERSION,
     type: 'movie',
-    progressStatus: 'want',
     tmdbId: movie.tmdbId,
     title: movie.title.trim(),
     poster: movie.poster,
@@ -1311,7 +1372,7 @@ export async function addMovieItemToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
 export type AddTvShowOptions = Pick<TvShowItem, 'tmdbId' | 'title' | 'poster' | 'seasons'> &
   Partial<
@@ -1327,7 +1388,7 @@ export type AddTvShowOptions = Pick<TvShowItem, 'tmdbId' | 'title' | 'poster' | 
     >
   >;
 
-export async function addTvShowItemToLibrary(
+export const addTvShowItemToLibrary = queuedLibraryOperation(async function addTvShowItemToLibrary(
   source: LibrarySource,
   show: AddTvShowOptions,
   options?: { tags?: string[]; autoTags?: string[]; note?: string }
@@ -1340,11 +1401,10 @@ export async function addTvShowItemToLibrary(
     id,
     version: SCHEMA_VERSION,
     type: 'tvshow',
-    progressStatus: 'want',
     tmdbId: show.tmdbId,
     title: show.title.trim(),
     poster: show.poster,
-    seasons: show.seasons.map((season) => ({ ...season, progressStatus: 'want' as const })),
+    seasons: show.seasons.map(stripLegacySeasonFields),
     ...(show.originalTitle ? { originalTitle: show.originalTitle } : {}),
     ...(show.backdrop ? { backdrop: show.backdrop } : {}),
     ...(show.firstAirDate ? { firstAirDate: show.firstAirDate } : {}),
@@ -1364,7 +1424,7 @@ export async function addTvShowItemToLibrary(
   const mtime = jsonFile.lastModified ?? Date.now();
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: JSON.stringify(item), item }]);
   return item;
-}
+});
 
 export type AddGameOptions = {
   rawgId?: number;
@@ -1383,7 +1443,7 @@ export type AddGameOptions = {
   website?: string;
 };
 
-export async function addGameItemToLibrary(
+export const addGameItemToLibrary = queuedLibraryOperation(async function addGameItemToLibrary(
   source: LibrarySource,
   game: AddGameOptions,
   options?: {
@@ -1404,7 +1464,6 @@ export async function addGameItemToLibrary(
     id,
     version: SCHEMA_VERSION,
     type: 'game',
-    progressStatus: 'want',
     title: game.title.trim(),
     cover: game.cover,
     ...(typeof game.rawgId === 'number' ? { rawgId: game.rawgId } : {}),
@@ -1440,7 +1499,7 @@ export async function addGameItemToLibrary(
   upsertCachedItems(getSourceId(source), [{ id, mtime, rawJson: jsonText, item }]);
 
   return item;
-}
+});
 
 export type DeletedImageBackup = {
   fileName: string;
@@ -1459,6 +1518,10 @@ export type DeletedItemBackup = {
   pdfs?: DeletedPdfBackup[];
   videos?: { fileName: string; bytes: Uint8Array }[];
   audios?: { fileName: string; bytes: Uint8Array }[];
+  readingMarkdown?: string;
+  sourceId?: string;
+  recoveryDirectory?: string;
+  files?: { path: string; uri: string }[];
 };
 
 function extractImageRefsFromItem(item: unknown): string[] {
@@ -1604,408 +1667,316 @@ function getItemPdfFileNames(
  * Deletes multiple cards from the library and returns backups of their JSON contents
  * (and any deleted image/pdf files) so they can be restored if needed.
  */
-export async function deleteItemsFromLibrary(
+export class LibraryRecoveryError extends Error {
+  constructor(
+    message: string,
+    public backups: DeletedItemBackup[],
+    public failedIds: string[]
+  ) {
+    super(message);
+    this.name = 'LibraryRecoveryError';
+  }
+}
+
+/** Copy everything before deleting anything; the undo payload contains paths, not media bytes. */
+export function deleteItemsFromLibrary(
   source: LibrarySource,
   itemIds: string[]
 ): Promise<DeletedItemBackup[]> {
-  const root = getLibraryDirectory(source);
-  if (!root.exists || itemIds.length === 0) return [];
-
-  const idSet = new Set(itemIds);
-  const backups: DeletedItemBackup[] = [];
-  const entries = root.list();
-
-  const jsonFiles: File[] = [];
-  for (const entry of entries) {
-    if (
-      entry instanceof File &&
-      entry.name.toLowerCase().endsWith('.json') &&
-      !entry.name.startsWith('.')
-    ) {
-      jsonFiles.push(entry);
-    }
-  }
-
-  type ParsedEntry = {
-    file: File;
-    text: string;
-    parsed: Record<string, unknown>;
-  };
-
-  const toDelete: ParsedEntry[] = [];
-  const toRetain: ParsedEntry[] = [];
-
-  for (const file of jsonFiles) {
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      if (parsed && typeof parsed.id === 'string') {
-        if (idSet.has(parsed.id)) {
-          toDelete.push({ file, text, parsed });
-        } else {
-          toRetain.push({ file, text, parsed });
-        }
-      }
-    } catch {
-      // ignore JSON parse error
-    }
-  }
-
-  const imagesDir = getImagesDirectory(source);
-  const availableImageFiles: File[] = [];
-  const imageFileByName = new Map<string, File>();
-
-  if (imagesDir.exists) {
-    try {
-      const imgEntries = imagesDir.list();
-      for (const entry of imgEntries) {
-        if (entry instanceof File && !entry.name.startsWith('.')) {
-          availableImageFiles.push(entry);
-          imageFileByName.set(entry.name, entry);
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to list images directory:', e);
-    }
-  }
-
-  const pdfsDir = getPdfsDirectory(source);
-  const availablePdfFiles: File[] = [];
-  const videosDir = getVideosDirectory(source);
-  const audiosDir = getAudiosDirectory(source);
-  const pdfFileByName = new Map<string, File>();
-  const availableVideoFiles: File[] = [];
-  const videoFileByName = new Map<string, File>();
-  const availableAudioFiles: File[] = [];
-  const audioFileByName = new Map<string, File>();
-
-  if (pdfsDir.exists) {
-    try {
-      const pdfEntries = pdfsDir.list();
-      for (const entry of pdfEntries) {
-        if (entry instanceof File && !entry.name.startsWith('.')) {
-          availablePdfFiles.push(entry);
-          pdfFileByName.set(entry.name, entry);
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to list pdfs directory:', e);
-    }
-  }
-
-  if (videosDir.exists) {
-    try {
-      for (const entry of videosDir.list()) {
-        if (entry instanceof File && !entry.name.startsWith('.')) {
-          availableVideoFiles.push(entry);
-          videoFileByName.set(entry.name, entry);
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to list videos directory:', e);
-    }
-  }
-  if (audiosDir.exists) {
-    try {
-      for (const entry of audiosDir.list()) {
-        if (entry instanceof File && !entry.name.startsWith('.')) {
-          availableAudioFiles.push(entry);
-          audioFileByName.set(entry.name, entry);
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to list audios directory:', e);
-    }
-  }
-
-  // Collect file names retained by remaining items so we never delete a file used by another card
-  const retainedImageFileNames = new Set<string>();
-  const retainedPdfFileNames = new Set<string>();
-  const retainedVideoFileNames = new Set<string>();
-  const retainedAudioFileNames = new Set<string>();
-  for (const item of toRetain) {
-    const fileNames = getItemImageFileNames(item.parsed, availableImageFiles, imagesDir.uri);
-    for (const name of fileNames) {
-      retainedImageFileNames.add(name);
-    }
-    const pdfNames = getItemPdfFileNames(item.parsed, availablePdfFiles, pdfsDir.uri);
-    for (const name of pdfNames) {
-      retainedPdfFileNames.add(name);
-    }
-    const videoRef = typeof item.parsed.video === 'string' ? item.parsed.video : '';
-    const videoName = decodeURIComponent(videoRef.split('/').pop() ?? '');
-    if (videoName && availableVideoFiles.some((file) => file.name === videoName))
-      retainedVideoFileNames.add(videoName);
-    const audioRef = typeof item.parsed.audio === 'string' ? item.parsed.audio : '';
-    const audioName = decodeURIComponent(audioRef.split('/').pop() ?? '');
-    if (audioName && availableAudioFiles.some((file) => file.name === audioName))
-      retainedAudioFileNames.add(audioName);
-  }
-
-  // Track already deleted/backed-up files to handle multiple cards referencing the same file
-  const processedImages = new Set<string>();
-  const processedPdfs = new Set<string>();
-  const processedVideos = new Set<string>();
-  const processedAudios = new Set<string>();
-
-  for (const item of toDelete) {
-    const itemImageFileNames = getItemImageFileNames(
-      item.parsed,
-      availableImageFiles,
-      imagesDir.uri
-    );
-    const itemImageBackups: DeletedImageBackup[] = [];
-
-    for (const fileName of itemImageFileNames) {
-      if (retainedImageFileNames.has(fileName)) {
-        // Still referenced by another card that is not being deleted
-        continue;
-      }
-
-      const imageFile = imageFileByName.get(fileName);
-      if (imageFile && imageFile.exists) {
-        // Read image bytes for backup if not already processed
-        if (!processedImages.has(fileName)) {
-          try {
-            const bytes = await imageFile.bytes();
-            itemImageBackups.push({ fileName, bytes });
-          } catch {
-            try {
-              const buffer = await imageFile.arrayBuffer();
-              itemImageBackups.push({ fileName, bytes: new Uint8Array(buffer) });
-            } catch (e) {
-              console.warn(`Failed to read image ${fileName} for backup:`, e);
-            }
-          }
-
-          // Delete the image file from images/
-          try {
-            imageFile.delete();
-          } catch (e) {
-            console.warn(`Failed to delete image file ${fileName}:`, e);
-          }
-
-          processedImages.add(fileName);
-        }
-      }
-    }
-
-    const itemPdfFileNames = getItemPdfFileNames(item.parsed, availablePdfFiles, pdfsDir.uri);
-    const itemPdfBackups: DeletedPdfBackup[] = [];
-
-    for (const fileName of itemPdfFileNames) {
-      if (retainedPdfFileNames.has(fileName)) {
-        continue;
-      }
-
-      const pdfFile = pdfFileByName.get(fileName);
-      if (pdfFile && pdfFile.exists) {
-        if (!processedPdfs.has(fileName)) {
-          try {
-            const bytes = await pdfFile.bytes();
-            itemPdfBackups.push({ fileName, bytes });
-          } catch {
-            try {
-              const buffer = await pdfFile.arrayBuffer();
-              itemPdfBackups.push({ fileName, bytes: new Uint8Array(buffer) });
-            } catch (e) {
-              console.warn(`Failed to read pdf ${fileName} for backup:`, e);
-            }
-          }
-
-          try {
-            pdfFile.delete();
-          } catch (e) {
-            console.warn(`Failed to delete pdf file ${fileName}:`, e);
-          }
-
-          processedPdfs.add(fileName);
-        }
-      }
-    }
-
-    const videoRef = typeof item.parsed.video === 'string' ? item.parsed.video : '';
-    const videoName = decodeURIComponent(videoRef.split('/').pop() ?? '');
-    const videoBackups: { fileName: string; bytes: Uint8Array }[] = [];
-    const videoFile = videoFileByName.get(videoName);
-    if (
-      videoFile &&
-      !retainedVideoFileNames.has(videoName) &&
-      videoFile.exists &&
-      !processedVideos.has(videoName)
-    ) {
-      try {
-        videoBackups.push({ fileName: videoName, bytes: await videoFile.bytes() });
-      } catch {
-        /* keep deletion usable if backup read fails */
-      }
-      try {
-        videoFile.delete();
-      } catch (e) {
-        console.warn(`Failed to delete video file ${videoName}:`, e);
-      }
-      processedVideos.add(videoName);
-    }
-
-    const audioRef = typeof item.parsed.audio === 'string' ? item.parsed.audio : '';
-    const audioName = decodeURIComponent(audioRef.split('/').pop() ?? '');
-    const audioBackups: { fileName: string; bytes: Uint8Array }[] = [];
-    const audioFile = audioFileByName.get(audioName);
-    if (
-      audioFile &&
-      !retainedAudioFileNames.has(audioName) &&
-      audioFile.exists &&
-      !processedAudios.has(audioName)
-    ) {
-      try {
-        audioBackups.push({ fileName: audioName, bytes: await audioFile.bytes() });
-      } catch {
-        /* keep deletion usable if backup read fails */
-      }
-      try {
-        audioFile.delete();
-      } catch (e) {
-        console.warn(`Failed to delete audio file ${audioName}:`, e);
-      }
-      processedAudios.add(audioName);
-    }
-
-    // Delete the card's JSON file
-    try {
-      item.file.delete();
-    } catch (e) {
-      console.warn(`Failed to delete JSON file ${item.file.name}:`, e);
-    }
-
-    backups.push({
-      id: item.parsed.id as string,
-      jsonText: item.text,
-      ...(itemImageBackups.length > 0 ? { images: itemImageBackups } : {}),
-      ...(itemPdfBackups.length > 0 ? { pdfs: itemPdfBackups } : {}),
-      ...(videoBackups.length > 0 ? { videos: videoBackups } : {}),
-      ...(audioBackups.length > 0 ? { audios: audioBackups } : {}),
+  return coordinateLibraryOperation(getLibraryOperationKey(source), async () => {
+    const root = getLibraryDirectory(source);
+    if (!root.exists || !itemIds.length) return [];
+    const selected = new Set(itemIds);
+    const records: { id: string; jsonText: string; paths: Set<string> }[] = [];
+    const directories = [IMAGES_DIR, PDFS_DIR, VIDEOS_DIR, AUDIOS_DIR].map((name) => {
+      const directory = new Directory(root, name);
+      return {
+        name,
+        directory,
+        files: directory.exists
+          ? directory.list().filter((entry): entry is File => entry instanceof File)
+          : [],
+      };
     });
-  }
-
-  // Remove deleted items from SQLite cache
-  removeCachedItems(
-    getSourceId(source),
-    toDelete.map((i) => i.parsed.id as string)
-  );
-
-  return backups;
+    for (const file of root.list()) {
+      if (!(file instanceof File) || file.name.startsWith('.') || !file.name.endsWith('.json'))
+        continue;
+      // Unknown references in an unreadable card must not cause shared media to be removed.
+      const jsonText = await file.text();
+      const raw = JSON.parse(jsonText);
+      if (!raw || typeof raw.id !== 'string' || file.name !== `${raw.id}.json`) {
+        throw new Error('Could not safely inspect every card. No files were deleted.');
+      }
+      const paths = new Set<string>();
+      const markdown = new File(root, `${raw.id}.md`);
+      const text = `${typeof raw.text === 'string' ? raw.text : ''}\n${markdown.exists ? await markdown.text() : ''}`;
+      const imageRefs = [...text.matchAll(/!\[[^\]]*\]\((images\/[^\s)]+)\)/g)].map(
+        (match) => match[1]
+      );
+      const images = directories[0];
+      for (const name of getItemImageFileNames(
+        { ...raw, images: [...(Array.isArray(raw.images) ? raw.images : []), ...imageRefs] },
+        images.files,
+        images.directory.uri
+      )) {
+        if (images.files.some((entry) => entry.name === name)) paths.add(`${IMAGES_DIR}/${name}`);
+      }
+      const pdfs = directories[1];
+      for (const name of getItemPdfFileNames(raw, pdfs.files, pdfs.directory.uri)) {
+        if (pdfs.files.some((entry) => entry.name === name)) paths.add(`${PDFS_DIR}/${name}`);
+      }
+      for (const [field, index] of [
+        ['video', 2],
+        ['audio', 3],
+      ] as const) {
+        const ref = raw[field];
+        if (typeof ref !== 'string' || /^(https?:|data:)/i.test(ref)) continue;
+        const directory = directories[index];
+        for (const entry of directory.files) {
+          if (ref === `${directory.name}/${entry.name}` || ref === entry.uri)
+            paths.add(`${directory.name}/${entry.name}`);
+        }
+      }
+      // Include nested references (article blocks, note images and future card fields).
+      // False positives retain an extra file, which is safer than deleting a shared asset.
+      for (const directory of directories) {
+        for (const asset of directory.files) {
+          const path = `${directory.name}/${asset.name}`;
+          if (jsonText.includes(path) || jsonText.includes(asset.uri) || text.includes(path))
+            paths.add(path);
+        }
+      }
+      if (markdown.exists) paths.add(`${raw.id}.md`);
+      records.push({ id: raw.id, jsonText, paths });
+    }
+    const targets = records.filter((record) => selected.has(record.id));
+    if (!targets.length) return [];
+    const retained = new Set(
+      records.filter((record) => !selected.has(record.id)).flatMap((record) => [...record.paths])
+    );
+    const folder = new Directory(root, '.locus-trash', generateId());
+    folder.create({ intermediates: true, idempotent: true });
+    const copies = new Map<string, string>();
+    const backups: DeletedItemBackup[] = [];
+    // Preparation failure leaves all original files untouched.
+    try {
+      for (const record of targets) {
+        const files: { path: string; uri: string }[] = [];
+        for (const path of record.paths) {
+          let uri = copies.get(path);
+          if (!uri) {
+            const original = new File(root, path);
+            const copy = new File(folder, `asset-${copies.size}`);
+            await original.copy(copy);
+            if (!copy.exists || copy.size !== original.size)
+              throw new Error('Backup copy was incomplete');
+            uri = copy.uri;
+            copies.set(path, uri);
+          }
+          files.push({ path, uri });
+        }
+        backups.push({
+          id: record.id,
+          jsonText: record.jsonText,
+          sourceId: getSourceId(source),
+          recoveryDirectory: folder.uri,
+          files,
+        });
+      }
+      const manifest = new File(folder, 'manifest.json');
+      manifest.create();
+      manifest.write(JSON.stringify({ version: 1, backups }));
+    } catch {
+      try {
+        folder.delete();
+      } catch {
+        /* Originals are intact even if temporary cleanup fails. */
+      }
+      throw new Error('Could not prepare a complete backup. No files were deleted.');
+    }
+    try {
+      for (const record of targets) {
+        const file = new File(root, `${record.id}.json`);
+        if (!file.exists || (await file.text()) !== record.jsonText)
+          throw new Error('Card changed during deletion');
+        file.delete();
+      }
+      for (const path of copies.keys()) {
+        if (!retained.has(path)) new File(root, path).delete();
+      }
+      removeCachedItems(
+        getSourceId(source),
+        targets.map((record) => record.id)
+      );
+      return backups;
+    } catch {
+      try {
+        clearSourceCache(getSourceId(source));
+      } catch {
+        /* The next refresh can retry the cache. */
+      }
+      throw new LibraryRecoveryError(
+        'Some files could not be deleted. Restore the selection to recover all files.',
+        backups,
+        targets.map((record) => record.id)
+      );
+    }
+  });
 }
 
-/**
- * Restores previously deleted items to the library folder from their backup JSON
- * and restores any associated images and pdfs.
- */
-export async function restoreItemsToLibrary(
+export function releaseDeletedItemBackups(
+  source: LibrarySource,
+  backups: DeletedItemBackup[]
+): void {
+  const root = getLibraryDirectory(source);
+  const prefix = new Directory(root, '.locus-trash').uri.replace(/\/$/, '') + '/';
+  for (const uri of new Set(backups.map((backup) => backup.recoveryDirectory))) {
+    const normalized = uri?.replace(/\/+$/, '');
+    if (
+      !normalized ||
+      !normalized.startsWith(prefix) ||
+      normalized.slice(prefix.length).includes('/')
+    )
+      continue;
+    const directory = new Directory(normalized);
+    try {
+      if (directory.exists) directory.delete();
+    } catch {
+      /* Retaining a backup is safer than losing recovery. */
+    }
+  }
+}
+
+export function restoreItemsToLibrary(
   source: LibrarySource,
   backups: DeletedItemBackup[]
 ): Promise<void> {
-  const root = getLibraryDirectory(source);
-  if (!root.exists || backups.length === 0) return;
-
-  const imagesDir = getImagesDirectory(source);
-  const pdfsDir = getPdfsDirectory(source);
-  const videosDir = getVideosDirectory(source);
-  const audiosDir = getAudiosDirectory(source);
-
-  for (const backup of backups) {
-    try {
-      const jsonFile = new File(root, `${backup.id}.json`);
-      if (!jsonFile.exists) {
-        jsonFile.create({ intermediates: true, overwrite: true });
-      }
-      const jsonText = backup.jsonText;
-      jsonFile.write(jsonText);
-
-      // Restore to SQLite cache
+  return coordinateLibraryOperation(getLibraryOperationKey(source), async () => {
+    const root = getLibraryDirectory(source);
+    if (!root.exists) throw new Error('Library directory not found');
+    const failed: DeletedItemBackup[] = [];
+    for (const backup of backups) {
       try {
-        const parsed = parseItem(JSON.parse(jsonText));
-        const mtime =
-          jsonFile.lastModified ??
-          (jsonFile as unknown as { modificationTime?: number }).modificationTime ??
-          Date.now();
+        if (backup.sourceId && backup.sourceId !== getSourceId(source))
+          throw new Error('Wrong library');
+        if (!backup.id || /[\\/\0]/.test(backup.id) || backup.id === '.' || backup.id === '..')
+          throw new Error('Invalid backup');
+        const raw = JSON.parse(backup.jsonText);
+        const parsed = parseItem(raw);
+        if (parsed.id !== backup.id) throw new Error('Invalid backup');
+        const json = new File(root, `${backup.id}.json`);
+        if (json.exists && (await json.text()) !== backup.jsonText)
+          throw new Error('Card changed since deletion');
+        // Media first: a restored JSON must never point at a copy still waiting to be restored.
+        for (const reference of backup.files ?? []) {
+          if (
+            !/^(?:(?:images|pdfs|videos|audios)\/[^/\\]+|[^/\\]+\.md)$/.test(reference.path) ||
+            reference.path.includes('..')
+          )
+            throw new Error('Invalid backup path');
+          const target = new File(root, reference.path);
+          if (target.exists) continue;
+          target.parentDirectory.create({ intermediates: true, idempotent: true });
+          try {
+            const original = new File(reference.uri);
+            await original.copy(target);
+            if (!target.exists || target.size !== original.size)
+              throw new Error('Incomplete restore');
+          } catch (error) {
+            if (target.exists) target.delete();
+            throw error;
+          }
+        }
+        // Support undo payloads created by earlier versions during an active session.
+        for (const [directory, entries] of [
+          [IMAGES_DIR, backup.images],
+          [PDFS_DIR, backup.pdfs],
+          [VIDEOS_DIR, backup.videos],
+          [AUDIOS_DIR, backup.audios],
+        ] as const) {
+          for (const asset of entries ?? []) {
+            if (/[\\/]/.test(asset.fileName)) throw new Error('Invalid backup path');
+            const file = new File(root, directory, asset.fileName);
+            if (!file.exists) {
+              file.parentDirectory.create({ intermediates: true, idempotent: true });
+              file.create();
+              file.write(asset.bytes);
+            }
+          }
+        }
+        const jsonText = backup.jsonText;
+        const readingMarkdown =
+          backup.readingMarkdown ??
+          (parsed.type === 'article' && parsed.readingContent?.length
+            ? serializeArticleMarkdown(parsed.readingContent)
+            : undefined);
+        if (readingMarkdown !== undefined) {
+          const markdown = new File(root, `${backup.id}.md`);
+          if (!markdown.exists) {
+            markdown.create();
+            markdown.write(readingMarkdown);
+          }
+        }
+        if (!json.exists) {
+          try {
+            json.create();
+            json.write(jsonText);
+          } catch (error) {
+            if (json.exists) json.delete();
+            throw error;
+          }
+        }
         upsertCachedItems(getSourceId(source), [
-          { id: backup.id, mtime, rawJson: jsonText, item: parsed },
+          {
+            id: backup.id,
+            mtime: json.lastModified ?? Date.now(),
+            rawJson: jsonText,
+            item: parseItem(raw),
+          },
         ]);
-      } catch (cacheErr) {
-        console.warn(`Failed to cache restored item ${backup.id}:`, cacheErr);
+      } catch {
+        failed.push(backup);
       }
-
-      if (backup.images && backup.images.length > 0) {
-        if (!imagesDir.exists) {
-          imagesDir.create({ intermediates: true, idempotent: true });
-        }
-        for (const img of backup.images) {
-          try {
-            const restoredImageFile = new File(imagesDir, img.fileName);
-            if (!restoredImageFile.exists) {
-              restoredImageFile.create({ intermediates: true, overwrite: true });
-            }
-            restoredImageFile.write(img.bytes);
-          } catch (imgErr) {
-            console.error(`Failed to restore image ${img.fileName}:`, imgErr);
-          }
-        }
-      }
-
-      if (backup.pdfs && backup.pdfs.length > 0) {
-        if (!pdfsDir.exists) {
-          pdfsDir.create({ intermediates: true, idempotent: true });
-        }
-        for (const pdf of backup.pdfs) {
-          try {
-            const restoredPdfFile = new File(pdfsDir, pdf.fileName);
-            if (!restoredPdfFile.exists) {
-              restoredPdfFile.create({ intermediates: true, overwrite: true });
-            }
-            restoredPdfFile.write(pdf.bytes);
-          } catch (pdfErr) {
-            console.error(`Failed to restore pdf ${pdf.fileName}:`, pdfErr);
-          }
-        }
-      }
-
-      if (backup.videos?.length) {
-        if (!videosDir.exists) videosDir.create({ intermediates: true, idempotent: true });
-        for (const video of backup.videos) {
-          const restored = new File(videosDir, video.fileName);
-          if (!restored.exists) restored.create({ intermediates: true, overwrite: true });
-          restored.write(video.bytes);
-        }
-      }
-      if (backup.audios?.length) {
-        if (!audiosDir.exists) audiosDir.create({ intermediates: true, idempotent: true });
-        for (const audio of backup.audios) {
-          const restored = new File(audiosDir, audio.fileName);
-          if (!restored.exists) restored.create({ intermediates: true, overwrite: true });
-          restored.write(audio.bytes);
-        }
-      }
-    } catch (e) {
-      console.error(`Failed to restore item ${backup.id}:`, e);
     }
-  }
+    if (failed.length) {
+      try {
+        clearSourceCache(getSourceId(source));
+      } catch {
+        /* Keep the disk backups for retry. */
+      }
+      throw new LibraryRecoveryError(
+        'Could not restore every card. The remaining backups were kept; try again.',
+        failed,
+        failed.map((backup) => backup.id)
+      );
+    }
+    releaseDeletedItemBackups(source, backups);
+  });
 }
 
 /**
  * Deletes a single card's JSON file and related image from the library folder.
  */
 export async function deleteItemFromLibrary(source: LibrarySource, itemId: string): Promise<void> {
-  await deleteItemsFromLibrary(source, [itemId]);
+  const backups = await deleteItemsFromLibrary(source, [itemId]);
+  releaseDeletedItemBackups(source, backups);
 }
 
 /**
  * Updates an existing card's JSON file in the library folder and returns the resolved item.
  */
-export async function updateItemInLibrary(
+export type ItemUpdateGuard = {
+  signal?: AbortSignal;
+  article?: { url: string; contentId: string };
+};
+
+async function updateItemUnqueued(
   source: LibrarySource,
   itemId: string,
-  updates: Partial<LibraryItem>
+  updates: Partial<LibraryItem>,
+  guard?: ItemUpdateGuard
 ): Promise<LibraryItem> {
+  assertRequestActive(guard?.signal);
   const root = getLibraryDirectory(source);
   if (!root.exists) {
     throw new Error('Library directory not found');
@@ -2019,6 +1990,20 @@ export async function updateItemInLibrary(
   const text = await jsonFile.text();
   const rawItem = JSON.parse(text);
 
+  if (guard?.article) {
+    const parsed = parseItem(rawItem);
+    if (parsed.type !== 'article' || parsed.url !== guard.article.url)
+      throw new Error('Article changed');
+    let blocks = parsed.readingContent;
+    if (parsed.readingContentFile) {
+      const markdown = new File(root, parsed.readingContentFile);
+      blocks = markdown.exists ? parseArticleMarkdown(await markdown.text()) : undefined;
+    }
+    if (articleContentId(articleSummaryText(blocks)) !== guard.article.contentId)
+      throw new Error('Article content changed');
+  }
+  assertRequestActive(guard?.signal);
+
   const now = new Date().toISOString();
   const updatedRaw = {
     ...rawItem,
@@ -2027,17 +2012,32 @@ export async function updateItemInLibrary(
     updatedAt: now,
   };
 
-  if (TRACKABLE_TYPES.includes(rawItem.type)) {
-    if (updatedRaw.progressStatus !== 'completed') delete updatedRaw.completedAt;
-    else if (rawItem.progressStatus !== 'completed') updatedRaw.completedAt = now;
-    else if (rawItem.completedAt !== undefined) updatedRaw.completedAt = rawItem.completedAt;
-    else delete updatedRaw.completedAt;
+  for (const key of LEGACY_TRACKING_FIELDS) delete updatedRaw[key];
+  if (rawItem.type === 'tvshow' && Array.isArray(updatedRaw.seasons)) {
+    updatedRaw.seasons = updatedRaw.seasons.map(stripLegacySeasonFields);
   }
 
   if (rawItem.type === 'note' && typeof updatedRaw.text === 'string') {
     const markdownFile = new File(root, `${itemId}.md`);
     markdownFile.create({ intermediates: true, overwrite: true });
     markdownFile.write(updatedRaw.text);
+  }
+
+  if (rawItem.type === 'article') {
+    const articleUpdates = updates as Partial<ArticleItem>;
+    const readingContent = Array.isArray(articleUpdates.readingContent)
+      ? articleUpdates.readingContent
+      : Array.isArray(updatedRaw.readingContent)
+        ? updatedRaw.readingContent
+        : undefined;
+    if (readingContent?.length) {
+      const markdownFile = new File(root, `${itemId}.md`);
+      markdownFile.create({ intermediates: true, overwrite: true });
+      markdownFile.write(serializeArticleMarkdown(readingContent));
+      updatedRaw.readingContentFile = `${itemId}.md`;
+      updatedRaw.readingContentVersion = articleUpdates.readingContentVersion === 5 ? 5 : 4;
+      delete updatedRaw.readingContent;
+    }
   }
 
   if (
@@ -2098,6 +2098,12 @@ export async function updateItemInLibrary(
   }
 
   const jsonText = JSON.stringify(updatedRaw, null, 2);
+  if (guard) {
+    // Do not overwrite edits or resurrect a card removed while reading its content.
+    if (!jsonFile.exists || (await jsonFile.text()) !== text)
+      throw new Error('Card changed during update');
+    assertRequestActive(guard.signal);
+  }
   jsonFile.write(jsonText);
 
   // Update SQLite cache
@@ -2105,9 +2111,17 @@ export async function updateItemInLibrary(
     jsonFile.lastModified ??
     (jsonFile as unknown as { modificationTime?: number }).modificationTime ??
     Date.now();
-  const resolvedItem = resolveImages(parseItem(updatedRaw), root);
+  const parsedItem = parseItem(updatedRaw);
+  if (parsedItem.type === 'article' && parsedItem.readingContentFile) {
+    const markdownFile = new File(root, parsedItem.readingContentFile);
+    if (markdownFile.exists) {
+      parsedItem.readingContent = parseArticleMarkdown(await markdownFile.text());
+      parsedItem.readingContentVersion ??= 2;
+    }
+  }
+  const resolvedItem = resolveImages(parsedItem, root);
   upsertCachedItems(getSourceId(source), [
-    { id: itemId, mtime, rawJson: jsonText, item: parseItem(updatedRaw) },
+    { id: itemId, mtime, rawJson: jsonText, item: parsedItem },
   ]);
 
   return resolvedItem;
@@ -2117,87 +2131,99 @@ type LibraryItemUpdate = { itemId: string; updates: Partial<LibraryItem> };
 
 type FileSnapshot = { file: File; existed: boolean; text?: string };
 
-// Serialize batch edits and retain their source files so a failed write can be rolled back.
-let itemUpdateQueue: Promise<unknown> = Promise.resolve();
+export function updateItemInLibrary(
+  source: LibrarySource,
+  itemId: string,
+  updates: Partial<LibraryItem>,
+  guard?: ItemUpdateGuard
+): Promise<LibraryItem> {
+  return coordinateLibraryOperation(getLibraryOperationKey(source), async () => {
+    const items = await updateItemsUnqueued(source, [{ itemId, updates }], guard);
+    return items[0];
+  });
+}
 
 export function updateItemsInLibrary(
   source: LibrarySource,
   updates: LibraryItemUpdate[]
 ): Promise<LibraryItem[]> {
-  const operation = itemUpdateQueue.then(async () => {
-    if (updates.length === 0) return [];
-    const root = getLibraryDirectory(source);
-    if (!root.exists) throw new Error('Library directory not found');
+  return coordinateLibraryOperation(getLibraryOperationKey(source), () =>
+    updateItemsUnqueued(source, updates)
+  );
+}
 
-    const snapshots: FileSnapshot[] = [];
-    const seen = new Set<string>();
-    for (const { itemId, updates: itemUpdates } of updates) {
-      const jsonFile = new File(root, `${itemId}.json`);
-      if (!jsonFile.exists) throw new Error(`Card ${itemId} not found`);
-      const jsonText = await jsonFile.text();
-      const raw = JSON.parse(jsonText);
-      if (!seen.has(jsonFile.name)) {
-        snapshots.push({ file: jsonFile, existed: true, text: jsonText });
-        seen.add(jsonFile.name);
-      }
-      if (raw.type === 'note' && 'text' in itemUpdates && typeof itemUpdates.text === 'string') {
-        const markdownFile = new File(root, `${itemId}.md`);
-        if (!seen.has(markdownFile.name)) {
-          snapshots.push({
-            file: markdownFile,
-            existed: markdownFile.exists,
-            text: markdownFile.exists ? await markdownFile.text() : undefined,
-          });
-          seen.add(markdownFile.name);
-        }
+async function updateItemsUnqueued(
+  source: LibrarySource,
+  updates: LibraryItemUpdate[],
+  guard?: ItemUpdateGuard
+): Promise<LibraryItem[]> {
+  if (updates.length === 0) return [];
+  const root = getLibraryDirectory(source);
+  if (!root.exists) throw new Error('Library directory not found');
+
+  const snapshots: FileSnapshot[] = [];
+  const seen = new Set<string>();
+  for (const { itemId } of updates) {
+    const jsonFile = new File(root, `${itemId}.json`);
+    if (!jsonFile.exists) throw new Error(`Card ${itemId} not found`);
+    const jsonText = await jsonFile.text();
+    const raw = JSON.parse(jsonText);
+    if (!seen.has(jsonFile.name)) {
+      snapshots.push({ file: jsonFile, existed: true, text: jsonText });
+      seen.add(jsonFile.name);
+    }
+    if (raw.type === 'note' || raw.type === 'article') {
+      const markdownFile = new File(root, `${itemId}.md`);
+      if (!seen.has(markdownFile.name)) {
+        snapshots.push({
+          file: markdownFile,
+          existed: markdownFile.exists,
+          text: markdownFile.exists ? await markdownFile.text() : undefined,
+        });
+        seen.add(markdownFile.name);
       }
     }
+  }
 
-    try {
-      const updated: LibraryItem[] = [];
-      for (const { itemId, updates: itemUpdates } of updates) {
-        updated.push(await updateItemInLibrary(source, itemId, itemUpdates));
-      }
-      return updated;
-    } catch (error) {
-      let restored = true;
-      for (const snapshot of snapshots.reverse()) {
-        try {
-          if (snapshot.existed) snapshot.file.write(snapshot.text ?? '');
-          else if (snapshot.file.exists) snapshot.file.delete();
-        } catch {
-          restored = false;
-        }
-      }
+  try {
+    const updated: LibraryItem[] = [];
+    for (const { itemId, updates: itemUpdates } of updates) {
+      updated.push(await updateItemUnqueued(source, itemId, itemUpdates, guard));
+    }
+    return updated;
+  } catch (error) {
+    let restored = true;
+    for (const snapshot of snapshots.reverse()) {
       try {
-        clearSourceCache(getSourceId(source));
+        if (snapshot.existed) snapshot.file.write(snapshot.text ?? '');
+        else if (snapshot.file.exists) snapshot.file.delete();
       } catch {
         restored = false;
       }
-      throw new Error(
-        restored
-          ? `Could not save all card updates. ${errorMessage(error)}`
-          : 'Could not save or restore every card update. Review the library and try again.'
-      );
     }
-  });
-  itemUpdateQueue = operation.catch(() => undefined);
-  return operation;
+    try {
+      clearSourceCache(getSourceId(source));
+    } catch {
+      restored = false;
+    }
+    throw new Error(
+      restored
+        ? `Could not save all card updates. ${errorMessage(error)}`
+        : 'Could not save or restore every card update. Review the library and try again.'
+    );
+  }
 }
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-// Serialize relationship batches so overlapping edits read the latest files.
-let relatedWriteQueue: Promise<unknown> = Promise.resolve();
-
 export function setRelatedItemsInLibrary(
   source: LibrarySource,
   itemId: string,
   relatedIds: string[]
 ): Promise<LibraryItem[]> {
-  const operation = relatedWriteQueue.then(async () => {
+  return coordinateLibraryOperation(getLibraryOperationKey(source), async () => {
     const root = getLibraryDirectory(source);
     if (!root.exists) throw new Error('Library directory not found');
     const records: { file: File; text: string; raw: Record<string, unknown>; item: LibraryItem }[] =
@@ -2211,6 +2237,13 @@ export function setRelatedItemsInLibrary(
       try {
         raw = JSON.parse(text);
         item = parseItem(raw);
+        if (item.type === 'article' && item.readingContentFile) {
+          const markdownFile = new File(root, item.readingContentFile);
+          if (markdownFile.exists) {
+            item.readingContent = parseArticleMarkdown(await markdownFile.text());
+            item.readingContentVersion ??= 2;
+          }
+        }
       } catch {
         // Unrelated invalid cards must not prevent access to valid local data.
         continue;
@@ -2282,6 +2315,4 @@ export function setRelatedItemsInLibrary(
     }
     return changes.map((change) => resolveImages(parseItem(change.updatedRaw), root));
   });
-  relatedWriteQueue = operation.catch(() => undefined);
-  return operation;
 }

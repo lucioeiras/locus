@@ -1,18 +1,28 @@
 import { useAppTheme } from '@/lib/theme';
-import { router } from 'expo-router';
-import { ChevronRight, Cloud, Smartphone, FolderPlus, Trash2 } from 'lucide-react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import {
+  ArrowLeft,
+  ChevronRight,
+  Cloud,
+  Smartphone,
+  FolderPlus,
+  Trash2,
+} from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import type { LibrarySource, SavedFolder } from '@/lib/library/storage';
+import { Button } from '@/components/Button';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
 export default function FolderSelectScreen() {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
+  const { switchSpace } = useLocalSearchParams<{ switchSpace?: string }>();
+  const isSwitchingSpace = switchSpace === '1';
   const {
     source,
     selectFolder,
@@ -22,7 +32,7 @@ export default function FolderSelectScreen() {
     isInitialized,
     shouldAutoOpenBoard,
     consumeAutoOpen,
-  } = useLibrary();
+  } = useLibraryData();
 
   const [opening, setOpening] = useState(false);
 
@@ -35,11 +45,27 @@ export default function FolderSelectScreen() {
 
   if (!isInitialized || shouldAutoOpenBoard) {
     return (
-      <View className="flex-1 bg-theme-canvas items-center justify-center">
-        <ActivityIndicator color={themeColors.muted} />
+      <View className="flex-1 bg-gray2 items-center justify-center">
+        <ActivityIndicator color={themeColors.gray7} />
       </View>
     );
   }
+
+  const returnToBoard = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/board');
+    }
+  };
+
+  const openBoard = () => {
+    if (isSwitchingSpace) {
+      returnToBoard();
+    } else {
+      router.push('/board');
+    }
+  };
 
   const handlePickFolder = async () => {
     if (opening) return;
@@ -47,7 +73,7 @@ export default function FolderSelectScreen() {
     try {
       const selected = await pickAndOpenFolder();
       if (selected) {
-        router.push('/board');
+        openBoard();
       }
     } catch (e) {
       Alert.alert(translate('Error opening folder'), e instanceof Error ? e.message : String(e));
@@ -61,7 +87,7 @@ export default function FolderSelectScreen() {
     setOpening(true);
     try {
       await selectFolder(targetSource);
-      router.push('/board');
+      openBoard();
     } catch (e) {
       Alert.alert(translate('Error opening folder'), e instanceof Error ? e.message : String(e));
     } finally {
@@ -92,22 +118,40 @@ export default function FolderSelectScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-theme-canvas" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-gray2" edges={['top', 'left', 'right']}>
+      {isSwitchingSpace && (
+        <View className="self-start px-4 pt-2">
+          <Button
+            testID="space-picker-back-to-board"
+            accessibilityLabel={translate('Back to board')}
+            size="small"
+            icon={<ArrowLeft size={20} />}
+            onPress={returnToBoard}
+            disabled={opening}
+          />
+        </View>
+      )}
       <ScrollView
-        contentContainerClassName="h-full p-8 items-center justify-center"
+        contentContainerClassName="grow items-center justify-center p-8"
         showsVerticalScrollIndicator={false}
       >
-        <Text className="font-sans-medium text-4xl text-theme-foreground text-center">
-          <LocalizedText>Welcome to</LocalizedText>{' '}
-          <Text className="font-serif-italic text-4xl text-theme-blue text-center">
-            {' '}
-            <LocalizedText>Locus</LocalizedText>
-          </Text>
+        <Text className="font-sans-medium text-4xl text-gray13 text-center">
+          {isSwitchingSpace ? (
+            <LocalizedText>Switch space</LocalizedText>
+          ) : (
+            <>
+              <LocalizedText>Welcome to</LocalizedText>{' '}
+              <Text className="font-serif-italic text-4xl text-blue2 text-center">
+                {' '}
+                <LocalizedText>Locus</LocalizedText>
+              </Text>
+            </>
+          )}
         </Text>
-        <Text className="font-sans text-lg text-theme-body mt-3 text-center">
+        <Text className="font-sans text-lg text-gray10 mt-3 text-center">
           <LocalizedText>Open your space folder or create a new one.</LocalizedText>
         </Text>
-        <Text className="font-sans text-base text-theme-secondary mt-3 text-center max-w-80">
+        <Text className="font-sans text-base text-gray9 mt-3 text-center max-w-80">
           <LocalizedText>
             Locus is offline-first and believes files should remain under your control.
           </LocalizedText>
@@ -116,21 +160,21 @@ export default function FolderSelectScreen() {
         <Pressable
           onPress={handlePickFolder}
           disabled={opening}
-          className="w-full max-w-80 py-3 flex-row items-center justify-center gap-2 bg-theme-foreground rounded-full mt-8"
+          className="w-full max-w-80 py-3 flex-row items-center justify-center gap-2 bg-gray13 rounded-full mt-8"
         >
           {opening ? (
-            <ActivityIndicator size={20} color={themeColors.inverse} />
+            <ActivityIndicator size={20} color={themeColors.gray1} />
           ) : (
-            <FolderPlus size={20} color={themeColors.inverse} />
+            <FolderPlus size={20} color={themeColors.gray1} />
           )}
-          <Text className="font-sans-semibold text-lg text-theme-canvas">
+          <Text className="font-sans-semibold text-lg text-gray2">
             <LocalizedText>Select a folder</LocalizedText>
           </Text>
         </Pressable>
 
         {/* Section: Saved / Recent Folders */}
         <View className="mt-12 w-full">
-          <Text className="font-sans-semibold text-xs uppercase tracking-wider text-theme-muted mb-3 px-1">
+          <Text className="font-sans-semibold text-xs uppercase tracking-wider text-gray7 mb-3 px-1">
             <LocalizedText>Libraries & Recents</LocalizedText>
           </Text>
 
@@ -144,34 +188,34 @@ export default function FolderSelectScreen() {
                   key={item.id}
                   onPress={() => handleSelectFolder(item.source)}
                   disabled={opening}
-                  className="flex-row items-center justify-between rounded-2xl border border-theme-raised/80 bg-theme-surface/90 p-4 active:bg-zinc-850"
+                  className="flex-row items-center justify-between rounded-full border border-gray4/80 bg-gray3/90 p-4 active:bg-zinc-850"
                 >
                   <View className="flex-1 flex-row items-center gap-3.5 mr-2">
-                    <View className="h-11 w-11 items-center justify-center rounded-xl bg-theme-raised/70">
+                    <View className="h-11 w-11 items-center justify-center rounded-xl bg-gray4/70">
                       {isLocal ? (
-                        <Smartphone size={22} color={themeColors.secondary} strokeWidth={2} />
+                        <Smartphone size={22} color={themeColors.gray9} strokeWidth={2} />
                       ) : (
-                        <Cloud size={22} color={themeColors.secondary} strokeWidth={2} />
+                        <Cloud size={22} color={themeColors.gray9} strokeWidth={2} />
                       )}
                     </View>
 
                     <View className="flex-1">
                       <View className="flex-row items-center gap-2">
                         <Text
-                          className="font-sans-semibold text-base text-theme-bright"
+                          className="font-sans-semibold text-base text-gray12"
                           numberOfLines={1}
                         >
                           {item.name}
                         </Text>
                         {isActive && (
-                          <View className="rounded-full bg-theme-raised px-2 py-0.5">
-                            <Text className="font-sans-medium text-[10px] text-theme-body">
+                          <View className="rounded-full bg-gray4 px-2 py-0.5">
+                            <Text className="font-sans-medium text-[10px] text-gray10">
                               <LocalizedText>Last opened</LocalizedText>
                             </Text>
                           </View>
                         )}
                       </View>
-                      <Text className="mt-0.5 font-sans text-xs text-theme-secondary">
+                      <Text className="mt-0.5 font-sans text-xs text-gray9">
                         {isLocal ? 'This Device • Library' : 'iCloud Drive / Files'}
                       </Text>
                     </View>
@@ -188,10 +232,10 @@ export default function FolderSelectScreen() {
                         className="p-2 rounded-lg active:opacity-60"
                         accessibilityLabel={translate('Remove from recent folders')}
                       >
-                        <Trash2 size={18} color={themeColors.muted} />
+                        <Trash2 size={18} color={themeColors.gray7} />
                       </Pressable>
                     )}
-                    <ChevronRight size={18} color={themeColors.muted} />
+                    <ChevronRight size={18} color={themeColors.gray7} />
                   </View>
                 </Pressable>
               );

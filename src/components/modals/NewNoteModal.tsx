@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import {
@@ -49,14 +50,15 @@ import type {
 import { SourcePicker } from '@/components/SourcePicker';
 import { SourcePreview } from '@/components/SourcePreview';
 import { TagsBox } from '@/components/TagsBox';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
 
-import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { isLinkableItem } from '@/lib/library/links';
 import { isQuoteText } from '@/lib/library/quotes';
 import type { NoteItem, QuoteItem } from '@/lib/library/types';
 import type { MusicMetadata } from '@/lib/music/itunes';
 import type { NoteLineType } from '@/lib/noteFormatting';
-import { generateAutoTags, generateAutoTagsAsync } from '@/lib/tags/autoTags';
+import { generateAutoTags } from '@/lib/tags/autoTags';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 import * as ImagePicker from 'expo-image-picker';
@@ -65,6 +67,7 @@ import type { PickedImageAsset } from '@/lib/library/storage';
 
 type NewNoteModalProps = {
   visible: boolean;
+  shareProgress?: string;
   initialText?: string;
   editingItem?: NoteItem;
   onClose: () => void;
@@ -74,6 +77,7 @@ type NewNoteModalProps = {
 
 export function NewNoteModal({
   visible,
+  shareProgress,
   initialText,
   editingItem,
   onClose,
@@ -83,7 +87,11 @@ export function NewNoteModal({
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
-  const { addMusicItem, addTextItem, updateItem, getTags, state, source } = useLibrary();
+  const { addMusicItem, addTextItem, updateItem, getTags, state, source } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } = useNewRelatedCards(
+    visible,
+    !editingItem
+  );
   const insets = useSafeAreaInsets();
 
   const inputRef = useRef<NoteRichTextInputHandle>(null);
@@ -114,6 +122,14 @@ export function NewNoteModal({
   const [autoTags, setAutoTags] = useState<string[]>(editingItem?.autoTags ?? []);
   const autoTagsRef = useRef<string[]>(editingItem?.autoTags ?? []);
 
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([title, text, editingItem?.id]));
+
   const existingTags = useMemo(
     () => (visible && state.status === 'ready' ? getTags().map((t) => t.tag) : []),
     [getTags, visible, state.status]
@@ -129,6 +145,7 @@ export function NewNoteModal({
 
   const handleClose = () => {
     if (busy) return;
+    cancelTagGeneration();
     setText('');
     setTitle('');
     setAuthor('');
@@ -149,6 +166,7 @@ export function NewNoteModal({
   const handleSave = async () => {
     if (saving || pickingImage) return;
 
+    cancelTagGeneration();
     setSaving(true);
     try {
       const trimmed = ((await inputRef.current?.getMarkdown()) ?? text).trim();
@@ -220,6 +238,7 @@ export function NewNoteModal({
       setIsLyricsPickerOpen(false);
       setView('editor');
       setIsFormattingOpen(false);
+      await saveRelatedItems(item);
       onSaved?.(item);
       onClose();
     } catch {
@@ -238,11 +257,13 @@ export function NewNoteModal({
       return;
     }
     // 1. Instant baseline tags
-    const auto = generateAutoTags({
-      title: title.trim(),
-      text: latestText.trim(),
-      existingTags,
-    });
+    const auto = filterRemoved(
+      generateAutoTags({
+        title: title.trim(),
+        text: latestText.trim(),
+        existingTags,
+      })
+    );
     if (auto.length > 0) {
       setTags((prev) => {
         const next = [...prev];
@@ -259,7 +280,7 @@ export function NewNoteModal({
     }
 
     // 2. On-device LLM semantic enrichment in background
-    generateAutoTagsAsync({
+    generateSessionTags({
       title: title.trim(),
       text: latestText.trim(),
       existingTags,
@@ -377,42 +398,42 @@ export function NewNoteModal({
     {
       label: 'H1',
       type: 'heading-1',
-      icon: <Heading1 size={20} color={themeColors.foreground} strokeWidth={2} />,
+      icon: <Heading1 size={20} color={themeColors.gray13} strokeWidth={2} />,
     },
     {
       label: 'H2',
       type: 'heading-2',
-      icon: <Heading2 size={20} color={themeColors.foreground} strokeWidth={2} />,
+      icon: <Heading2 size={20} color={themeColors.gray13} strokeWidth={2} />,
     },
     {
       label: 'H3',
       type: 'heading-3',
-      icon: <Heading3 size={20} color={themeColors.foreground} strokeWidth={2} />,
+      icon: <Heading3 size={20} color={themeColors.gray13} strokeWidth={2} />,
     },
     {
       label: 'Text',
       type: 'paragraph',
-      icon: <Pilcrow size={20} color={themeColors.foreground} strokeWidth={2} />,
+      icon: <Pilcrow size={20} color={themeColors.gray13} strokeWidth={2} />,
     },
     {
       label: 'Bullet list',
       type: 'bullet',
-      icon: <List size={20} color={themeColors.foreground} strokeWidth={2} />,
+      icon: <List size={20} color={themeColors.gray13} strokeWidth={2} />,
     },
     {
       label: 'Numbered list',
       type: 'numbered',
-      icon: <ListOrdered size={20} color={themeColors.foreground} strokeWidth={2} />,
+      icon: <ListOrdered size={20} color={themeColors.gray13} strokeWidth={2} />,
     },
     {
       label: 'To-do list',
       type: 'todo',
-      icon: <ListChecks size={20} color={themeColors.foreground} strokeWidth={2} />,
+      icon: <ListChecks size={20} color={themeColors.gray13} strokeWidth={2} />,
     },
     {
       label: 'Quote',
       type: 'quote',
-      icon: <Quote size={20} color={themeColors.foreground} strokeWidth={2} />,
+      icon: <Quote size={20} color={themeColors.gray13} strokeWidth={2} />,
     },
   ];
 
@@ -438,6 +459,15 @@ export function NewNoteModal({
           className="flex-1 w-full relative"
         >
           <ModalCloseButton onPress={handleClose} disabled={busy} />
+          {shareProgress && (
+            <Text
+              accessibilityLiveRegion="polite"
+              className="absolute left-24 right-24 text-center font-sans text-sm text-gray9"
+              style={{ top: insets.top + 12 }}
+            >
+              {shareProgress}
+            </Text>
+          )}
           <ModalSaveButton>
             <Button
               size="small"
@@ -447,11 +477,11 @@ export function NewNoteModal({
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -484,24 +514,24 @@ export function NewNoteModal({
                   )
                 }
                 placeholder={translate('Type here... Use / to see options.')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
               />
             </View>
             {view === 'info' && (
               /* Note Info Mode: Title and Tags sections */
               <ScrollView
                 className="flex-1 w-full"
-                style={[StyleSheet.absoluteFill, { backgroundColor: themeColors.canvas }]}
+                style={[StyleSheet.absoluteFill, { backgroundColor: themeColors.gray2 }]}
                 contentContainerStyle={styles.scrollContent}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
                 {/* Header */}
                 <View className="gap-3 px-8 py-8">
-                  <Text className="font-sans-semibold text-2xl text-theme-foreground">
+                  <Text className="font-sans-semibold text-2xl text-gray13">
                     {isQuote ? 'Quote info' : 'Note info'}
                   </Text>
-                  <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+                  <Text className="font-sans text-base text-gray9 leading-relaxed">
                     {isQuote
                       ? 'Add an author, title and tags to organize this quote on your board.'
                       : 'Add a title and tags to organize this note on your board.'}
@@ -509,8 +539,8 @@ export function NewNoteModal({
                 </View>
 
                 {/* Title Section */}
-                <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-theme-raised">
-                  <Type size={20} color={themeColors.body} />
+                <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+                  <Type size={20} color={themeColors.gray10} />
 
                   <TextInput
                     ref={titleInputRef}
@@ -518,29 +548,29 @@ export function NewNoteModal({
                     value={title}
                     onChangeText={setTitle}
                     placeholder={translate('Add a title to this note')}
-                    placeholderTextColor={themeColors.muted}
+                    placeholderTextColor={themeColors.gray7}
                     returnKeyType="next"
                     onSubmitEditing={() => {
                       (isQuote ? authorInputRef : tagsInputRef).current?.focus();
                     }}
-                    className="w-full font-sans text-xl text-theme-foreground leading-tight"
+                    className="w-full font-sans text-xl text-gray13 leading-tight"
                     style={styles.borderlessInput}
                     underlineColorAndroid="transparent"
                   />
                 </View>
 
                 {isQuote && (
-                  <View className="flex-row items-center gap-4 py-5 px-8 border-b border-theme-raised">
-                    <User size={20} color={themeColors.body} />
+                  <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+                    <User size={20} color={themeColors.gray10} />
                     <TextInput
                       ref={authorInputRef}
                       value={author}
                       onChangeText={setAuthor}
                       placeholder={translate('Add an author to this quote')}
-                      placeholderTextColor={themeColors.muted}
+                      placeholderTextColor={themeColors.gray7}
                       returnKeyType="next"
                       onSubmitEditing={() => tagsInputRef.current?.focus()}
-                      className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                      className="flex-1 font-sans text-xl text-gray13 leading-tight"
                       style={styles.borderlessInput}
                       underlineColorAndroid="transparent"
                     />
@@ -549,7 +579,8 @@ export function NewNoteModal({
 
                 {/* Tags Section */}
                 <TagsBox
-                  containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
+                  generationStatus={tagStatus}
+                  containerClassName="py-6 px-8 border-b border-gray4 gap-4"
                   tags={tags}
                   autoTags={autoTags}
                   onTagsChange={setTags}
@@ -559,6 +590,7 @@ export function NewNoteModal({
                   inputRef={tagsInputRef}
                   onSubmitEditing={handleSave}
                   onRemoveTag={(removed) => {
+                    rememberRemovedTag(removed);
                     autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
                   }}
                 />
@@ -568,30 +600,32 @@ export function NewNoteModal({
                     pendingMusic={lyricsSong}
                     onChange={() => setIsLyricsPickerOpen(true)}
                     onRemove={() => setLyricsSong(null)}
-                    containerClassName="px-8 py-6 border-b border-theme-raised"
+                    containerClassName="px-8 py-6 border-b border-gray4"
                   />
                 ) : linkedItem && isLinkableItem(linkedItem) ? (
                   <SourcePreview
                     item={linkedItem}
                     onChange={() => setIsLinkPickerOpen(true)}
                     onRemove={() => setLinkedItemId(undefined)}
-                    containerClassName="px-8 py-6 border-b border-theme-raised"
+                    containerClassName="px-8 py-6 border-b border-gray4"
                   />
                 ) : (
                   <Pressable
                     onPress={() => setIsLinkPickerOpen(true)}
                     accessibilityRole="button"
                     accessibilityLabel={translate('Add source')}
-                    className="flex-row items-center gap-4 py-5 px-8 border-b border-theme-raised"
+                    className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4"
                   >
-                    <Bookmark size={20} color={themeColors.foreground} />
-                    <Text className="font-sans-semibold text-lg text-theme-foreground">
+                    <Bookmark size={20} color={themeColors.gray13} />
+                    <Text className="font-sans-semibold text-lg text-gray13">
                       <LocalizedText>Add source</LocalizedText>
                     </Text>
                   </Pressable>
                 )}
+                {relatedSection}
               </ScrollView>
             )}
+            {relatedPicker}
           </View>
 
           {/* Action buttons at the bottom */}
@@ -613,25 +647,26 @@ export function NewNoteModal({
                 : undefined
             }
           >
+            {relatedAction}
             {view === 'editor' && isFormattingOpen ? (
               <>
                 <Button
                   accessibilityLabel={translate('Cancel formatting')}
                   onPress={() => setIsFormattingOpen(false)}
                   disabled={busy}
-                  icon={<ArrowLeft size={20} color={themeColors.foreground} strokeWidth={2} />}
+                  icon={<ArrowLeft size={20} color={themeColors.gray13} strokeWidth={2} />}
                 />
                 <Button
                   accessibilityLabel={translate('Bold')}
                   onPress={() => applyFormatting('bold')}
                   disabled={busy}
-                  icon={<Bold size={20} color={themeColors.foreground} strokeWidth={2} />}
+                  icon={<Bold size={20} color={themeColors.gray13} strokeWidth={2} />}
                 />
                 <Button
                   accessibilityLabel={translate('Italic')}
                   onPress={() => applyFormatting('italic')}
                   disabled={busy}
-                  icon={<Italic size={20} color={themeColors.foreground} strokeWidth={2} />}
+                  icon={<Italic size={20} color={themeColors.gray13} strokeWidth={2} />}
                 />
                 <Button
                   accessibilityLabel={translate('Insert image')}
@@ -639,9 +674,9 @@ export function NewNoteModal({
                   disabled={busy}
                   icon={
                     insertingImage ? (
-                      <ActivityIndicator size={20} color={themeColors.foreground} />
+                      <ActivityIndicator size={20} color={themeColors.gray13} />
                     ) : (
-                      <ImagePlus size={20} color={themeColors.foreground} />
+                      <ImagePlus size={20} color={themeColors.gray13} />
                     )
                   }
                 />
@@ -662,7 +697,7 @@ export function NewNoteModal({
                     accessibilityLabel={translate('Open text formatting')}
                     onPress={() => setIsFormattingOpen(true)}
                     disabled={busy}
-                    icon={<Type size={20} color={themeColors.foreground} strokeWidth={2} />}
+                    icon={<Type size={20} color={themeColors.gray13} strokeWidth={2} />}
                   />
                 )}
                 {view === 'editor' && (
@@ -673,7 +708,7 @@ export function NewNoteModal({
                     icon={
                       <Music2
                         size={20}
-                        color={lyricsSong ? '#3B82F6' : themeColors.foreground}
+                        color={lyricsSong ? '#3B82F6' : themeColors.gray13}
                         strokeWidth={2}
                       />
                     }
@@ -687,7 +722,7 @@ export function NewNoteModal({
                     icon={
                       <Info
                         size={20}
-                        color={hasInfo ? '#3B82F6' : themeColors.foreground}
+                        color={hasInfo ? '#3B82F6' : themeColors.gray13}
                         strokeWidth={2}
                       />
                     }
@@ -696,7 +731,7 @@ export function NewNoteModal({
                   <Button
                     accessibilityLabel={translate('Back to note editor')}
                     onPress={handleSwitchToEditor}
-                    icon={<SquarePen size={20} color={themeColors.foreground} strokeWidth={2} />}
+                    icon={<SquarePen size={20} color={themeColors.gray13} strokeWidth={2} />}
                     text={translate('Note')}
                   />
                 )}
@@ -726,7 +761,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,

@@ -1,20 +1,11 @@
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
 import { BlurView } from 'expo-blur';
-import {
-  Bookmark,
-  Calendar,
-  CircleCheck,
-  Clock,
-  Folder,
-  Hash,
-  Search,
-  Ban,
-  X,
-} from 'lucide-react-native';
+import { Calendar, Folder, Hash, Search, X } from 'lucide-react-native';
 import { type ReactNode, type RefObject, useRef } from 'react';
 import {
   KeyboardAvoidingView,
+  type LayoutChangeEvent,
   Platform,
   Pressable,
   StyleSheet,
@@ -24,20 +15,12 @@ import {
 } from 'react-native';
 
 import { translate, useLocalization } from '@/lib/i18n';
-import { STATUS_FOLDERS } from '@/lib/library/organize';
-import type { MediaProgressStatus } from '@/lib/library/types';
 
-const statusIcons = {
-  want: Bookmark,
-  'in-progress': Clock,
-  completed: CircleCheck,
-  abandoned: Ban,
-} satisfies Record<MediaProgressStatus, typeof Folder>;
+export const SEARCH_BAR_VERTICAL_MARGIN = 12;
 
 type SearchFilter = {
   kind: 'tag' | 'folder' | 'date';
   label: string;
-  status?: MediaProgressStatus;
   onRemove: () => void;
 };
 
@@ -50,6 +33,7 @@ type SearchBarProps = {
   blurTarget?: RefObject<View | null>;
   trailingAction?: ReactNode;
   bottomOffset?: number;
+  onRowLayout?: (event: LayoutChangeEvent) => void;
 };
 
 export function SearchBar({
@@ -61,6 +45,7 @@ export function SearchBar({
   blurTarget,
   trailingAction,
   bottomOffset = 0,
+  onRowLayout,
 }: SearchBarProps) {
   const { colors: themeColors, isDark } = useAppTheme();
   useLocalization();
@@ -86,7 +71,11 @@ export function SearchBar({
         elevation: 1000,
       }}
     >
-      <View className="mx-4 my-3 w-auto flex-row items-center gap-3">
+      <View
+        className="mx-4 w-auto flex-row items-center gap-3"
+        style={{ marginVertical: SEARCH_BAR_VERTICAL_MARGIN }}
+        onLayout={onRowLayout}
+      >
         <View
           className="flex-1 rounded-full"
           style={{
@@ -98,8 +87,8 @@ export function SearchBar({
           }}
         >
           <View
-            className="h-full flex-row items-center overflow-hidden rounded-full border border-theme-foreground/15 px-6 py-4 gap-4"
-            style={{ backgroundColor: colorWithAlpha(themeColors.canvas, '33') }}
+            className="h-full flex-row items-center overflow-hidden rounded-full border border-gray13/15 px-6 py-4 gap-4"
+            style={{ backgroundColor: colorWithAlpha(themeColors.gray2, '33') }}
           >
             <BlurView
               intensity={48}
@@ -110,32 +99,18 @@ export function SearchBar({
               style={StyleSheet.absoluteFill}
             />
 
-            <Search size={18} color={themeColors.foreground} strokeWidth={2} />
+            <Search size={18} color={themeColors.gray8} strokeWidth={2} />
 
             <View className="flex-1 flex-row flex-nowrap items-center gap-2">
               {filters.map((filter) => {
                 const isTag = filter.kind === 'tag';
-                const status = filter.status
-                  ? STATUS_FOLDERS.find((folder) => folder.key === filter.status)
-                  : null;
-                const Icon = status
-                  ? statusIcons[status.key]
-                  : isTag
-                    ? Hash
-                    : filter.kind === 'date'
-                      ? Calendar
-                      : Folder;
+                const Icon = isTag ? Hash : filter.kind === 'date' ? Calendar : Folder;
                 const isDate = filter.kind === 'date';
-                const iconColor =
-                  (status
-                    ? {
-                        want: themeColors.statusWant,
-                        'in-progress': themeColors.statusInProgress,
-                        completed: themeColors.statusCompleted,
-                        abandoned: themeColors.statusAbandoned,
-                      }[status.key]
-                    : undefined) ??
-                  (isTag ? themeColors.blue : isDate ? themeColors.amber : themeColors.purple);
+                const iconColor = isTag
+                  ? themeColors.blue2
+                  : isDate
+                    ? themeColors.amber3
+                    : themeColors.purple1;
                 return (
                   <Pressable
                     key={`${filter.kind}:${filter.label}`}
@@ -145,14 +120,16 @@ export function SearchBar({
                       kind: translate(filter.kind),
                       label: filter.label,
                     })}
-                    className={`max-w-full flex-row items-center gap-1.5 rounded-full px-3 py-1.5 active:opacity-70 ${status ? '' : isTag ? 'bg-blue-500/15' : isDate ? 'bg-amber-500/15' : 'bg-violet-500/15'}`}
-                    style={status ? { backgroundColor: `${status.color}26` } : undefined}
+                    className="max-w-full flex-row items-center gap-1.5 rounded-full border px-3 py-1.5 active:opacity-70"
+                    style={{
+                      backgroundColor: colorWithAlpha(iconColor, '1F'),
+                      borderColor: colorWithAlpha(iconColor, '66'),
+                    }}
                   >
                     <Icon size={16} color={iconColor} strokeWidth={2} />
                     <Text
                       numberOfLines={1}
-                      className={`max-w-[180px] font-sans-medium text-base ${isTag ? 'text-theme-blue' : isDate ? 'text-theme-amber' : 'text-theme-purple'}`}
-                      style={status ? { color: iconColor } : undefined}
+                      className={`max-w-[180px] font-sans-medium text-base ${isTag ? 'text-blue2' : isDate ? 'text-amber3' : 'text-purple1'}`}
                     >
                       {filter.label}
                     </Text>
@@ -165,8 +142,9 @@ export function SearchBar({
                 value={value}
                 onChangeText={onChangeText}
                 placeholder={translate(filters.length > 0 ? 'Search within...' : placeholder)}
-                placeholderTextColor={themeColors.muted}
-                className="min-w-0 flex-1 font-sans text-2xl text-theme-foreground leading-tight"
+                accessibilityLabel={translate(placeholder)}
+                placeholderTextColor={isDark ? themeColors.gray9 : themeColors.gray11}
+                className="min-w-0 flex-1 font-sans text-2xl text-gray13 leading-tight"
                 returnKeyType="search"
                 multiline={false}
                 scrollEnabled
@@ -179,10 +157,11 @@ export function SearchBar({
               <Pressable
                 onPress={handleClear}
                 hitSlop={10}
-                className="p-1.5 rounded-full bg-theme-border items-center justify-center active:opacity-70"
+                className="p-1.5 rounded-full bg-gray5 items-center justify-center active:opacity-70"
                 accessibilityLabel={translate('Clear search')}
+                accessibilityRole="button"
               >
-                <X size={12} color={themeColors.heading} strokeWidth={2} />
+                <X size={12} color={themeColors.gray11} strokeWidth={2} />
               </Pressable>
             )}
           </View>

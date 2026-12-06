@@ -6,6 +6,7 @@ import { Pressable as MockPressable, Text as MockText, View as MockView } from '
 
 let mockParams: Record<string, string> = {};
 const mockSetParams = jest.fn();
+const mockPush = jest.fn();
 const mockOverlay = jest.fn();
 let mockQuery = '';
 let mockTag: string | null = null;
@@ -35,30 +36,38 @@ const mockItems: LibraryItem[] = [
   },
 ];
 jest.mock('expo-router', () => ({
-  router: { setParams: (...args: unknown[]) => mockSetParams(...args) },
+  router: {
+    setParams: (...args: unknown[]) => mockSetParams(...args),
+    push: (...args: unknown[]) => mockPush(...args),
+  },
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (callback: () => void) => mockUseEffect(callback, [callback]),
 }));
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn().mockResolvedValue(null),
 }));
-jest.mock('@/hooks/useLibrary', () => ({
-  useLibrary: () => ({
-    state: { status: 'ready', result: { items: mockItems, issues: [], pendingDownloads: 0 } },
-    searchQuery: mockQuery,
-    searchTag: mockTag,
-    searchType: null,
-    setSearchQuery: mockSetQuery,
-    clearSearchTag: mockClearTag,
-    setItemsPinned: (...args: unknown[]) => mockSetItemsPinned(...args),
-    searchItems: ({ type, searchQuery }: { type?: string; searchQuery?: string }) =>
-      mockItems.filter(
-        (item) =>
-          (!type || item.type === type) &&
-          (!searchQuery || ('text' in item && (item.text ?? '').includes(searchQuery)))
-      ),
-  }),
-}));
+jest.mock('@/hooks/useLibrary', () => {
+  const hooks = {
+    useLibrary: () => ({
+      source: { kind: 'local' },
+      currentFolderName: 'Test Library',
+      state: { status: 'ready', result: { items: mockItems, issues: [], pendingDownloads: 0 } },
+      searchQuery: mockQuery,
+      searchTag: mockTag,
+      searchType: null,
+      setSearchQuery: mockSetQuery,
+      clearSearchTag: mockClearTag,
+      setItemsPinned: (...args: unknown[]) => mockSetItemsPinned(...args),
+      searchItems: ({ type, searchQuery }: { type?: string; searchQuery?: string }) =>
+        mockItems.filter(
+          (item) =>
+            (!type || item.type === type) &&
+            (!searchQuery || ('text' in item && (item.text ?? '').includes(searchQuery)))
+        ),
+    }),
+  };
+  return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
+});
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
@@ -105,10 +114,11 @@ jest.mock('@shopify/flash-list', () => ({
           ListHeaderComponent,
           ListEmptyComponent,
           maintainVisibleContentPosition,
+          contentContainerStyle,
         }: any,
         ref: any
       ) => {
-        mockFlashListProps({ maintainVisibleContentPosition });
+        mockFlashListProps({ maintainVisibleContentPosition, contentContainerStyle });
         React.useImperativeHandle(ref, () => ({
           scrollToOffset: (...args: unknown[]) => mockScrollToOffset(...args),
         }));
@@ -203,10 +213,28 @@ beforeEach(() => {
   mockTag = null;
   mockSetItemsPinned.mockResolvedValue(true);
 });
+it('shows the Locus logo and opens the space picker from the board header', async () => {
+  await render(<BoardScreen />);
+
+  expect(screen.getByLabelText('Locus')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Filters' })).toBeTruthy();
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Switch space. Current space: Test Library' })
+  );
+
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/', params: { switchSpace: '1' } });
+});
 it('filters loaded cards by the selected day', async () => {
   await render(<BoardScreen />);
   expect(screen.getByText('Today note')).toBeTruthy();
   expect(screen.queryByText('Yesterday note')).toBeNull();
+});
+it('keeps the initial header spacing inside the scrolling content', async () => {
+  await render(<BoardScreen />);
+
+  expect(mockFlashListProps).toHaveBeenLastCalledWith(
+    expect.objectContaining({ contentContainerStyle: expect.objectContaining({ paddingTop: 114 }) })
+  );
 });
 it('preserves the board scroll offset when search results change', async () => {
   mockParams = {};
@@ -217,9 +245,9 @@ it('preserves the board scroll offset when search results change', async () => {
   mockQuery = '';
   await view.rerender(<BoardScreen />);
 
-  expect(mockFlashListProps).toHaveBeenLastCalledWith({
-    maintainVisibleContentPosition: { disabled: true },
-  });
+  expect(mockFlashListProps).toHaveBeenLastCalledWith(
+    expect.objectContaining({ maintainVisibleContentPosition: { disabled: true } })
+  );
 });
 it('ignores invalid dates', async () => {
   mockParams.addedOn = '2026-02-31';
@@ -234,11 +262,26 @@ it('combines the day with text and tag filters and clears all filters from the e
   await fireEvent.press(screen.getByText('Clear filters'));
   expect(mockSetQuery).toHaveBeenCalledWith('');
   expect(mockClearTag).toHaveBeenCalled();
-  expect(mockSetParams).toHaveBeenCalledWith({ addedOn: '' });
+  expect(mockSetParams).toHaveBeenCalledWith({ folderKind: '', folderKey: '', addedOn: '' });
+});
+it('clears the archive view and the day filter from the dropdown', async () => {
+  await render(<BoardScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Filters' }));
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Archived' }));
+  expect(screen.getByText('Archived cards are not deleted automatically.')).toBeTruthy();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Filters' }));
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Clear filters' }));
+
+  expect(mockSetParams).toHaveBeenCalledWith({ folderKind: '', folderKey: '', addedOn: '' });
+  expect(screen.queryByText('Archived cards are not deleted automatically.')).toBeNull();
+  expect(screen.queryByTestId('board-filters-main')).toBeNull();
 });
 it('combines date and type filters and resets type when opening the day again', async () => {
   const view = await render(<BoardScreen />);
-  await fireEvent.press(screen.getByText('Books'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Filters' }));
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Type: All' }));
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Books' }));
   expect(screen.getByText('No results found')).toBeTruthy();
   mockParams = { ...mockParams, activityToken: '2' };
   await view.rerender(<BoardScreen />);
@@ -247,7 +290,9 @@ it('combines date and type filters and resets type when opening the day again', 
 
 it('keeps the type filter when the date filter is removed', async () => {
   const view = await render(<BoardScreen />);
-  await fireEvent.press(screen.getByText('Books'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Filters' }));
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Type: All' }));
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Books' }));
   mockParams = { ...mockParams, addedOn: '' };
   await view.rerender(<BoardScreen />);
   expect(screen.getByText('No results found')).toBeTruthy();
@@ -267,11 +312,11 @@ it('shows pinned cards only when the board has no active filters', async () => {
 it('adds breathing room below the filters when the pinned row is hidden', async () => {
   mockParams = {};
   const view = await render(<BoardScreen />);
-  expect(screen.getByTestId('board-list-header').props.className).toBe('pb-2');
+  expect(screen.getByTestId('board-list-header').props.className).toBe('pb-1');
 
   mockQuery = 'Today';
   await view.rerender(<BoardScreen />);
-  expect(screen.getByTestId('board-list-header').props.className).toBe('mb-3 pb-2');
+  expect(screen.getByTestId('board-list-header').props.className).toBe('mb-2 pb-1');
 });
 
 it('keeps the pinned row visible but excludes it from card selection', async () => {

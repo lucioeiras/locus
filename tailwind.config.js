@@ -1,39 +1,17 @@
+const { palettes } = require('./src/lib/theme/colors');
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}', './app/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
-      colors: {
-        theme: Object.fromEntries(
-          [
-            'canvas',
-            'surface',
-            'raised',
-            'border',
-            'strongBorder',
-            'muted',
-            'secondary',
-            'body',
-            'heading',
-            'bright',
-            'foreground',
-            'inverse',
-            'blue',
-            'blueSoft',
-            'green',
-            'yellow',
-            'statusWant',
-            'statusInProgress',
-            'statusCompleted',
-            'statusAbandoned',
-            'red',
-            'purple',
-            'pink',
-            'amber',
-          ].map((name) => [name, `rgb(var(--color-${name}) / <alpha-value>)`])
-        ),
-      },
+      colors: Object.fromEntries(
+        Object.keys(palettes.dark).map((name) => [
+          name,
+          `rgb(var(--color-${name}) / <alpha-value>)`,
+        ])
+      ),
       fontFamily: {
         sans: ['InstrumentSans_400Regular', 'sans-serif'],
         'sans-medium': ['InstrumentSans_500Medium', 'sans-serif'],

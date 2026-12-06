@@ -33,7 +33,7 @@ const storage = AsyncStorage as jest.Mocked<typeof AsyncStorage>;
 function Probe() {
   const { theme, colors } = useAppTheme();
   return (
-    <Text testID="theme" style={{ color: colors.foreground, backgroundColor: colors.canvas }}>
+    <Text testID="theme" style={{ color: colors.gray13, backgroundColor: colors.gray2 }}>
       {theme}
     </Text>
   );
@@ -71,11 +71,11 @@ function contrastWithWhite(color: string) {
 
 describe('theme resolution', () => {
   it('uses a white board canvas with visibly gray card surfaces and stronger separators', () => {
-    expect(palettes.light.canvas.toLowerCase()).toMatch(/^#fff(?:fff)?$/);
-    expect(contrastWithWhite(palettes.light.surface)).toBeGreaterThan(1.15);
-    expect(contrastWithWhite(palettes.light.raised)).toBeGreaterThan(1.45);
-    expect(contrastWithWhite(palettes.light.border)).toBeGreaterThan(2.5);
-    expect(contrastWithWhite(palettes.light.strongBorder)).toBeGreaterThan(4.5);
+    expect(palettes.light.gray2.toLowerCase()).toMatch(/^#fff(?:fff)?$/);
+    expect(contrastWithWhite(palettes.light.gray3)).toBeGreaterThan(1.15);
+    expect(contrastWithWhite(palettes.light.gray4)).toBeGreaterThan(1.45);
+    expect(contrastWithWhite(palettes.light.gray5)).toBeGreaterThan(2.5);
+    expect(contrastWithWhite(palettes.light.gray6)).toBeGreaterThan(4.5);
   });
 
   it.each([null, undefined, '', 'invalid', {}, 42])(
@@ -91,9 +91,17 @@ describe('theme resolution', () => {
     expect(resolveTheme('light', 'dark')).toBe('light');
     expect(resolveTheme('dark', 'light')).toBe('dark');
   });
+  it('exposes the same numbered colors in both modes', () => {
+    const names = Object.keys(palettes.dark).sort();
+    expect(Object.keys(palettes.light).sort()).toEqual(names);
+    expect(names).toEqual(expect.arrayContaining(['gray1', 'blue1', 'purple1']));
+    for (const name of names) {
+      expect(name).toMatch(/^[a-z]+[1-9]\d*$/);
+    }
+  });
   it('provides RGB variables for NativeWind opacity modifiers', () => {
-    expect(themeVariables(palettes.light)['--color-canvas']).toBe('255 255 255');
-    expect(themeVariables(palettes.dark)['--color-foreground']).toBe('255 255 255');
+    expect(themeVariables(palettes.light)['--color-gray2']).toBe('255 255 255');
+    expect(themeVariables(palettes.dark)['--color-gray13']).toBe('255 255 255');
   });
 });
 
@@ -235,31 +243,31 @@ it('updates buttons, markdown, modal surfaces, and form placeholders without rem
     </AppThemeProvider>
   );
   await waitFor(() => expect(view.getByLabelText('Folder name')).toBeTruthy());
-  expect(view.getByLabelText('Folder name').props.placeholderTextColor).toBe(palettes.light.muted);
+  expect(view.getByLabelText('Folder name').props.placeholderTextColor).toBe(palettes.light.gray7);
   expect(
     StyleSheet.flatten(view.getByTestId('new-folder-modal-surface').props.style).backgroundColor
-  ).toBe(palettes.light.canvas);
+  ).toBe(palettes.light.gray2);
   // Close the native modal to interact with the underlying settings.
   await fireEvent.press(view.getByLabelText('Close'));
   expect(
     StyleSheet.flatten(view.getByRole('button', { name: 'Primary action' }).props.style)
       .backgroundColor
-  ).toBe(palettes.light.foreground);
-  expect(view.getByTestId('markdown-heading-1').props.style.color).toBe(palettes.light.foreground);
+  ).toBe(palettes.light.gray13);
+  expect(view.getByTestId('markdown-heading-1').props.style.color).toBe(palettes.light.gray13);
   expect(view.getByTestId('activity-day-count-2026-01-01').props.className).toContain(
-    'text-theme-foreground'
+    'text-gray13'
   );
   await fireEvent.press(view.getByRole('radio', { name: 'Dark' }));
   expect(
     StyleSheet.flatten(view.getByRole('button', { name: 'Primary action' }).props.style)
       .backgroundColor
-  ).toBe(palettes.dark.foreground);
-  expect(view.getByTestId('markdown-heading-1').props.style.color).toBe(palettes.dark.foreground);
+  ).toBe(palettes.dark.gray13);
+  expect(view.getByTestId('markdown-heading-1').props.style.color).toBe(palettes.dark.gray13);
   await fireEvent.press(view.getByText('Open modal'));
-  expect(view.getByLabelText('Folder name').props.placeholderTextColor).toBe(palettes.dark.muted);
+  expect(view.getByLabelText('Folder name').props.placeholderTextColor).toBe(palettes.dark.gray7);
   expect(
     StyleSheet.flatten(view.getByTestId('new-folder-modal-surface').props.style).backgroundColor
-  ).toBe(palettes.dark.canvas);
+  ).toBe(palettes.dark.gray2);
 });
 
 it('supports web without the native-only Appearance override API', async () => {

@@ -1,3 +1,4 @@
+import { fetchMetadata } from '@/lib/network/metadataRequest';
 import { decodeHTML } from 'entities';
 
 export type ResolvedMetadata =
@@ -64,20 +65,23 @@ export function decodeHtmlEntities(str: string): string {
 }
 
 function extractMeta(html: string, propertyOrName: string): string | null {
-  const regex = new RegExp(
-    `<meta\\s+[^>]*(?:property|name)=["']${propertyOrName}["'][^>]*content=(["'])([\\s\\S]*?)\\1`,
-    'i'
-  );
-  const match = html.match(regex);
-  if (match) return decodeHtmlEntities(match[2].trim());
-
-  const reverseRegex = new RegExp(
-    `<meta\\s+[^>]*content=(["'])([\\s\\S]*?)\\1[^>]*(?:property|name)=["']${propertyOrName}["']`,
-    'i'
-  );
-  const reverseMatch = html.match(reverseRegex);
-  if (reverseMatch) return decodeHtmlEntities(reverseMatch[2].trim());
-
+  const target = propertyOrName.toLowerCase();
+  for (const metaTag of html.matchAll(/<meta\b[^>]*>/gi)) {
+    let key: string | undefined;
+    let content: string | undefined;
+    const attributes = metaTag[0].slice(5, -1);
+    const attributePattern = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
+    for (const attribute of attributes.matchAll(attributePattern)) {
+      const name = attribute[1].toLowerCase();
+      const value = attribute[2] ?? attribute[3] ?? attribute[4] ?? '';
+      if ((name === 'property' || name === 'name') && value.toLowerCase() === target) {
+        key = value;
+      } else if (name === 'content') {
+        content = value;
+      }
+    }
+    if (key !== undefined && content !== undefined) return decodeHtmlEntities(content.trim());
+  }
   return null;
 }
 
@@ -120,7 +124,7 @@ async function fetchTikTok(url: string, json: boolean = false) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch(url, {
+    const response = await fetchMetadata(url, {
       signal: controller.signal,
       headers: { Accept: json ? 'application/json' : 'text/html' },
     });
@@ -282,7 +286,7 @@ async function resolveSubredditAvatar(subName: string): Promise<string> {
   }
 
   try {
-    const subRes = await fetch(`https://www.reddit.com/r/${subName}/`, {
+    const subRes = await fetchMetadata(`https://www.reddit.com/r/${subName}/`, {
       headers: { 'User-Agent': 'Twitterbot/1.0' },
     });
     if (subRes.ok) {
@@ -361,7 +365,7 @@ export async function resolveUrlMetadata(inputUrl: string): Promise<ResolvedMeta
       : 'https://www.youtube.com/img/desktop/yt_1200.png';
 
     try {
-      const oembedRes = await fetch(
+      const oembedRes = await fetchMetadata(
         `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`
       );
       if (oembedRes.ok) {
@@ -391,11 +395,13 @@ export async function resolveUrlMetadata(inputUrl: string): Promise<ResolvedMeta
     let postHtml = '';
     let oembedTitle = '';
 
-    const oembedPromise = fetch(`https://www.reddit.com/oembed?url=${encodeURIComponent(url)}`)
+    const oembedPromise = fetchMetadata(
+      `https://www.reddit.com/oembed?url=${encodeURIComponent(url)}`
+    )
       .then(async (r) => (r.ok ? r.json() : null))
       .catch(() => null);
 
-    const postPromise = fetch(url, {
+    const postPromise = fetchMetadata(url, {
       redirect: 'follow',
       headers: {
         'User-Agent': 'Twitterbot/1.0',
@@ -440,7 +446,7 @@ export async function resolveUrlMetadata(inputUrl: string): Promise<ResolvedMeta
     let rssPromise: Promise<string | null> = Promise.resolve(null);
     if (postId && subName && subName.toLowerCase() !== 'reddit') {
       const rssUrl = `https://www.reddit.com/r/${subName}/comments/${postId}/.rss`;
-      rssPromise = fetch(rssUrl, {
+      rssPromise = fetchMetadata(rssUrl, {
         headers: { 'User-Agent': 'Twitterbot/1.0' },
       })
         .then(async (r) => (r.ok ? r.text() : null))
@@ -568,7 +574,9 @@ export async function resolveUrlMetadata(inputUrl: string): Promise<ResolvedMeta
   }
 
   // 3. Twitter / X Detection
-  if (/(?:twitter\.com|x\.com)/i.test(hostname)) {
+  // Match social hosts by hostname boundaries. A substring check also matched
+  // domains such as vox.com because they end in "x.com".
+  if (/(?:^|\.)(?:twitter\.com|x\.com)$/i.test(hostname)) {
     const match = url.match(
       /(?:twitter\.com|x\.com)\/(?:#!\/)?([a-zA-Z0-9_]+)(?:\/status(?:es)?\/(\d+))?/i
     );
@@ -592,7 +600,7 @@ export async function resolveUrlMetadata(inputUrl: string): Promise<ResolvedMeta
     if (tweetId) {
       // 1. Try fxtwitter API
       try {
-        const res = await fetch(`https://api.fxtwitter.com/status/${tweetId}`);
+        const res = await fetchMetadata(`https://api.fxtwitter.com/status/${tweetId}`);
         if (res.ok) {
           const data = await res.json();
           if (data.tweet) {
@@ -640,7 +648,7 @@ export async function resolveUrlMetadata(inputUrl: string): Promise<ResolvedMeta
       // 2. Fallback: Twitter Syndication API
       if (!text || !video) {
         try {
-          const syndRes = await fetch(
+          const syndRes = await fetchMetadata(
             `https://cdn.syndication.twimg.com/tweet-result?id=${tweetId}&token=x`
           );
           if (syndRes.ok) {
@@ -724,7 +732,7 @@ export async function resolveUrlMetadata(inputUrl: string): Promise<ResolvedMeta
       // 3. Fallback: Twitter oEmbed
       if (!text) {
         try {
-          const oembedRes = await fetch(
+          const oembedRes = await fetchMetadata(
             `https://publish.twitter.com/oembed?url=${encodeURIComponent(url)}`
           );
           if (oembedRes.ok) {
@@ -763,7 +771,7 @@ export async function resolveUrlMetadata(inputUrl: string): Promise<ResolvedMeta
   let html = '';
 
   try {
-    const response = await fetch(url, {
+    const response = await fetchMetadata(url, {
       headers: {
         'User-Agent':
           'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -805,7 +813,7 @@ export async function resolveUrlMetadata(inputUrl: string): Promise<ResolvedMeta
     Boolean(extractMeta(html, 'article:author')) ||
     Boolean(extractMeta(html, 'article:section')) ||
     /(\/article|\/post|\/story|\/news|\/blog|\/entry)\b/i.test(pathname) ||
-    /(medium\.com|substack\.com|dev\.to|hashnode\.dev|nytimes\.com|theverge\.com|techcrunch\.com|wired\.com|bbc\.com\/news)/i.test(
+    /(?:^|\.)(?:medium\.com|substack\.com|dev\.to|hashnode\.dev|nytimes\.com|theverge\.com|techcrunch\.com|wired\.com|vox\.com|bbc\.com)$/i.test(
       hostname
     );
 

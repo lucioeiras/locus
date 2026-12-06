@@ -13,14 +13,14 @@ export function AppearanceSettings() {
   const { preference, setPreference, colors } = useAppTheme();
   const { t } = useLocalization();
   return (
-    <View className="gap-4 border-b border-theme-raised px-8 py-6">
+    <View className="gap-4 border-b border-gray4 px-8 py-6">
       <View className="flex-row items-center gap-2">
-        <Sun size={16} color={colors.heading} />
-        <Text className="font-sans-semibold text-sm uppercase tracking-wider text-theme-heading">
+        <Sun size={16} color={colors.gray11} />
+        <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
           {t('Appearance')}
         </Text>
       </View>
-      <Text className="font-sans text-base leading-relaxed text-theme-secondary">
+      <Text className="font-sans text-base leading-relaxed text-gray9">
         {t('Choose the appearance used by Locus.')}
       </Text>
       <View
@@ -39,11 +39,11 @@ export function AppearanceSettings() {
             className="min-h-12 flex-row items-center gap-3 py-2 active:opacity-70"
           >
             <View
-              className={`h-5 w-5 items-center justify-center rounded-full border ${preference === value ? 'border-theme-blue' : 'border-theme-strongBorder'}`}
+              className={`h-5 w-5 items-center justify-center rounded-full border ${preference === value ? 'border-blue2' : 'border-gray6'}`}
             >
-              {preference === value && <View className="h-2.5 w-2.5 rounded-full bg-theme-blue" />}
+              {preference === value && <View className="h-2.5 w-2.5 rounded-full bg-blue2" />}
             </View>
-            <Text className="font-sans text-base text-theme-foreground">{t(label)}</Text>
+            <Text className="font-sans text-base text-gray13">{t(label)}</Text>
           </Pressable>
         ))}
       </View>

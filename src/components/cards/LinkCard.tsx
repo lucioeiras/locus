@@ -34,25 +34,22 @@ export const LinkCard = ({ favicon, siteTitle, description, url, title }: LinkCa
   };
 
   return (
-    <View className="w-full p-5 gap-4 rounded-xl bg-theme-surface/80">
+    <View className="w-full p-5 gap-4 rounded-xl bg-gray3/80">
       <ExpoImage source={{ uri: favicon }} className="w-8 h-8 rounded-full" />
 
       <View className="gap-2">
-        <Text
-          className="font-sans-medium text-lg leading-[1.6] text-theme-foreground"
-          numberOfLines={3}
-        >
+        <Text className="font-sans-medium text-lg leading-[1.6] text-gray13" numberOfLines={3}>
           {decodeHTML(title || siteTitle)}
         </Text>
 
-        <Text className="font-sans text-xs leading-[1.8] text-theme-body" numberOfLines={4}>
+        <Text className="font-sans text-xs leading-[1.8] text-gray10" numberOfLines={4}>
           {decodeHTML(description)}
         </Text>
       </View>
 
       <View className="flex-row items-center gap-2 mt-2">
-        <LinkIcon size={14} color={themeColors.body} strokeWidth={2} />
-        <Text className="font-sans-semibold text-sm text-theme-body" numberOfLines={1}>
+        <LinkIcon size={14} color={themeColors.gray10} strokeWidth={2} />
+        <Text className="font-sans-semibold text-sm text-gray10" numberOfLines={1}>
           {getShortUrl(url)}
         </Text>
       </View>

@@ -1,14 +1,200 @@
 const portugueseCatalog = {
+  Discard: 'Descartar',
+  'Could not safely inspect every card. No files were deleted.':
+    'Não foi possível verificar todos os cartões com segurança. Nenhum arquivo foi excluído.',
+  'Could not prepare a complete backup. No files were deleted.':
+    'Não foi possível preparar um backup completo. Nenhum arquivo foi excluído.',
+  'Some files could not be deleted. Restore the selection to recover all files.':
+    'Alguns arquivos não puderam ser excluídos. Restaure a seleção para recuperar todos os arquivos.',
+  'Could not restore every card. The remaining backups were kept; try again.':
+    'Não foi possível restaurar todos os cartões. Os backups restantes foram mantidos; tente novamente.',
+
+  'The search was cancelled.': 'A busca foi cancelada.',
+  'Configure the catalog API key in Settings to search.':
+    'Configure a chave de API do catálogo nas Configurações para buscar.',
+  'The catalog took too long to respond. Please try again.':
+    'O catálogo demorou demais para responder. Tente novamente.',
+  'The catalog returned an invalid response. Please try again.':
+    'O catálogo retornou uma resposta inválida. Tente novamente.',
+  'The catalog API key is invalid or unauthorized. Check Settings.':
+    'A chave de API do catálogo é inválida ou não tem autorização. Confira as Configurações.',
+  'The catalog request limit was reached. Please try again later.':
+    'O limite de consultas do catálogo foi atingido. Tente novamente mais tarde.',
+  'Could not reach the catalog. Check your connection and try again.':
+    'Não foi possível acessar o catálogo. Confira sua conexão e tente novamente.',
+
+  'Shared item %{current} of %{total}': 'Item compartilhado %{current} de %{total}',
+  'Shared items processed': 'Itens compartilhados processados',
+  '%{count} shared item(s) are unsupported and cannot be imported.':
+    '%{count} item(ns) compartilhado(s) não são compatíveis e não podem ser importados.',
+  'Discard remaining shared items?': 'Descartar os itens compartilhados restantes?',
+  'Unsaved items will be removed from this share. Saved cards will be kept.':
+    'Os itens não salvos serão removidos deste compartilhamento. Os cartões salvos serão mantidos.',
+  'The library changed. Return to the original space to continue importing these items.':
+    'A biblioteca mudou. Volte ao espaço original para continuar importando estes itens.',
+  'Open shared item': 'Abrir item compartilhado',
+  'Skip shared item': 'Pular item compartilhado',
+  'Discard remaining shared items': 'Descartar itens compartilhados restantes',
+
+  'AI summary': 'Resumo da IA',
+  'Preparing AI summary…': 'Preparando resumo da IA…',
+  'Could not prepare or save the AI summary. Check your connection and AI settings.':
+    'Não foi possível preparar ou salvar o resumo da IA. Confira a conexão e as configurações de IA.',
+
+  'Generating tags...': 'Gerando tags...',
+  'Temporary request limit. Retrying this card in %{seconds}s.':
+    'Limite temporário de solicitações. Nova tentativa neste cartão em %{seconds}s.',
+  'Spacing requests. Next card in %{seconds}s.':
+    'Espaçando as solicitações. Próximo cartão em %{seconds}s.',
+  'Retry %{count} failed card': 'Rever %{count} cartão com falha',
+  'Retry %{count} failed cards': 'Rever %{count} cartões com falha',
+  'Review %{count} remaining card': 'Rever %{count} cartão restante',
+  'Review %{count} remaining cards': 'Rever %{count} cartões restantes',
+
+  'Open failed card %{number}': 'Abrir cartão %{number} com falha',
+  'The API key was rejected or is missing. Replace it in AI settings.':
+    'A chave da API foi rejeitada ou não foi encontrada. Substitua-a nas configurações de IA.',
+  'The API key does not have access to this model or service. Check the project permissions and region in your provider account.':
+    'A chave da API não tem acesso a este modelo ou serviço. Confira as permissões do projeto e a região da sua conta no provedor.',
+  'The provider reported a billing or credit limit. Check API credits and billing in your provider account.':
+    'O provedor informou um problema de cobrança ou limite de créditos. Confira os créditos da API e a cobrança na sua conta no provedor.',
+  'The provider quota or request limit was reached. Check your quota and wait before trying again.':
+    'A cota ou o limite de solicitações do provedor foi atingido. Confira sua cota e aguarde antes de tentar novamente.',
+  'The selected model was not found or does not support this content. Select another text and image model.':
+    'O modelo selecionado não foi encontrado ou não aceita este conteúdo. Selecione outro modelo com suporte a texto e imagens.',
+  'The provider rejected the request format or a parameter. Try another model; if this persists, the app integration may need updating.':
+    'O provedor rejeitou o formato da solicitação ou um parâmetro. Tente outro modelo; se persistir, a integração do app pode precisar de atualização.',
+  'Could not connect to the AI provider. Check your internet connection and try again.':
+    'Não foi possível conectar ao provedor de IA. Confira a conexão com a internet e tente novamente.',
+  'The AI request exceeded its time limit. Try again or select a faster model.':
+    'A solicitação de IA excedeu o tempo limite. Tente novamente ou selecione um modelo mais rápido.',
+  'The AI provider is temporarily unavailable. Try again later.':
+    'O provedor de IA está temporariamente indisponível. Tente novamente mais tarde.',
+  'The AI returned an invalid tag response. Try again or select another model.':
+    'A IA devolveu uma resposta de tags inválida. Tente novamente ou selecione outro modelo.',
+  'The model stopped before finishing the tags because it reached its output limit. Select another model or try again.':
+    'O modelo atingiu o limite de saída e parou antes de concluir as tags. Selecione outro modelo ou tente novamente.',
+  'The provider declined to analyze this card. Its existing tags were kept.':
+    'O provedor recusou a análise deste cartão. As tags existentes foram mantidas.',
+  'An image could not be read, prepared or accepted by the provider. Check the original image and access to its file.':
+    'Não foi possível ler, preparar ou enviar uma imagem ao provedor. Confira a imagem original e o acesso ao arquivo.',
+  'The saved API key could not be read securely. Unlock the device or replace the key in AI settings.':
+    'Não foi possível ler a chave da API no armazenamento protegido. Desbloqueie o dispositivo ou substitua a chave nas configurações de IA.',
+  'The AI settings could not be read. Reopen Settings and check the selected mode, provider and model.':
+    'Não foi possível ler as configurações de IA. Abra as Configurações novamente e confira o modo, o provedor e o modelo selecionados.',
+  'The local model could not load or complete the analysis. Check its download or restart the app.':
+    'Não foi possível carregar o modelo local ou concluir a análise. Confira o download do modelo ou reinicie o app.',
+  'The AI returned no usable tags for this card. Its existing tags were kept.':
+    'A IA não devolveu tags utilizáveis para este cartão. As tags existentes foram mantidas.',
+  'The card could not be saved. Check write access and available space in the library folder.':
+    'Não foi possível salvar o cartão. Confira a permissão de gravação e o espaço disponível na pasta da biblioteca.',
+  'The review failed for an unidentified reason. Existing tags were kept. Try again and check your AI settings.':
+    'A revisão falhou por um motivo não identificado. As tags existentes foram mantidas. Tente novamente e confira as configurações de IA.',
+  'What went wrong': 'O que deu errado',
+  'AI used: %{name}': 'IA utilizada: %{name}',
+  'Card %{number}: %{title}': 'Cartão %{number}: %{title}',
+  'Untitled card': 'Cartão sem título',
+  'Parameter: %{name}': 'Parâmetro: %{name}',
+  'Showing the first %{count} failures.': 'Exibindo as primeiras %{count} falhas.',
+  'Failed cards keep their existing tags.': 'Os cartões com falha mantêm suas tags atuais.',
+  'Using local tags.': 'Usando tags locais.',
+  'Select AI model': 'Selecionar modelo de IA',
+  'Select a model': 'Selecione um modelo',
+  'Available AI models': 'Modelos de IA disponíveis',
+  'Previously saved model': 'Modelo salvo anteriormente',
+  'These models support text and image analysis. Availability depends on your provider account.':
+    'Estes modelos analisam texto e imagens. A disponibilidade depende da sua conta no provedor.',
+  'Keep this screen open while the review runs.': 'Mantenha esta tela aberta durante a revisão.',
+  'Review library tags': 'Revisar tags da biblioteca',
+  'Review automatic tags for every card in this space, including archived cards. Manual tags are preserved. Cards that cannot be reviewed keep their existing tags.':
+    'Revise as tags automáticas de todos os cartões deste espaço, incluindo os arquivados. As tags manuais são preservadas. Cartões que não puderem ser revisados mantêm suas tags atuais.',
+  'Card text and selected images will be sent to your AI provider and may consume API credits.':
+    'Os textos dos cartões e as imagens selecionadas serão enviados ao provedor de IA e podem consumir créditos da API.',
+  'Download the local AI model above before reviewing cards.':
+    'Baixe o modelo de IA local acima antes de revisar os cartões.',
+  'Wait for the library to load before reviewing cards.':
+    'Aguarde a biblioteca carregar antes de revisar os cartões.',
+  'No cards to review.': 'Não há cartões para revisar.',
+  'Review %{count} card': 'Rever %{count} cartão',
+  'Review %{count} cards': 'Rever %{count} cartões',
+  'Cancel review': 'Cancelar revisão',
+  'Reviewing cards': 'Revisando cartões',
+  '%{completed} of %{total} cards reviewed': '%{completed} de %{total} cartões revisados',
+  '%{updated} updated · %{skipped} unchanged or skipped · %{failed} failed':
+    '%{updated} atualizados · %{skipped} sem alterações ou ignorados · %{failed} falharam',
+  'Review cancelled. Completed changes were kept.':
+    'Revisão cancelada. As alterações concluídas foram mantidas.',
+  'Review stopped. Check your AI settings and provider availability before trying again.':
+    'A revisão foi interrompida. Confira as configurações de IA e a disponibilidade do provedor antes de tentar novamente.',
+  'Review stopped because cards could not be saved. Check access to the library folder.':
+    'A revisão foi interrompida porque não foi possível salvar os cartões. Confira o acesso à pasta da biblioteca.',
+  'Could not finish reviewing cards. Completed changes were kept.':
+    'Não foi possível concluir a revisão dos cartões. As alterações concluídas foram mantidas.',
+  'Clear API key': 'Limpar chave da API',
+  'For %{provider}: ': 'Para %{provider}: ',
+  'Model identifiers': 'Nomes dos modelos',
+  'View %{provider} model identifiers': 'Consultar nomes dos modelos de %{provider}',
+  'Get a %{provider} API key': 'Obter chave da API de %{provider}',
+  'Could not open this link.': 'Não foi possível abrir este link.',
+  'External AI automatically sends card text, selected images and reference tags to your provider, including article content for automatic summaries, and may consume API credits. Settings are saved automatically when the model and API key are filled in.':
+    'A IA externa envia automaticamente textos dos cartões, imagens selecionadas e tags de referência ao provedor, incluindo o conteúdo de artigos para resumos automáticos, e pode consumir créditos da API. As configurações são salvas automaticamente ao preencher o modelo e a chave da API.',
+  'Changes saved automatically.': 'Alterações salvas automaticamente.',
+  'Fill in the model and API key to enable this provider.':
+    'Preencha o modelo e a chave da API para habilitar este provedor.',
+  'Loading AI settings': 'Carregando configurações de IA',
+  'Enter model identifier': 'Insira o identificador do modelo',
+  'Use a model with text and vision support.': 'Use um modelo com suporte a texto e visão.',
+  'Show API key': 'Mostrar chave da API',
+  'Hide API key': 'Ocultar chave da API',
+  Model: 'Modelo',
+  'Artificial intelligence': 'Inteligência artificial',
+  'AI off': 'Desligada',
+  'AI is off. Only rule-based tag suggestions remain. Downloaded models and your saved API key are kept.':
+    'A IA está desligada. Apenas sugestões de tags por regras locais continuam ativas. Os modelos baixados e a chave da API salva são mantidos.',
+  'External AI automatically sends card text, selected images and reference tags to your provider and may consume API credits. Save to enable automatic sending.':
+    'A IA externa envia automaticamente textos dos cartões, imagens selecionadas e tags de referência ao provedor e pode consumir créditos da API. Salve para habilitar o envio automático.',
+  'AI is turned off. Enable it in Settings.': 'A IA está desligada. Ative-a nas Configurações.',
+  'Could not save AI settings.': 'Não foi possível salvar as configurações de IA.',
+
+  'AI for automatic tags': 'IA para tags automáticas',
+  'Local AI stays on this device. External AI automatically sends card text, selected images and reference tags to your provider and may consume API credits. Saving external mode enables automatic sending.':
+    'A IA local funciona neste dispositivo. A IA externa envia automaticamente textos dos cartões, imagens selecionadas e tags de referência ao provedor e pode consumir créditos da API. Salvar o modo externo habilita o envio automático.',
+  'AI mode': 'Modo de IA',
+  'Local AI': 'IA local',
+  'External AI': 'IA externa',
+  'AI provider': 'Provedor de IA',
+  'Model identifier (text and vision)': 'Identificador do modelo (texto e visão)',
+  'API key': 'Chave da API',
+  'Key saved; leave blank to keep it': 'Chave salva; deixe em branco para mantê-la',
+  'Enter API key': 'Insira a chave da API',
+  'The key is protected on this device and is not included in your library files. A new key replaces the previous one.':
+    'A chave fica protegida neste dispositivo e não é incluída nos arquivos da biblioteca. Uma nova chave substitui a anterior.',
+  'Save AI settings': 'Salvar configurações de IA',
+  'Remove API key': 'Remover chave da API',
+  'Saving AI settings': 'Salvando configurações de IA',
+  'Could not load AI settings.': 'Não foi possível carregar as configurações de IA.',
+  'AI settings saved.': 'Configurações de IA salvas.',
+  'Could not save AI settings. Check the model and API key.':
+    'Não foi possível salvar as configurações de IA. Confira o modelo e a chave da API.',
+  'API key removed. Local AI is active.': 'Chave da API removida. A IA local está ativa.',
+  'Could not remove the API key. Check AI settings.':
+    'Não foi possível remover a chave da API. Confira as configurações de IA.',
+  'Waiting to generate AI tags…': 'Aguardando para gerar tags com IA…',
+  'Generating AI tags…': 'Gerando tags com IA…',
+  'Check your AI API key in Settings. Using local tags.':
+    'Confira a chave da API de IA nas Configurações. Usando tags locais.',
+  'Check the AI model in Settings; it must support this content. Using local tags.':
+    'Confira o modelo de IA nas Configurações; ele precisa aceitar este conteúdo. Usando tags locais.',
+  'AI provider limit reached. Using local tags.':
+    'Limite do provedor de IA atingido. Usando tags locais.',
+  'External AI unavailable. Using local tags.': 'IA externa indisponível. Usando tags locais.',
+  'The AI response was invalid. Using local tags.':
+    'A resposta da IA foi inválida. Usando tags locais.',
   'Annual additions': 'Adições no ano',
   'Activity year': 'Ano das adições',
   Fewer: 'Menos',
   More: 'Mais',
-  'Completion history': 'Histórico de conclusões',
-  '%{rating} out of %{count} stars': '%{rating} de %{count} estrelas',
-  Undated: 'Sem data',
-  'Season %{number}': 'Temporada %{number}',
   'Rating: %{rating}': 'Nota: %{rating}',
-  'Show more': 'Mostrar mais',
   'Hold a block to select it, then drag to move':
     'Segure um bloco para selecionar e arraste para mover',
   'Block options': 'Opções do bloco',
@@ -41,43 +227,11 @@ const portugueseCatalog = {
   'Could not insert image. Please try again.':
     'Não foi possível inserir a imagem. Tente novamente.',
   All: 'Todos',
-  'Log play': 'Registrar sessão de jogo',
-  'Play logs': 'Registros de sessão de jogo',
-  'Play date': 'Data da sessão de jogo',
-  'Play note': 'Nota da sessão de jogo',
-  'play logged': 'sessão de jogo registrada',
-  'Mark a day you played and save a thought from today.':
-    'Marque um dia em que jogou e salve uma ideia desse dia.',
-  'Remove play log?': 'Remover registro de sessão de jogo?',
-  'Remove play log': 'Remover registro de sessão de jogo',
-  'Save play log': 'Salvar registro de sessão de jogo',
-  'This play entry will be removed.': 'Este registro de sessão de jogo será removido.',
-  'Could not save play log.': 'Não foi possível salvar o registro de sessão de jogo.',
-  'Could not remove play log.': 'Não foi possível remover o registro de sessão de jogo.',
-  'Choose a valid date.': 'Escolha uma data válida.',
-  'Set this game to Playing to add a log.':
-    'Defina este jogo como Jogando para adicionar um registro.',
-  'No play logs yet.': 'Nenhuma sessão de jogo registrada ainda.',
   'Close play logs': 'Fechar registros de sessão de jogo',
   'Edit play log %{number}': 'Editar registro de sessão de jogo %{number}',
   'No note': 'Sem nota',
   'Add play log': 'Adicionar registro de sessão de jogo',
   Activity: 'Atividade',
-  'Filter activity by type': 'Filtrar atividade por tipo',
-  'Best activity streak in %{year}': 'Maior sequência de atividade em %{year}',
-  'Best activity streak in %{year}: 1 day': 'Maior sequência de atividade em %{year}: 1 dia',
-  'Best activity streak in %{year}: %{count} days':
-    'Maior sequência de atividade em %{year}: %{count} dias',
-  'Previous activity month': 'Mês de atividade anterior',
-  'Next activity month': 'Próximo mês de atividade',
-  'cards logged': 'cartão(ões) registrado(s)',
-  'best activity streak': 'melhor sequência de atividade',
-  'Active days': 'Dias ativos',
-  'No activity': 'Sem atividade',
-  'No activity logs recorded for ': 'Nenhuma atividade registrada em ',
-  'Activity logs': 'Registros de atividade',
-  'Close activity cards': 'Fechar cartões de atividade',
-  'Open activity card %{title}': 'Abrir cartão de atividade %{title}',
 
   Appearance: 'Aparência',
   Archived: 'Arquivados',
@@ -87,17 +241,17 @@ const portugueseCatalog = {
     'Escolha quando os cartões arquivados serão excluídos automaticamente.',
   Never: 'Nunca',
   'Show archived cards': 'Mostrar cartões arquivados',
+  Filters: 'Filtros',
+  'Close filters': 'Fechar filtros',
+  'Back to filters': 'Voltar aos filtros',
+  Status: 'Status',
+  Type: 'Tipo',
   'Archive selected cards': 'Arquivar cartões selecionados',
   'Unarchive selected cards': 'Desarquivar cartões selecionados',
   'Archived cards are not deleted automatically.':
     'Os cartões arquivados não são excluídos automaticamente.',
   'Archived cards are deleted after %{count} days.':
     'Os cartões arquivados serão excluídos após %{count} dias.',
-  Done: 'Concluído',
-  'Would you like to archive this card?': 'Deseja mover este cartão para os arquivados?',
-  'Keep on board': 'Manter no board',
-  'Archive card': 'Arquivar cartão',
-  'No cards with status %{status}': 'Nenhum cartão com status %{status}',
   'Could not save archived card retention':
     'Não foi possível salvar o prazo de retenção dos cartões arquivados.',
   Light: 'Claro',
@@ -115,13 +269,11 @@ const portugueseCatalog = {
   'Back to profile': 'Voltar ao perfil',
   'No cards added on %{date} match your filters':
     'Nenhum cartão adicionado em %{date} corresponde aos filtros',
-  'reading logged': 'leitura registrada',
-  'note available': 'nota disponível',
   'cards added': 'cartões adicionados',
   'books logged': 'livro(s) registrado(s)',
   'best reading streak': 'melhor sequência de leitura',
   'Reading logs': 'Registros de leitura',
-  'A photo or video': 'Uma foto ou vídeo',
+  'Photos and videos': 'Fotos e vídeos',
   'A thought to remember': 'Uma ideia para lembrar',
   'AI Model for Audio': 'Modelo de IA para áudio',
   'AI Model for Texts': 'Modelo de IA para textos',
@@ -155,7 +307,6 @@ const portugueseCatalog = {
   'Best reading streak in %{year}: 1 day': 'Maior sequência de leitura em %{year}: 1 dia',
   'Best reading streak in %{year}: %{count} days':
     'Maior sequência de leitura em %{year}: %{count} dias',
-  '1 day': '1 dia',
   '%{count} days': '%{count} dias',
   Cancel: 'Cancelar',
   'Cards you save will appear here.': 'Os cartões que você salvar aparecerão aqui.',
@@ -164,11 +315,12 @@ const portugueseCatalog = {
   Cast: 'Elenco',
   'Choose another folder': 'Escolher outra pasta',
   'Clear filters': 'Limpar filtros',
-  'Completed cards': 'Cartões concluídos',
   'Could not load your library.': 'Não foi possível carregar sua biblioteca.',
   'Create a folder to organize these cards.': 'Crie uma pasta para organizar estes cartões.',
   'Create a new folder': 'Criar uma pasta',
   'Current space': 'Espaço atual',
+  'Switch space': 'Trocar de espaço',
+  'Switch space. Current space: %{name}': 'Trocar de espaço. Espaço atual: %{name}',
   DELETE: 'EXCLUIR',
   'Downloading model': 'Baixando modelo',
   "Enter the book's ISBN (10 or 13 digits) to automatically fetch its details, authors, cover and synopsis.":
@@ -189,11 +341,28 @@ const portugueseCatalog = {
   'Loading lyrics...': 'Carregando letra...',
   'Loading movie details...': 'Carregando dados do filme...',
   'Loading preview…': 'Carregando prévia…',
-  'Log reading': 'Registrar leitura',
-  'My review': 'Minha avaliação',
+  'Reading mode': 'Modo de leitura',
+  'Reading appearance': 'Aparência da leitura',
+  'Font size': 'Tamanho da fonte',
+  'Decrease font size': 'Diminuir tamanho da fonte',
+  'Increase font size': 'Aumentar tamanho da fonte',
+  'Font family': 'Família da fonte',
+  Serif: 'Serifada',
+  'Sans serif': 'Sem serifa',
+  'Line spacing': 'Espaçamento entre linhas',
+  Compact: 'Compacto',
+  Normal: 'Normal',
+  Wide: 'Amplo',
+  'Reading appearance settings': 'Opções de aparência da leitura',
+  'Close reading appearance settings': 'Fechar opções de aparência da leitura',
+  'Dismiss reading appearance settings': 'Fechar opções de aparência ao tocar fora',
+  'Article image': 'Imagem do artigo',
+  'Close reader': 'Fechar leitura',
+  'Extracting article…': 'Extraindo artigo…',
+  'Could not extract this article. Check your connection and try again.':
+    'Não foi possível extrair este artigo. Verifique sua conexão e tente novamente.',
   'No TV shows found for "': 'Nenhuma série encontrada para "',
   'No cards to review yet': 'Ainda não há cartões para revisar',
-  'No completions recorded for this selection.': 'Não há conclusões registradas para esta seleção.',
   'No folders yet': 'Ainda não há pastas',
   'No games found for "': 'Nenhum jogo encontrado para "',
   'No movies found for "': 'Nenhum filme encontrado para "',
@@ -202,6 +371,7 @@ const portugueseCatalog = {
   'No songs found for "': 'Nenhuma música encontrada para "',
   'No songs or albums found for "': 'Nenhuma música ou álbum encontrado para "',
   Note: 'Nota',
+  'Note, quote or to-do': 'Nota, citação ou tarefa',
   Notes: 'Notas',
   'Nothing to add from this share': 'Nada para adicionar deste compartilhamento',
   'Open your space folder or create a new one.': 'Abra a pasta do seu espaço ou crie uma nova.',
@@ -209,20 +379,21 @@ const portugueseCatalog = {
   Profile: 'Perfil',
   Progress: 'Progresso',
   'Reading activity': 'Atividade de leitura',
-  'Reading date': 'Data da leitura',
   'Related cards (': 'Cartões relacionados (',
+  'Related cards': 'Cartões relacionados',
   Released: 'Lançado em',
   Remove: 'Remover',
   Save: 'Salvar',
   'Save images from your gallery to your board with tags and notes.':
     'Salve imagens da galeria no seu mural com tags e notas.',
-  'Save log': 'Salvar registro',
   'Save videos from your gallery to your board with a title, tags and note.':
     'Salve vídeos da galeria no seu mural com título, tags e nota.',
   'Save your first card to start your library activity.':
     'Salve seu primeiro cartão para começar a atividade da biblioteca.',
   'Save what matters': 'Salve o que importa',
   'Saving…': 'Salvando…',
+  'Save as note': 'Salvar como nota',
+  'Note saved': 'Nota salva',
   'Search TV shows from The Movie Database (TMDB) to add to your library.':
     'Pesquise séries no The Movie Database (TMDB) para adicioná-las à biblioteca.',
   'Search games from RAWG to add them to your library.':
@@ -247,8 +418,6 @@ const portugueseCatalog = {
   'Tap a day to see the cards you saved.': 'Toque em um dia para ver os cartões salvos.',
   'To watch, read, or play': 'Para assistir, ler ou jogar',
   Top: 'Principais',
-  'Track where you are in this book and save a thought from today.':
-    'Acompanhe seu progresso neste livro e registre uma ideia de hoje.',
   'Transcribe recorded audios on this device. The model works offline after download.':
     'Transcreva áudios gravados neste dispositivo. Depois de baixado, o modelo funciona offline.',
   Transcript: 'Transcrição',
@@ -257,10 +426,11 @@ const portugueseCatalog = {
   "You can record audio, add notes, to-do's, quotes, links, movies, TV shows, games, PDFs, songs, X posts and Reddit posts, articles, books or YouTube videos":
     'Você pode gravar áudio ou adicionar notas, tarefas, citações, links, filmes, séries, jogos, PDFs, músicas, publicações do X e Reddit, artigos, livros ou vídeos do YouTube',
   'You deleted': 'Você excluiu',
+  'You deleted %{count} card': 'Você excluiu %{count} cartão',
+  'You deleted %{count} cards': 'Você excluiu %{count} cartões',
   'Your Markdown preview will appear here.': 'A prévia do Markdown aparecerá aqui.',
   'completed card(s) have no completion date and are not included in this chart.':
     'cartão(ões) concluído(s) não têm data de conclusão e não aparecem neste gráfico.',
-  'completed in': 'concluídos em',
   'file(s) skipped:': 'arquivo(s) ignorado(s):',
   'item(s) still downloading from iCloud…': 'item(ns) ainda sendo baixado(s) do iCloud…',
   selected: 'selecionado(s)',
@@ -316,6 +486,7 @@ const portugueseCatalog = {
   'Choose a different name.': 'Escolha outro nome.',
   'Clear ISBN': 'Limpar ISBN',
   'Clear folder name': 'Limpar nome da pasta',
+  'Close add menu': 'Fechar menu de adição',
   'Clear link': 'Limpar link',
   'Clear search': 'Limpar busca',
   'Close PDF': 'Fechar PDF',
@@ -327,7 +498,6 @@ const portugueseCatalog = {
   'Could not remove pinned card': 'Não foi possível remover o cartão fixado',
   'Could not update pinned cards': 'Não foi possível atualizar os cartões fixados',
   'Create folder': 'Criar pasta',
-  'Current page': 'Página atual',
   Delete: 'Excluir',
   'Delete Card': 'Excluir cartão',
   'Delete card': 'Excluir cartão',
@@ -337,7 +507,6 @@ const portugueseCatalog = {
   'Error opening folder': 'Erro ao abrir a pasta',
   'Failed to save image to Camera Roll.': 'Não foi possível salvar a imagem no Rolo da Câmera.',
   'Filter cards by type': 'Filtrar cartões por tipo',
-  'Filter completed cards by type': 'Filtrar cartões concluídos por tipo',
   'Folder already exists': 'Esta pasta já existe',
   'Folder name': 'Nome da pasta',
   'ISBN (e.g. 9780132350884)': 'ISBN (por exemplo, 9780132350884)',
@@ -360,13 +529,10 @@ const portugueseCatalog = {
   'Preparing review cards': 'Preparando cartões para revisão',
   'Previous month': 'Mês anterior',
   'Previous reading month': 'Mês de leitura anterior',
-  'Reading note': 'Nota de leitura',
   'Remove AI model': 'Remover modelo de IA',
   'Remove Whisper from this device?': 'Remover o Whisper deste dispositivo?',
   'Remove folder': 'Remover pasta',
   'Remove from recent folders': 'Remover das pastas recentes',
-  'Remove reading log': 'Remover registro de leitura',
-  'Remove reading log?': 'Remover registro de leitura?',
   'Remove source': 'Remover fonte',
   'Remove the local model from this device? You can download it again whenever you need AI tags.':
     'Remover o modelo local deste dispositivo? Você pode baixá-lo novamente quando precisar de tags com IA.',
@@ -392,7 +558,6 @@ const portugueseCatalog = {
   'Save link': 'Salvar link',
   'Save movie': 'Salvar filme',
   'Save note': 'Salvar nota',
-  'Save reading log': 'Salvar registro de leitura',
   'Save related cards': 'Salvar cartões relacionados',
   'Save video': 'Salvar vídeo',
   'Saving related cards': 'Salvando cartões relacionados',
@@ -401,19 +566,15 @@ const portugueseCatalog = {
   'Search TV shows': 'Buscar séries',
   'Search game title...': 'Buscar título do jogo...',
   'Search movie title...': 'Buscar título do filme...',
+  'Search movies': 'Buscar filmes',
   'Search related cards': 'Buscar cartões relacionados',
   'Search song or artist...': 'Buscar música ou artista...',
   'Search song, album, or artist...': 'Buscar música, álbum ou artista...',
   'Seek audio': 'Avançar ou retroceder no áudio',
-  'This reading entry will be removed.': 'Este registro de leitura será removido.',
-  'Total pages': 'Total de páginas',
   'Type here...': 'Digite aqui...',
   'Type here... Use / to see options.': 'Digite aqui... Use / para ver as opções.',
   'Type or paste your link here': 'Digite ou cole o link aqui',
   'Type quote here...': 'Digite a citação aqui...',
-  'View completed card details': 'Ver detalhes do cartão concluído',
-  'What is your opinion on this?': 'O que você achou?',
-  'What stood out today?': 'O que chamou sua atenção hoje?',
   Year: 'Ano',
   'Welcome to': 'Bem-vindo ao',
   cards: 'cartões',
@@ -446,25 +607,15 @@ const portugueseCatalog = {
   Review: 'Revisão',
   'No matching content': 'Nenhum conteúdo correspondente',
   'No content available to link': 'Não há conteúdo disponível para vincular',
-  'Want to read': 'Quero ler',
-  'Want to': 'Quero fazer',
-  'In progress': 'Em andamento',
   Reading: 'Lendo',
   Read: 'Lido',
-  'Want to watch': 'Quero assistir',
   Watching: 'Assistindo',
-  Watched: 'Assistido',
-  'Want to play': 'Quero jogar',
   Playing: 'Jogando',
-  Played: 'Jogado',
-  Abandoned: 'Abandonado',
   episodes: 'episódios',
   card: 'cartão',
   'Pause preview': 'Pausar prévia',
   'Play 30s preview': 'Reproduzir prévia de 30 s',
   'PDF Document': 'Documento PDF',
-  '1 card completed in %{year}': '1 cartão concluído em %{year}',
-  '%{count} cards completed in %{year}': '%{count} cartões concluídos em %{year}',
   '%{count} %{cardLabel}': '%{count} %{cardLabel}',
   '1 card selected': '1 cartão selecionado',
   '%{count} cards selected': '%{count} cartões selecionados',
@@ -509,16 +660,10 @@ const portugueseCatalog = {
     'Nenhum cartão com a tag #%{tag} corresponde a "%{query}"',
   'No cards matching "%{query}"': 'Nenhum cartão corresponde a "%{query}"',
   'this folder': 'esta pasta',
-  '%{month} %{year}: %{count} cards completed': '%{month} de %{year}: %{count} cartões concluídos',
-  'Open %{title}': 'Abrir %{title}',
   '%{label}: %{value}': '%{label}: %{value}',
   'Remove %{kind} filter %{label}': 'Remover filtro de %{kind} %{label}',
   'Playback speed %{speed}': 'Velocidade de reprodução %{speed}',
   '%{date}, %{count} cards added': '%{date}, %{count} cartões adicionados',
-  'Progress unavailable, page %{page} of %{total}':
-    'Progresso indisponível, página %{page} de %{total}',
-  '%{percentage}% complete, page %{page} of %{total}':
-    '%{percentage}% concluído, página %{page} de %{total}',
   unknown: 'desconhecido',
   '%{kind}: %{title}, %{artist}': '%{kind}: %{title}, %{artist}',
   'Add personal thoughts or notes about this %{item}...':
@@ -529,11 +674,9 @@ const portugueseCatalog = {
   'Save %{item}': 'Salvar %{item}',
   album: 'álbum',
   song: 'música',
-  'Change status: %{status}, %{title}': 'Alterar status: %{status}, %{title}',
   'Search %{type} cards': 'Buscar cartões de %{type}',
   '%{count} seasons': '%{count} temporadas',
   'Lyric line %{number}: %{line}': 'Verso %{number}: %{line}',
-  'Best %{year} streak': 'Maior sequência em %{year}',
   'Open reading book %{title}': 'Abrir livro de leitura %{title}',
   Quote: 'Citação',
   Image: 'Imagem',
@@ -541,7 +684,6 @@ const portugueseCatalog = {
   Audio: 'Áudio',
   Link: 'Link',
   '%{title}, %{count} cards': '%{title}, %{count} cartões',
-  '%{rating} out of 5 stars': '%{rating} de 5 estrelas',
   'Change space folder. Current space: %{name}': 'Alterar pasta do espaço. Espaço atual: %{name}',
 } as const;
 

@@ -1,0 +1,67 @@
+appId: ${APP_ID}
+name: Configure tag AI locally without sending to a provider
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Profile'
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element:
+      id: 'tag-ai-mode-local'
+    direction: DOWN
+- assertVisible:
+    id: 'tag-ai-mode-local'
+    checked: true
+- tapOn:
+    id: 'tag-ai-mode-external'
+- scrollUntilVisible:
+    element: 'Gemini'
+    direction: DOWN
+- tapOn:
+    id: 'tag-ai-provider-gemini'
+- scrollUntilVisible:
+    element: 'Select AI model'
+    direction: DOWN
+- tapOn: 'Select AI model'
+- tapOn: 'Gemini 3.5 Flash-Lite'
+- assertNotVisible: 'Save AI settings'
+- assertNotVisible: 'Fill in the model and API key to enable this provider.'
+- assertVisible: 'View Gemini model identifiers'
+- assertVisible: 'Get a Gemini API key'
+- scrollUntilVisible:
+    element:
+      id: 'tag-ai-mode-local'
+    direction: UP
+- tapOn:
+    id: 'tag-ai-mode-local'
+- assertNotVisible: 'API key'
+- scrollUntilVisible:
+    element:
+      id: 'tag-ai-mode-off'
+    direction: UP
+- tapOn:
+    id: 'tag-ai-mode-off'
+- assertVisible:
+    id: 'tag-ai-mode-off'
+    checked: true
+- assertNotVisible: 'Download AI model'
+- assertNotVisible: 'API key'
+- stopApp
+- launchApp
+- tapOn: 'Profile'
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element:
+      id: 'tag-ai-mode-off'
+    direction: DOWN
+- assertVisible:
+    id: 'tag-ai-mode-off'
+    checked: true
+- assertNotVisible: 'Download AI model'
+- assertNotVisible: 'API key'
+- tapOn:
+    id: 'tag-ai-mode-local'
+- scrollUntilVisible:
+    element: 'Download AI model'
+    direction: DOWN
+- assertNotVisible: 'API key'

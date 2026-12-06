@@ -1,11 +1,21 @@
+import { LibrarySearchProvider, useLibrarySearch, type LibrarySearchValue } from './librarySearch';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Platform } from 'react-native';
 
 import type { ArchiveRetentionDays } from '@/lib/library/archive';
 import { ARCHIVE_RETENTION_STORAGE_KEY, getExpiredArchivedIds } from '@/lib/library/archive';
 import { LibraryAssetContext } from '@/lib/library/assetContext';
-import { getDistinctTags, searchCachedItems, type ItemIndexFilter } from '@/lib/library/cache';
+import { getDistinctTags, searchCachedItemIds, type ItemIndexFilter } from '@/lib/library/cache';
 import { getPinnedItems, MAX_PINNED_ITEMS } from '@/lib/library/pinned';
 import {
   addAudioToLibrary,
@@ -20,6 +30,7 @@ import {
   addTvShowItemToLibrary,
   addVideoToLibrary,
   deleteItemsFromLibrary,
+  releaseDeletedItemBackups,
   getFolderDisplayName,
   getLibraryDirectory,
   getRecentFolders,
@@ -29,7 +40,6 @@ import {
   pickLibraryFolder,
   removeRecentFolder as removeRecentFolderStorage,
   resolveFolderSource,
-  resolveImages,
   restoreItemsToLibrary,
   saveLibrarySource,
   saveRecentFolder,
@@ -66,6 +76,8 @@ import type {
   TvShowItem,
   VideoItem,
 } from '@/lib/library/types';
+
+export { useLibrarySearch, useLibrarySearchActions } from './librarySearch';
 
 export type LibraryState =
   | { status: 'loading' }
@@ -177,7 +189,8 @@ export type LibraryContextValue = {
   restoreItems: (backups: DeletedItemBackup[]) => Promise<void>;
   updateItem: (
     itemId: string,
-    updates: Partial<import('@/lib/library/types').LibraryItem>
+    updates: Partial<import('@/lib/library/types').LibraryItem>,
+    guard?: import('@/lib/library/storage').ItemUpdateGuard
   ) => Promise<import('@/lib/library/types').LibraryItem>;
   updateItems: (
     updates: { itemId: string; updates: Partial<LibraryItem> }[]
@@ -199,29 +212,16 @@ export type LibraryContextValue = {
   consumeAutoOpen: () => void;
 };
 
-const LibraryContext = createContext<LibraryContextValue | null>(null);
+export type LibraryDataValue = Omit<LibraryContextValue, keyof LibrarySearchValue>;
+const LibraryContext = createContext<LibraryDataValue | null>(null);
 
 export function LibraryProvider({ children }: { children: React.ReactNode }) {
   const [source, setSourceInternal] = useState<LibrarySource | null>(null);
+  const sourceRef = useRef(source);
+  useLayoutEffect(() => {
+    sourceRef.current = source;
+  }, [source]);
   const [loaded, setLoaded] = useState<{ source: LibrarySource; state: LibraryState } | null>(null);
-  const [searchQuery, setSearchQueryState] = useState('');
-  const [searchTag, setSearchTag] = useState<string | null>(null);
-  const [searchType, setSearchType] = useState<LibraryItemType | null>(null);
-  const setSearchQuery = useCallback((query: string) => {
-    setSearchType(null);
-    setSearchQueryState(query);
-  }, []);
-  const selectTag = useCallback((tag: string) => {
-    setSearchType(null);
-    setSearchQueryState('');
-    setSearchTag(tag);
-  }, []);
-  const clearSearchTag = useCallback(() => setSearchTag(null), []);
-  const selectCardType = useCallback((type: LibraryItemType, label: string) => {
-    setSearchTag(null);
-    setSearchType(type);
-    setSearchQueryState(label);
-  }, []);
   const [refreshing, setRefreshing] = useState(false);
   const [recentFolders, setRecentFolders] = useState<SavedFolder[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -231,6 +231,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   const requestId = useRef(0);
 
   const load = useCallback(async (src: LibrarySource) => {
+    if (sourceRef.current && getSourceId(sourceRef.current) !== getSourceId(src)) return;
     const id = ++requestId.current;
     let state: LibraryState;
     try {
@@ -242,16 +243,23 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // Retention is optional; unreadable preferences preserve archived cards.
       }
+      if (!sourceRef.current || getSourceId(sourceRef.current) !== getSourceId(src)) return;
       const expiredIds = getExpiredArchivedIds(result.items, retentionDays);
       if (expiredIds.length > 0) {
-        await deleteItemsFromLibrary(src, expiredIds);
+        const backups = await deleteItemsFromLibrary(src, expiredIds);
+        releaseDeletedItemBackups(src, backups);
         result = await loadLibrary(src);
       }
       state = { status: 'ready', result };
     } catch (e) {
       state = { status: 'error', error: e instanceof Error ? e.message : String(e) };
     }
-    if (id === requestId.current) setLoaded({ source: src, state });
+    if (
+      id === requestId.current &&
+      sourceRef.current &&
+      getSourceId(sourceRef.current) === getSourceId(src)
+    )
+      setLoaded({ source: src, state });
   }, []);
 
   useEffect(() => {
@@ -598,7 +606,11 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
 
       // Optimistically remove items from current ready state for instantaneous UI feedback
       setLoaded((prev) => {
-        if (prev && prev.state.status === 'ready') {
+        if (
+          prev &&
+          prev.state.status === 'ready' &&
+          getSourceId(prev.source) === getSourceId(targetSource)
+        ) {
           return {
             ...prev,
             state: {
@@ -613,36 +625,50 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
         return prev;
       });
 
-      const backups = await deleteItemsFromLibrary(targetSource, itemIds);
-      await load(targetSource);
-      return backups;
+      try {
+        return await deleteItemsFromLibrary(targetSource, itemIds);
+      } finally {
+        await load(targetSource);
+      }
     },
     [source, load]
   );
 
   const deleteItem = useCallback(
     async (itemId: string) => {
-      await deleteItems([itemId]);
+      const backups = await deleteItems([itemId]);
+      releaseDeletedItemBackups(source ?? { kind: 'local' }, backups);
     },
-    [deleteItems]
+    [deleteItems, source]
   );
 
   const restoreItems = useCallback(
     async (backups: DeletedItemBackup[]): Promise<void> => {
       const targetSource = source ?? { kind: 'local', name: 'App Library' };
-      await restoreItemsToLibrary(targetSource, backups);
-      await load(targetSource);
+      try {
+        await restoreItemsToLibrary(targetSource, backups);
+      } finally {
+        await load(targetSource);
+      }
     },
     [source, load]
   );
 
   const updateItem = useCallback(
-    async (itemId: string, updates: Partial<import('@/lib/library/types').LibraryItem>) => {
+    async (
+      itemId: string,
+      updates: Partial<import('@/lib/library/types').LibraryItem>,
+      guard?: import('@/lib/library/storage').ItemUpdateGuard
+    ) => {
       const targetSource = source ?? { kind: 'local', name: 'App Library' };
-      const updated = await updateItemInLibrary(targetSource, itemId, updates);
+      const updated = await updateItemInLibrary(targetSource, itemId, updates, guard);
 
       setLoaded((prev) => {
-        if (prev && prev.state.status === 'ready') {
+        if (
+          prev &&
+          prev.state.status === 'ready' &&
+          getSourceId(prev.source) === getSourceId(targetSource)
+        ) {
           return {
             ...prev,
             state: {
@@ -765,17 +791,27 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     return getDistinctTags(getSourceId(targetSource));
   }, [source]);
 
+  const itemsById = useMemo(() => {
+    if (
+      !source ||
+      loaded?.state.status !== 'ready' ||
+      getSourceId(loaded.source) !== getSourceId(source)
+    )
+      return new Map<string, LibraryItem>();
+    return new Map(loaded.state.result.items.map((item) => [item.id, item]));
+  }, [loaded, source]);
   const searchItems = useCallback(
     (filter: ItemIndexFilter) => {
-      const targetSource = source ?? { kind: 'local', name: 'App Library' };
-      const root = getLibraryDirectory(targetSource);
-      const cachedMatches = searchCachedItems(getSourceId(targetSource), filter);
-      return cachedMatches.map((item) => resolveImages(item, root));
+      const targetSource = source ?? { kind: 'local' as const, name: 'App Library' };
+      return searchCachedItemIds(getSourceId(targetSource), filter).flatMap((id) => {
+        const item = itemsById.get(id);
+        return item ? [item] : [];
+      });
     },
-    [source]
+    [source, itemsById]
   );
 
-  const value: LibraryContextValue = {
+  const value: LibraryDataValue = {
     source: activeSource,
     setSource,
     state,
@@ -806,13 +842,6 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     setRelatedItems,
     getTags,
     searchItems,
-    searchQuery,
-    setSearchQuery,
-    searchTag,
-    selectTag,
-    clearSearchTag,
-    searchType,
-    selectCardType,
     isInitialized,
     hasSavedSource,
     shouldAutoOpenBoard,
@@ -820,20 +849,27 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <LibraryContext.Provider value={value}>
-      <LibraryAssetContext.Provider
-        value={Platform.OS === 'web' ? null : getLibraryDirectory(activeSource).uri}
-      >
-        {children}
-      </LibraryAssetContext.Provider>
-    </LibraryContext.Provider>
+    <LibrarySearchProvider sourceKey={getSourceId(activeSource)}>
+      <LibraryContext.Provider value={value}>
+        <LibraryAssetContext.Provider
+          value={Platform.OS === 'web' ? null : getLibraryDirectory(activeSource).uri}
+        >
+          {children}
+        </LibraryAssetContext.Provider>
+      </LibraryContext.Provider>
+    </LibrarySearchProvider>
   );
 }
 
-export function useLibrary(): LibraryContextValue {
+export function useLibraryData(): LibraryDataValue {
   const context = useContext(LibraryContext);
   if (!context) {
     throw new Error('useLibrary must be used within a LibraryProvider');
   }
   return context;
+}
+
+/** Compatibility API; data-only consumers should use useLibraryData. */
+export function useLibrary(): LibraryContextValue {
+  return { ...useLibraryData(), ...useLibrarySearch() };
 }

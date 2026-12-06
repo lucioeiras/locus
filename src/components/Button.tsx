@@ -15,6 +15,7 @@ export const ButtonSizeContext = createContext<'default' | 'small'>('default');
 
 type ButtonProps = {
   accessibilityLabel: string;
+  testID?: string;
   icon?: ReactNode;
   text?: string;
   onPress: () => void;
@@ -22,11 +23,13 @@ type ButtonProps = {
   size?: 'default' | 'small';
   variant?: 'primary' | 'secondary';
   backgroundColor?: string;
+  selectedColor?: string;
   contentColor?: string;
   shadowColor?: string;
   shadowOpacity?: number;
   accessibilityRole?: 'button' | 'tab';
   selected?: boolean;
+  expanded?: boolean;
   iconSize?: number;
   textWeight?: 'medium' | 'semibold';
   compact?: boolean;
@@ -35,6 +38,7 @@ type ButtonProps = {
 /** Rounded floating action with optional icon and text. */
 export function Button({
   accessibilityLabel,
+  testID,
   icon,
   text,
   onPress,
@@ -42,11 +46,13 @@ export function Button({
   size,
   variant = 'secondary',
   backgroundColor,
+  selectedColor,
   contentColor,
   shadowColor,
   shadowOpacity = 0,
   accessibilityRole = 'button',
   selected,
+  expanded,
   iconSize,
   textWeight = 'semibold',
   compact = false,
@@ -54,7 +60,9 @@ export function Button({
   const { colors: themeColors, isDark } = useAppTheme();
   const inheritedSize = useContext(ButtonSizeContext);
   const foreground =
-    contentColor ?? (variant === 'primary' ? themeColors.canvas : themeColors.foreground);
+    selectedColor && selected
+      ? themeColors.gray2
+      : (contentColor ?? (variant === 'primary' ? themeColors.gray2 : themeColors.gray13));
   const isSmall = (size ?? inheritedSize) === 'small';
   const iconElement = isValidElement<{ size?: number; color?: string }>(icon) ? icon : undefined;
   const normalizedIcon =
@@ -72,7 +80,7 @@ export function Button({
         flexGrow: 0,
         flexShrink: 0,
         flexBasis: 'auto',
-        shadowColor: shadowColor ?? themeColors.foreground,
+        shadowColor: shadowColor ?? themeColors.gray13,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity,
         shadowRadius: 8,
@@ -80,22 +88,28 @@ export function Button({
       }}
     >
       <Pressable
+        testID={testID}
         onPress={onPress}
         disabled={disabled}
-        className={`flex-row items-center justify-center overflow-hidden rounded-full active:opacity-80 disabled:opacity-50 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : 'px-6 py-4') : isSmall ? 'p-3' : 'p-4'} ${variant === 'secondary' && 'border border-theme-raised'}`}
+        className={`flex-row items-center justify-center overflow-hidden rounded-full active:opacity-80 disabled:opacity-50 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : 'px-6 py-4') : isSmall ? 'p-3' : 'p-4'} ${variant === 'secondary' && !(selectedColor && selected) && 'border border-gray4'}`}
         style={
-          variant === 'primary'
-            ? { backgroundColor: backgroundColor ?? themeColors.foreground }
-            : undefined
+          selectedColor && selected
+            ? {
+                backgroundColor: selectedColor,
+              }
+            : variant === 'primary'
+              ? { backgroundColor: backgroundColor ?? themeColors.gray13 }
+              : undefined
         }
         accessibilityRole={accessibilityRole}
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{
           disabled,
           ...(selected === undefined ? {} : { selected }),
+          ...(expanded === undefined ? {} : { expanded }),
         }}
       >
-        {variant === 'secondary' && (
+        {variant === 'secondary' && !(selectedColor && selected) && (
           <>
             <BlurView
               intensity={48}
@@ -118,7 +132,7 @@ export function Button({
                 bottom: 0,
                 left: 0,
                 borderRadius: 999,
-                backgroundColor: colorWithAlpha(themeColors.canvas, '33'),
+                backgroundColor: colorWithAlpha(themeColors.gray2, '33'),
               }}
             />
           </>

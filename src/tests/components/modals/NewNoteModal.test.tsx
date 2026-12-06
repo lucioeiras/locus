@@ -76,17 +76,21 @@ jest.mock('@/lib/library/noteImages', () => ({ saveNoteImage: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
-jest.mock('@/hooks/useLibrary', () => ({
-  useLibrary: () => ({
-    source: { kind: 'local' },
-    addMusicItem: jest.fn(),
-    addTextItem: mockAddTextItem,
-    updateItem: mockUpdateItem,
-    getTags: mockGetTags,
-    state: mockLibraryReady ? { status: 'ready', result: { items: [] } } : { status: 'loading' },
-  }),
-}));
+jest.mock('@/hooks/useLibrary', () => {
+  const hooks = {
+    useLibrary: () => ({
+      source: { kind: 'local' },
+      addMusicItem: jest.fn(),
+      addTextItem: mockAddTextItem,
+      updateItem: mockUpdateItem,
+      getTags: mockGetTags,
+      state: mockLibraryReady ? { status: 'ready', result: { items: [] } } : { status: 'loading' },
+    }),
+  };
+  return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
+});
 jest.mock('@/lib/tags/autoTags', () => ({
+  normalizeTag: (tag: string) => tag.toLowerCase().replace(/ /g, '-'),
   generateAutoTags: () => [],
   generateAutoTagsAsync: () => Promise.resolve([]),
 }));

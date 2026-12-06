@@ -19,7 +19,7 @@ export const NoteCard = ({ text, title, linkedItem, onMarkdownChange }: NoteProp
 
   return (
     <View className="w-full items-center">
-      <View className="w-full bg-theme-surface/80 rounded-xl overflow-hidden">
+      <View className="w-full bg-gray3/80 rounded-xl overflow-hidden">
         <View
           testID="note-card-text-container"
           className="px-5 pt-5"
@@ -45,14 +45,14 @@ export const NoteCard = ({ text, title, linkedItem, onMarkdownChange }: NoteProp
           <SourcePreview
             item={linkedItem}
             compact
-            containerClassName="px-5 py-4 bg-theme-raised/50 gap-4 rounded-b-xl"
+            containerClassName="px-5 py-4 bg-gray4/50 gap-4 rounded-b-xl"
           />
         )}
       </View>
 
       {title && (
         <Text
-          className="font-sans-medium text-xs text-theme-secondary leading-[1.6] text-center mt-3"
+          className="font-sans-medium text-xs text-gray9 leading-[1.6] text-center mt-3"
           numberOfLines={2}
         >
           {title}

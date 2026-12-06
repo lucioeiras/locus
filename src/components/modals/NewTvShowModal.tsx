@@ -1,3 +1,5 @@
+import { metadataErrorMessage } from '@/lib/network/metadataRequest';
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
 import { Check, Search, SquarePen, Tv, X } from 'lucide-react-native';
@@ -22,7 +24,8 @@ import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { AddItemModalShell } from '@/components/modals/AddItemModalShell';
 import { TagsBox } from '@/components/TagsBox';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
+import { useLibraryData } from '@/hooks/useLibrary';
 import type { TvShowItem } from '@/lib/library/types';
 import {
   getBackdropUrl,
@@ -58,7 +61,9 @@ export function NewTvShowModal({
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
-  const { addTvShowItem, getTags } = useLibrary();
+  const { addTvShowItem, getTags } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } =
+    useNewRelatedCards(visible);
   const insets = useSafeAreaInsets();
   const searchInputRef = useRef<TextInput>(null);
   const tagsInputRef = useRef<TextInput>(null);
@@ -77,27 +82,62 @@ export function NewTvShowModal({
   const [saving, setSaving] = useState(false);
   const [autoTags, setAutoTags] = useState<string[]>([]);
 
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const requestController = useRef<AbortController | null>(null);
+  const requestRef = useRef(0);
+  const invalidateRequests = useCallback(() => {
+    requestRef.current += 1;
+    requestController.current?.abort();
+    requestController.current = null;
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    searchTimerRef.current = null;
+  }, []);
+
+  useEffect(() => invalidateRequests, [visible, invalidateRequests]);
+  // A parent can hide the form without invoking its close action.
+  const [previousVisible, setPreviousVisible] = useState(visible);
+  if (previousVisible !== visible) {
+    setPreviousVisible(visible);
+    setSearchError(null);
+    setIsSearching(false);
+    setIsLoadingDetails(false);
+  }
+
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([selectedShow?.id, note]));
+
   const existingTags = useMemo(
     () => (visible ? getTags().map((tag) => tag.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const previous = autoTagsRef.current;
-    const combined = [...previous];
-    for (const tag of newAutoTags) {
-      if (!combined.includes(tag)) combined.push(tag);
-    }
-    autoTagsRef.current = combined;
-    setAutoTags(combined);
-    setTags((current) => {
-      const merged = current.filter((tag) => !previous.includes(tag));
-      for (const tag of combined) {
-        if (!merged.includes(tag)) merged.push(tag);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const previous = autoTagsRef.current;
+      const combined = [...previous];
+      for (const tag of newAutoTags) {
+        if (!combined.includes(tag)) combined.push(tag);
       }
-      return merged;
-    });
-  }, []);
+      if (combined.length === previous.length) return;
+      autoTagsRef.current = combined;
+      setAutoTags(combined);
+      setTags((current) => {
+        const merged = current.filter((tag) => !previous.includes(tag));
+        for (const tag of combined) {
+          if (!merged.includes(tag)) merged.push(tag);
+        }
+        return merged;
+      });
+    },
+    [filterRemoved]
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -114,33 +154,46 @@ export function NewTvShowModal({
   }, [visible]);
 
   const handleQueryChange = (text: string) => {
+    invalidateRequests();
+    const request = requestRef.current;
+    const controller = new AbortController();
+    requestController.current = controller;
+    setIsLoadingDetails(false);
+    setResults([]);
+    setSearchError(null);
     setQuery(text);
     setSelectedShow(null);
     if (!text.trim()) {
       setResults([]);
       setIsSearching(false);
-      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
       return;
     }
 
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     setIsSearching(true);
     searchTimerRef.current = setTimeout(async () => {
       try {
-        setResults(await searchTmdbTvShows(text.trim()));
+        const found = await searchTmdbTvShows(text.trim(), undefined, controller.signal);
+        if (request === requestRef.current) setResults(found);
       } catch (error) {
-        console.warn('TV show search error:', error);
+        if (request !== requestRef.current) return;
+        setSearchError(metadataErrorMessage(error));
         setResults([]);
       } finally {
-        setIsSearching(false);
+        if (request === requestRef.current) setIsSearching(false);
       }
     }, 350);
   };
 
   const handleSelectShow = async (result: TmdbTvShowResult) => {
+    invalidateRequests();
+    const request = requestRef.current;
+    const controller = new AbortController();
+    requestController.current = controller;
+    setIsSearching(false);
     setIsLoadingDetails(true);
     try {
-      const details = await getTmdbTvShowDetails(result.id);
+      const details = await getTmdbTvShowDetails(result.id, undefined, controller.signal);
+      if (request !== requestRef.current) return;
       setSelectedShow(details);
       const generated = generateAutoTags({
         title: details.name,
@@ -155,17 +208,18 @@ export function NewTvShowModal({
       );
       updateAutoTags(Array.from(new Set([...generated, ...genreTags].filter(Boolean))));
     } catch (error) {
-      console.warn('Failed to load TV show details:', error);
-      Alert.alert(
-        translate('Error'),
-        error instanceof Error ? error.message : 'Could not fetch TV show details'
-      );
+      if (request !== requestRef.current) return;
+
+      Alert.alert(translate('Error'), translate(metadataErrorMessage(error)));
     } finally {
-      setIsLoadingDetails(false);
+      if (request === requestRef.current) setIsLoadingDetails(false);
     }
   };
 
   const handleClearSearch = () => {
+    invalidateRequests();
+    setIsLoadingDetails(false);
+    setSearchError(null);
     setQuery('');
     setResults([]);
     setSelectedShow(null);
@@ -173,8 +227,11 @@ export function NewTvShowModal({
     searchInputRef.current?.focus();
   };
 
-  const handleClose = () => {
-    if (saving) return;
+  const resetAndClose = () => {
+    invalidateRequests();
+    setIsLoadingDetails(false);
+    cancelTagGeneration();
+    setSearchError(null);
     setQuery('');
     setResults([]);
     setIsSearching(false);
@@ -187,11 +244,29 @@ export function NewTvShowModal({
     onClose();
   };
 
+  const handleClose = () => {
+    if (!saving) resetAndClose();
+  };
+
+  useEffect(() => {
+    if (Platform.OS === 'web' || !visible || saving || !selectedShow) return;
+    void generateSessionTags({
+      title: selectedShow.name,
+      text: selectedShow.overview,
+      type: 'tvshow',
+      note: note.trim() || undefined,
+      existingTags,
+    }).then((tags) => {
+      if (tags.length) updateAutoTags(tags);
+    });
+  }, [visible, saving, selectedShow, note, existingTags, generateSessionTags, updateAutoTags]);
+
   const handleSave = async () => {
     if (!selectedShow || saving) return;
+    cancelTagGeneration();
     setSaving(true);
     try {
-      const details = await getTmdbTvShowDetails(selectedShow.id);
+      const details = selectedShow;
       const finalTags = [...tags];
       const pending = tagInput.replace(/^#/, '').trim();
       if (pending && !finalTags.includes(pending)) finalTags.push(pending);
@@ -204,7 +279,6 @@ export function NewTvShowModal({
         overview: season.overview || undefined,
         airDate: season.air_date || undefined,
         episodeCount: season.episode_count,
-        progressStatus: 'want' as const,
       }));
       const item = await addTvShowItem(
         {
@@ -226,7 +300,8 @@ export function NewTvShowModal({
           note: note.trim() || undefined,
         }
       );
-      handleClose();
+      resetAndClose();
+      await saveRelatedItems(item);
       onSaved?.(item);
     } catch (error) {
       console.error('Failed to save TV show:', error);
@@ -266,11 +341,11 @@ export function NewTvShowModal({
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.inverse} />
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -285,10 +360,10 @@ export function NewTvShowModal({
           >
             {typePicker && <View style={{ marginBottom: 20 }}>{typePicker}</View>}
             <View className="gap-3 px-8 py-8 pt-0">
-              <Text className="font-sans-semibold text-2xl text-theme-foreground">
+              <Text className="font-sans-semibold text-2xl text-gray13">
                 <LocalizedText>Add TV show</LocalizedText>
               </Text>
-              <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+              <Text className="font-sans text-base text-gray9 leading-relaxed">
                 <LocalizedText>
                   Search TV shows from The Movie Database (TMDB) to add to your library.
                 </LocalizedText>
@@ -296,8 +371,8 @@ export function NewTvShowModal({
             </View>
 
             {selectedShow ? (
-              <View className="px-8 py-6 border-t border-b border-theme-raised flex-row items-center gap-6">
-                <View className="w-16 h-24 rounded-lg bg-theme-raised overflow-hidden items-center justify-center">
+              <View className="px-8 py-6 border-t border-b border-gray4 flex-row items-center gap-6">
+                <View className="w-16 h-24 rounded-lg bg-gray4 overflow-hidden items-center justify-center">
                   {selectedShow.poster_path ? (
                     <ExpoImage
                       source={{
@@ -307,17 +382,14 @@ export function NewTvShowModal({
                       contentFit="cover"
                     />
                   ) : (
-                    <Tv size={24} color={themeColors.muted} />
+                    <Tv size={24} color={themeColors.gray7} />
                   )}
                 </View>
                 <View className="flex-1 gap-2">
-                  <Text
-                    className="font-sans-semibold text-lg text-theme-foreground"
-                    numberOfLines={1}
-                  >
+                  <Text className="font-sans-semibold text-lg text-gray13" numberOfLines={1}>
                     {selectedShow.name}
                   </Text>
-                  <Text className="font-sans text-base text-theme-secondary" numberOfLines={1}>
+                  <Text className="font-sans text-base text-gray9" numberOfLines={1}>
                     {getReleaseYear(selectedShow.first_air_date) || '—'}
                     {` • ${translate('%{count} seasons', {
                       count: selectedShow.seasons?.length ?? 0,
@@ -327,53 +399,65 @@ export function NewTvShowModal({
                 <Pressable
                   onPress={() => setSelectedShow(null)}
                   hitSlop={10}
-                  className="p-2 rounded-full bg-theme-raised active:opacity-70"
+                  className="p-2 rounded-full bg-gray4 active:opacity-70"
                   accessibilityRole="button"
                   accessibilityLabel={translate('Change TV show')}
                 >
-                  <X size={16} color={themeColors.heading} strokeWidth={2} />
+                  <X size={16} color={themeColors.gray11} strokeWidth={2} />
                 </Pressable>
               </View>
             ) : (
-              <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-theme-raised">
-                <Search size={20} color={themeColors.body} />
+              <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+                <Search size={20} color={themeColors.gray10} />
                 <TextInput
                   ref={searchInputRef}
                   value={query}
                   onChangeText={handleQueryChange}
                   placeholder={translate('Search TV show title...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   autoCapitalize="none"
                   autoCorrect={false}
                   returnKeyType="search"
-                  className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                  className="flex-1 font-sans text-xl text-gray13 leading-tight"
                   style={styles.borderlessInput}
                   underlineColorAndroid="transparent"
                   clearButtonMode="never"
                   accessibilityLabel={translate('Search TV shows')}
                 />
                 {isSearching ? (
-                  <ActivityIndicator size={16} color={themeColors.secondary} />
+                  <ActivityIndicator size={16} color={themeColors.gray9} />
                 ) : query.length > 0 ? (
                   <Pressable
                     onPress={handleClearSearch}
                     hitSlop={10}
-                    className="p-1.5 rounded-full bg-theme-raised items-center justify-center active:opacity-70"
+                    className="p-1.5 rounded-full bg-gray4 items-center justify-center active:opacity-70"
                     accessibilityRole="button"
                     accessibilityLabel={translate('Clear search')}
                   >
-                    <X size={12} color={themeColors.heading} strokeWidth={2} />
+                    <X size={12} color={themeColors.gray11} strokeWidth={2} />
                   </Pressable>
                 ) : null}
               </View>
             )}
 
+            {searchError && (
+              <View className="px-8 py-4 gap-3">
+                <Text accessibilityRole="alert" className="font-sans text-base text-red1">
+                  {translate(searchError)}
+                </Text>
+                <Button
+                  accessibilityLabel={translate('Try again')}
+                  text={translate('Try again')}
+                  onPress={() => handleQueryChange(query)}
+                />
+              </View>
+            )}
             {!selectedShow && (
               <View className="w-full">
                 {isLoadingDetails && (
                   <View className="py-8 items-center justify-center">
-                    <ActivityIndicator size={24} color={themeColors.blue} />
-                    <Text className="font-sans text-sm text-theme-secondary mt-2">
+                    <ActivityIndicator size={24} color={themeColors.blue2} />
+                    <Text className="font-sans text-sm text-gray9 mt-2">
                       <LocalizedText>Loading TV show details...</LocalizedText>
                     </Text>
                   </View>
@@ -383,10 +467,10 @@ export function NewTvShowModal({
                     <Pressable
                       key={result.id}
                       onPress={() => handleSelectShow(result)}
-                      className="flex-row items-center gap-5 px-8 py-5 border-b border-theme-surface active:bg-theme-surface"
+                      className="flex-row items-center gap-5 px-8 py-5 border-b border-gray3 active:bg-gray3"
                       accessibilityRole="button"
                     >
-                      <View className="w-12 h-16 rounded-md bg-theme-raised overflow-hidden items-center justify-center">
+                      <View className="w-12 h-16 rounded-md bg-gray4 overflow-hidden items-center justify-center">
                         {result.poster_path ? (
                           <ExpoImage
                             source={{
@@ -396,17 +480,14 @@ export function NewTvShowModal({
                             contentFit="cover"
                           />
                         ) : (
-                          <Tv size={24} color={themeColors.muted} />
+                          <Tv size={24} color={themeColors.gray7} />
                         )}
                       </View>
                       <View className="flex-1 gap-1.5">
-                        <Text
-                          className="font-sans-medium text-base text-theme-bright"
-                          numberOfLines={1}
-                        >
+                        <Text className="font-sans-medium text-base text-gray12" numberOfLines={1}>
                           {result.name}
                         </Text>
-                        <Text className="font-sans text-sm text-theme-secondary" numberOfLines={1}>
+                        <Text className="font-sans text-sm text-gray9" numberOfLines={1}>
                           {getReleaseYear(result.first_air_date) || '—'}
                           {result.original_name && result.original_name !== result.name
                             ? ` • ${result.original_name}`
@@ -418,10 +499,11 @@ export function NewTvShowModal({
                 {!isLoadingDetails &&
                   results.length === 0 &&
                   query.trim().length > 1 &&
-                  !isSearching && (
+                  !isSearching &&
+                  !searchError && (
                     <View className="py-12 items-center justify-center">
-                      <Tv size={32} color={themeColors.strongBorder} strokeWidth={2} />
-                      <Text className="font-sans text-sm text-theme-muted mt-3">
+                      <Tv size={32} color={themeColors.gray6} strokeWidth={2} />
+                      <Text className="font-sans text-sm text-gray7 mt-3">
                         <LocalizedText>No TV shows found for "</LocalizedText>
                         {query}
                         <LocalizedText>"</LocalizedText>
@@ -434,7 +516,8 @@ export function NewTvShowModal({
             {selectedShow && (
               <View>
                 <TagsBox
-                  containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
+                  generationStatus={tagStatus}
+                  containerClassName="py-6 px-8 border-b border-gray4 gap-4"
                   tags={tags}
                   autoTags={autoTags}
                   onTagsChange={setTags}
@@ -444,13 +527,14 @@ export function NewTvShowModal({
                   inputRef={tagsInputRef}
                   onSubmitEditing={() => noteInputRef.current?.focus()}
                   onRemoveTag={(removed) => {
+                    rememberRemovedTag(removed);
                     autoTagsRef.current = autoTagsRef.current.filter((tag) => tag !== removed);
                   }}
                 />
-                <View className="py-6 px-8 gap-4 border-t border-theme-raised">
+                <View className="py-6 px-8 gap-4">
                   <View className="flex-row items-center gap-2">
-                    <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                    <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                    <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                    <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                       <LocalizedText>Note</LocalizedText>
                     </Text>
                   </View>
@@ -462,10 +546,10 @@ export function NewTvShowModal({
                       placeholder={translate(
                         'Add personal thoughts or notes about this TV show...'
                       )}
-                      placeholderTextColor={themeColors.muted}
+                      placeholderTextColor={themeColors.gray7}
                       multiline
                       textAlignVertical="top"
-                      className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[96px]"
+                      className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
                       style={styles.borderlessInput}
                       underlineColorAndroid="transparent"
                     />
@@ -473,8 +557,12 @@ export function NewTvShowModal({
                 </View>
               </View>
             )}
+            {relatedSection}
           </ScrollView>
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay />
+          {relatedPicker}
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay>
+            {relatedAction}
+          </ActionFooter>
         </View>
       </KeyboardAvoidingView>
     </AddItemModalShell>
@@ -486,7 +574,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,

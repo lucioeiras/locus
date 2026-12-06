@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ActivityCalendar } from '@/components/profile/ActivityCalendar';
-import { CompletionChart } from '@/components/profile/CompletionChart';
 import { ProfileSelect } from '@/components/profile/ProfileSelect';
 import { setActiveLanguage } from '@/lib/i18n/locale';
+import { palettes } from '@/lib/theme/palette';
 
 jest.mock('@/components/Button', () => ({
   Button: ({
@@ -37,33 +37,30 @@ it('announces day counts, opens a day, and navigates months across a year', asyn
   await fireEvent.press(screen.getByLabelText('Previous month'));
   expect(onChangeMonth).toHaveBeenCalledWith(new Date(2025, 11, 1));
 });
-it('starts the Portuguese added-cards calendar on Monday with Portuguese weekday initials', async () => {
+it('starts the Portuguese added-cards calendar on Sunday with Portuguese weekday initials', async () => {
   setActiveLanguage('pt');
-  const { unmount } = await render(
-    <ActivityCalendar
-      month={new Date(2026, 0, 1)}
-      byDay={{}}
-      onPressDate={jest.fn()}
-      onChangeMonth={jest.fn()}
-    />
-  );
-  expect(screen.getAllByText(/^[STQD]$/).map((element) => element.props.children)).toEqual([
-    'S',
-    'T',
-    'Q',
-    'Q',
-    'S',
-    'S',
-    'D',
-  ]);
-  unmount();
-  setActiveLanguage('en');
-});
-it('shows all twelve accessible counts and an empty state', async () => {
-  await render(<CompletionChart months={Array.from({ length: 12 }, () => [])} year={2026} />);
-  expect(screen.getByLabelText('January 2026: 0 cards completed')).toBeTruthy();
-  expect(screen.getByLabelText('December 2026: 0 cards completed')).toBeTruthy();
-  expect(screen.getByText('No completions recorded for this selection.')).toBeTruthy();
+  try {
+    const { unmount } = await render(
+      <ActivityCalendar
+        month={new Date(2026, 0, 1)}
+        byDay={{}}
+        onPressDate={jest.fn()}
+        onChangeMonth={jest.fn()}
+      />
+    );
+    expect(screen.getAllByText(/^[STQD]$/).map((element) => element.props.children)).toEqual([
+      'D',
+      'S',
+      'T',
+      'Q',
+      'Q',
+      'S',
+      'S',
+    ]);
+    unmount();
+  } finally {
+    setActiveLanguage('en');
+  }
 });
 it('opens a select, switches its value, and closes the options', async () => {
   const onSelect = jest.fn();
@@ -106,7 +103,11 @@ it('uses progressively lighter blue backgrounds for days with more additions', a
   );
   const color = (day: string) =>
     screen.getByTestId(`activity-day-${day}`).props.style.backgroundColor;
-  expect(color('2026-01-05')).toBe('#18181b');
+  // Days without additions use a darker gray once they are in the past.
+  const today = new Date();
+  const isPast =
+    new Date(2026, 0, 5) < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  expect(color('2026-01-05')).toBe(isPast ? palettes.dark.gray4 : palettes.dark.gray3);
   expect(color('2026-01-01')).toBe('rgb(30, 58, 138)');
   const dark = color('2026-01-01').match(/\d+/g).map(Number);
   const medium = color('2026-01-02').match(/\d+/g).map(Number);

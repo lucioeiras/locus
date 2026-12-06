@@ -5,7 +5,7 @@ declare module 'whisper.rn' {
     transcribe(
       filePath: string,
       options?: { language?: string; maxThreads?: number }
-    ): { promise: Promise<WhisperTranscriptionResult> };
+    ): { promise: Promise<WhisperTranscriptionResult>; stop: () => Promise<void> };
     release(): Promise<void>;
   };
 

@@ -147,18 +147,8 @@ export const NoteRichTextInput = forwardRef<NoteRichTextInputHandle, NoteRichTex
           ref={domRef}
           value={initialMarkdown}
           request={request}
-          colors={{
-            strong: colors.foreground,
-            secondary: colors.secondary,
-            bright: colors.bright,
-            inverse: colors.inverse,
-            background: colors.canvas,
-            surface: colors.surface,
-            foreground: colors.heading,
-            muted: props.placeholderTextColor,
-            border: colors.strongBorder,
-            link: colors.blueSoft,
-          }}
+          colors={colors}
+          placeholderTextColor={props.placeholderTextColor}
           placeholder={props.placeholder}
           slashCommands={noteSlashCommands(translate).filter(
             ({ action }) => props.onInsert || (action !== 'image' && action !== 'lyrics')
@@ -216,8 +206,8 @@ export const NoteRichTextInput = forwardRef<NoteRichTextInputHandle, NoteRichTex
             reportError();
           }}
           dom={{
-            style: { flex: 1, backgroundColor: colors.canvas },
-            containerStyle: { flex: 1, backgroundColor: colors.canvas },
+            style: { flex: 1, backgroundColor: colors.gray2 },
+            containerStyle: { flex: 1, backgroundColor: colors.gray2 },
             matchContents: false,
             scrollEnabled: false,
             bounces: false,
@@ -248,15 +238,7 @@ export const NoteRichTextInput = forwardRef<NoteRichTextInputHandle, NoteRichTex
         generation,
         initialMarkdown,
         request,
-        colors.foreground,
-        colors.secondary,
-        colors.bright,
-        colors.inverse,
-        colors.canvas,
-        colors.surface,
-        colors.heading,
-        colors.strongBorder,
-        colors.blueSoft,
+        colors,
         props.placeholderTextColor,
         props.placeholder,
         props.onInsert,
@@ -269,7 +251,7 @@ export const NoteRichTextInput = forwardRef<NoteRichTextInputHandle, NoteRichTex
 
     return (
       <View
-        style={{ flex: 1, width: '100%', backgroundColor: colors.canvas }}
+        style={{ flex: 1, width: '100%', backgroundColor: colors.gray2 }}
         testID="note-visual-editor"
       >
         {/* Keep the native WebView visible when it is asked to become first responder. */}
@@ -278,7 +260,7 @@ export const NoteRichTextInput = forwardRef<NoteRichTextInputHandle, NoteRichTex
           <View
             testID="note-editor-loading"
             pointerEvents={failed ? 'auto' : 'none'}
-            style={[StyleSheet.absoluteFill, { backgroundColor: colors.canvas }]}
+            style={[StyleSheet.absoluteFill, { backgroundColor: colors.gray2 }]}
           >
             <View style={{ position: 'absolute', top: 60, alignSelf: 'center' }}>
               {failed ? (
@@ -287,10 +269,10 @@ export const NoteRichTextInput = forwardRef<NoteRichTextInputHandle, NoteRichTex
                   accessibilityLabel={translate('Retry editor')}
                   onPress={restart}
                 >
-                  <Text style={{ color: colors.heading }}>{translate('Retry editor')}</Text>
+                  <Text style={{ color: colors.gray11 }}>{translate('Retry editor')}</Text>
                 </Pressable>
               ) : (
-                <ActivityIndicator color={colors.muted} />
+                <ActivityIndicator color={colors.gray7} />
               )}
             </View>
           </View>

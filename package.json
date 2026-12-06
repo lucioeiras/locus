@@ -10,6 +10,7 @@
     "@expo-google-fonts/instrument-serif": "^0.4.1",
     "@milkdown/crepe": "7.23.0",
     "@milkdown/kit": "7.23.0",
+    "@mozilla/readability": "^0.6.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-masked-view/masked-view": "0.3.2",
     "@shopify/flash-list": "2.0.2",
@@ -24,12 +25,14 @@
     "expo-file-system": "~57.0.7",
     "expo-font": "~57.0.4",
     "expo-image": "~57.0.5",
+    "expo-image-manipulator": "~57.0.21",
     "expo-image-picker": "~57.0.20",
     "expo-linear-gradient": "~57.0.2",
     "expo-linking": "~57.0.12",
     "expo-localization": "~57.0.2",
     "expo-media-library": "~57.0.5",
     "expo-router": "~57.0.25",
+    "expo-secure-store": "~57.0.4",
     "expo-sharing": "~57.0.22",
     "expo-splash-screen": "~57.0.9",
     "expo-sqlite": "~57.0.4",
@@ -51,6 +54,7 @@
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
     "react-native-sortables": "^1.10.1",
+    "react-native-star-rating-widget": "^1.11.0",
     "react-native-svg": "15.15.4",
     "react-native-web": "~0.21.0",
     "react-native-worklets": "0.10.1",
@@ -97,7 +101,8 @@
       "^@/assets/(.*)$": "<rootDir>/assets/$1",
       "^@/(.*)$": "<rootDir>/src/$1",
       "\\.svg$": "<rootDir>/__mocks__/svgMock.tsx",
-      "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js"
+      "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js",
+      "^whisper\\.rn$": "<rootDir>/node_modules/whisper.rn/lib/commonjs/index.js"
     },
     "setupFilesAfterEnv": [
       "<rootDir>/jest.setup.ts"

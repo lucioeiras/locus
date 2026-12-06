@@ -16,7 +16,7 @@ export const QuoteCard = ({ text, title, linkedTitle }: QuoteProps) => {
 
   return (
     <View className="w-full items-center">
-      <View className="w-full p-6 items-center gap-5 bg-theme-surface/80 rounded-xl">
+      <View className="w-full p-6 items-center gap-5 bg-gray3/80 rounded-xl">
         <Quote
           width={10}
           height={9}
@@ -24,7 +24,7 @@ export const QuoteCard = ({ text, title, linkedTitle }: QuoteProps) => {
           style={{ transform: [{ rotate: '180deg' }] }}
         />
         <Text
-          className="font-sans-medium text-lg text-center leading-[1.8] text-theme-bright"
+          className="font-sans-medium text-lg text-center leading-[1.8] text-gray12"
           numberOfLines={8}
         >
           {cleanText}
@@ -32,11 +32,8 @@ export const QuoteCard = ({ text, title, linkedTitle }: QuoteProps) => {
         <Quote width={10} height={9} color="#71717B" />
         {linkedTitle && (
           <View className="flex-row items-center gap-2 pt-2">
-            <LinkIcon size={14} color={themeColors.blueSoft} />
-            <Text
-              className="font-sans-medium text-xs text-theme-blue flex-shrink"
-              numberOfLines={1}
-            >
+            <LinkIcon size={14} color={themeColors.blue1} />
+            <Text className="font-sans-medium text-xs text-blue2 flex-shrink" numberOfLines={1}>
               {linkedTitle}
             </Text>
           </View>
@@ -45,7 +42,7 @@ export const QuoteCard = ({ text, title, linkedTitle }: QuoteProps) => {
 
       {cleanTitle && (
         <Text
-          className="font-sans-medium text-xs text-theme-secondary text-center mt-3 leading-[1.6]"
+          className="font-sans-medium text-xs text-gray9 text-center mt-3 leading-[1.6]"
           numberOfLines={2}
         >
           {cleanTitle}

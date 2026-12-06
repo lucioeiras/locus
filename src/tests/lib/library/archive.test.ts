@@ -4,7 +4,6 @@ import {
   getArchiveDaysRemaining,
   getExpiredArchivedIds,
   isArchived,
-  shouldAskToArchiveAfterCompletion,
 } from '@/lib/library/archive';
 import type { LibraryItem } from '@/lib/library/types';
 
@@ -36,12 +35,6 @@ it('keeps archived cards out of the normal board and includes them in the archiv
   const items = [card('active'), card('archived', '2026-01-02T00:00:00.000Z')];
   expect(filterArchivedItems(items, false).map((item) => item.id)).toEqual(['active']);
   expect(filterArchivedItems(items, true).map((item) => item.id)).toEqual(['archived']);
-});
-
-it('asks about archiving only when a card is newly marked completed', () => {
-  expect(shouldAskToArchiveAfterCompletion('completed', false)).toBe(true);
-  expect(shouldAskToArchiveAfterCompletion('completed', true)).toBe(false);
-  expect(shouldAskToArchiveAfterCompletion('in-progress', false)).toBe(false);
 });
 
 it('expires only archived cards at the configured retention and never expires by default', () => {

@@ -50,11 +50,11 @@ describe('MarkdownNote', () => {
     );
 
     expect(getByTestId('markdown-task-text-0').props.style).toMatchObject({
-      color: palettes.dark.foreground,
+      color: palettes.dark.gray13,
       textDecorationLine: 'none',
     });
     expect(getByTestId('markdown-task-text-1').props.style).toMatchObject({
-      color: palettes.dark.secondary,
+      color: palettes.dark.gray9,
       textDecorationLine: 'line-through',
     });
   });

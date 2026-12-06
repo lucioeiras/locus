@@ -5,9 +5,6 @@ import { YoutubeLogoIcon } from 'phosphor-react-native';
 import { Play } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
-import type { YouTubeItem } from '@/lib/library/types';
-
-import { ProgressStatus } from './ProgressStatus';
 import { LocalizedText } from '@/components/LocalizedText';
 
 cssInterop(ExpoImage, { className: 'style' });
@@ -15,22 +12,16 @@ cssInterop(ExpoImage, { className: 'style' });
 type YouTubeCardProps = {
   videoTitle: string;
   thumbnail: string;
-  progressStatus?: YouTubeItem['progressStatus'];
   compactHeight?: number;
 };
 
-export const YouTubeCard = ({
-  videoTitle,
-  thumbnail,
-  progressStatus,
-  compactHeight,
-}: YouTubeCardProps) => {
+export const YouTubeCard = ({ videoTitle, thumbnail, compactHeight }: YouTubeCardProps) => {
   const compact = compactHeight !== undefined;
 
   return (
     <View
       testID="youtube-card-base"
-      className="w-full rounded-xl bg-theme-canvas"
+      className="w-full rounded-xl bg-gray2"
       style={compact ? { height: compactHeight } : undefined}
     >
       <View
@@ -46,14 +37,14 @@ export const YouTubeCard = ({
 
       <View
         testID={compact ? 'pinned-title-container' : 'youtube-title-container'}
-        className={`w-full bg-theme-pink/10 rounded-b-xl ${compact ? 'justify-center px-3' : 'p-5 gap-3'}`}
+        className={`w-full bg-pink1/10 rounded-b-xl ${compact ? 'justify-center px-3' : 'p-5 gap-3'}`}
         style={compact ? { height: compactHeight / 2 } : undefined}
       >
         <Text
           className={
             compact
-              ? 'font-sans-medium text-lg leading-6 text-theme-foreground'
-              : 'font-sans-medium text-lg leading-[1.6] text-theme-foreground'
+              ? 'font-sans-medium text-lg leading-6 text-gray13'
+              : 'font-sans-medium text-lg leading-[1.6] text-gray13'
           }
           numberOfLines={compact ? 2 : 3}
         >
@@ -62,10 +53,9 @@ export const YouTubeCard = ({
 
         {!compact && (
           <>
-            <ProgressStatus type="youtube" status={progressStatus} align="start" />
             <View className="flex-row items-center gap-2 mt-2">
               <YoutubeLogoIcon size={14} color="#F43F5E" weight="fill" />
-              <Text className="font-sans-semibold text-sm text-theme-pink">
+              <Text className="font-sans-semibold text-sm text-pink1">
                 <LocalizedText>YouTube</LocalizedText>
               </Text>
             </View>

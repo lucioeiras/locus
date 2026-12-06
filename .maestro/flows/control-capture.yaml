@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+name: Consume a capture deep link without reopening the form
+---
+- launchApp:
+    clearState: true
+- openLink: 'locus://control-add?controlItem=note&controlToken=e2e-capture-note'
+- assertVisible: 'Save note'
+- tapOn: 'Close'
+- assertNotVisible: 'Save note'
+- tapOn: 'Profile'
+- tapOn: 'Board'
+- assertNotVisible: 'Save note'

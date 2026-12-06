@@ -16,7 +16,7 @@ import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import '@/global.css';
-import { LibraryProvider, useLibrary } from '@/hooks/useLibrary';
+import { LibraryProvider, useLibraryData } from '@/hooks/useLibrary';
 import { AppThemeProvider, useAppTheme } from '@/lib/theme';
 import { LocalizationProvider } from '@/lib/i18n';
 
@@ -69,14 +69,14 @@ function RootNavigator() {
     ...baseTheme,
     colors: {
       ...baseTheme.colors,
-      background: colors.canvas,
-      card: colors.surface,
-      text: colors.foreground,
-      border: colors.border,
-      primary: colors.blue,
+      background: colors.gray2,
+      card: colors.gray3,
+      text: colors.gray13,
+      border: colors.gray5,
+      primary: colors.blue2,
     },
   };
-  const { isInitialized } = useLibrary();
+  const { isInitialized } = useLibraryData();
   const linkingURL = Linking.useLinkingURL();
 
   useEffect(() => {
@@ -130,7 +130,7 @@ function RootNavigator() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: colors.canvas },
+          contentStyle: { backgroundColor: colors.gray2 },
           animation: 'slide_from_right',
         }}
       >

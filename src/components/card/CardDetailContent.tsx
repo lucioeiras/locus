@@ -25,35 +25,26 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GameLogs } from '@/components/games/GameLogs';
-import { saveGameLog } from '@/lib/library/gameLogs';
-import { BookLogs } from '@/components/books/BookLogs';
-import { getProgressLabel } from '@/components/cards/ProgressStatus';
 import { AddToFolderModal } from '@/components/modals/AddToFolderModal';
 import { NewNoteModal } from '@/components/modals/NewNoteModal';
 import { SourcePicker } from '@/components/SourcePicker';
 import { SourcePreview } from '@/components/SourcePreview';
 import { TagsBox } from '@/components/TagsBox';
 import { useLibrary } from '@/hooks/useLibrary';
+import { loadTagAISettings } from '@/lib/ai/tagSettings';
 import { transcribeAudio } from '@/lib/ai/transcribeAudio';
 import { isLinkableItem } from '@/lib/library/links';
-import { archiveUpdates, shouldAskToArchiveAfterCompletion } from '@/lib/library/archive';
 import { getRelatedItems } from '@/lib/library/related';
 import { getLibraryFolders, getSourceId } from '@/lib/library/storage';
-import {
-  MEDIA_PROGRESS_STATUSES,
-  type BookReadingLog,
-  type GamePlayLog,
-  type LibraryItem,
-  type LibraryItemType,
-  type MediaProgressStatus,
-} from '@/lib/library/types';
+import type { LibraryItem, LibraryItemType } from '@/lib/library/types';
 import { CardActions } from './CardActions';
+import { ArticleReaderModal } from './ArticleReaderModal';
+import { ArticleAISummary } from './ArticleAISummary';
+import { useArticleContent } from '@/hooks/useArticleContent';
 import { CardInfo } from './CardInfo';
 import { CardMediaDetails } from './CardMediaDetails';
 import { CardPdfReader } from './CardPdfReader';
 import { CardPreview } from './CardPreview';
-import { CardReview } from './CardReview';
 import { TvShowSeasons } from './TvShowSeasons';
 import { RelatedCardsPicker } from './RelatedCardsPicker';
 import { RelatedCardsSection } from './RelatedCardsSection';
@@ -69,54 +60,6 @@ function isLinkType(type: LibraryItem['type']): boolean {
     type === 'tweet' ||
     type === 'reddit'
   );
-}
-
-type TrackableItemType = 'book' | 'movie' | 'tvshow' | 'game' | 'article' | 'youtube';
-
-function isTrackableItem(
-  item: LibraryItem
-): item is Extract<LibraryItem, { type: TrackableItemType }> {
-  return (
-    item.type === 'book' ||
-    item.type === 'movie' ||
-    item.type === 'tvshow' ||
-    item.type === 'game' ||
-    item.type === 'article' ||
-    item.type === 'youtube'
-  );
-}
-
-function getAllowedProgressStatuses(type: TrackableItemType): readonly MediaProgressStatus[] {
-  return type === 'article' || type === 'youtube'
-    ? MEDIA_PROGRESS_STATUSES.slice(0, -1)
-    : MEDIA_PROGRESS_STATUSES;
-}
-
-function getCurrentProgressStatus(
-  type: TrackableItemType,
-  status?: MediaProgressStatus
-): MediaProgressStatus {
-  return status && getAllowedProgressStatuses(type).includes(status) ? status : 'want';
-}
-
-function getNextProgressStatus(
-  type: TrackableItemType,
-  status: MediaProgressStatus
-): MediaProgressStatus {
-  const allowedStatuses = getAllowedProgressStatuses(type);
-  const currentIndex = allowedStatuses.indexOf(status);
-  return allowedStatuses[(currentIndex + 1) % allowedStatuses.length];
-}
-
-function getProgressTone(status: MediaProgressStatus): 'blue' | 'amber' | 'emerald' | 'zinc' {
-  const tones = {
-    want: 'blue',
-    'in-progress': 'amber',
-    completed: 'emerald',
-    abandoned: 'zinc',
-  } as const;
-
-  return tones[status];
 }
 
 type CardDetailContentProps = {
@@ -163,17 +106,31 @@ export function CardDetailContent({
     };
   }, [folderStorageKey, source]);
   const libraryItems = state.status === 'ready' ? state.result.items : [];
+  const articleContent = useArticleContent(
+    item.type === 'article' ? item : undefined,
+    getSourceId(source),
+    async (article, extraction, signal) => {
+      const current = libraryItems.find((entry) => entry.id === article.id);
+      if (current?.type !== 'article' || current.url !== article.url)
+        throw new Error('Article changed or removed');
+      // Prefer content saved by another reader while this extraction was running.
+      if (current.readingContent?.length) return;
+      await updateItem(
+        article.id,
+        {
+          readingContent: extraction.blocks,
+          readingContentVersion: 5,
+          author: extraction.author,
+          publishedAt: extraction.publishedAt,
+        },
+        { signal }
+      );
+    }
+  );
   const linkedContent =
     item.type === 'note' || item.type === 'quote'
       ? libraryItems.find((candidate) => candidate.id === item.linkedItemId)
       : undefined;
-  const linkedNotes = isLinkableItem(item)
-    ? libraryItems.filter(
-        (candidate): candidate is Extract<LibraryItem, { type: 'note' | 'quote' }> =>
-          (candidate.type === 'note' || candidate.type === 'quote') &&
-          candidate.linkedItemId === item.id
-      )
-    : [];
   const [isRelatedPickerOpen, setIsRelatedPickerOpen] = useState(false);
   const [isLinkPickerOpen, setIsLinkPickerOpen] = useState(false);
   const handleUpdateLinkedItem = (linkedItemId?: string) => {
@@ -195,39 +152,6 @@ export function CardDetailContent({
     item.type === 'quote' ? decodeHTML(item.author || '') : ''
   );
   const [tags, setTags] = useState<string[]>(item.tags || []);
-  const [progressStatus, setProgressStatus] = useState<MediaProgressStatus>(
-    isTrackableItem(item) ? getCurrentProgressStatus(item.type, item.progressStatus) : 'want'
-  );
-  const [gameLogRequest, setGameLogRequest] = useState(0);
-  const [bookLogRequest, setBookLogRequest] = useState(0);
-  const [reviewRating, setReviewRating] = useState(
-    item.type === 'book' || item.type === 'movie' || item.type === 'game'
-      ? (item.review?.rating ?? null)
-      : null
-  );
-  const [reviewComments, setReviewComments] = useState(
-    item.type === 'book' || item.type === 'movie' || item.type === 'game'
-      ? (item.review?.comments ?? '')
-      : ''
-  );
-  useEffect(() => {
-    if (
-      (item.type !== 'book' && item.type !== 'movie' && item.type !== 'game') ||
-      progressStatus !== 'completed' ||
-      reviewRating === null
-    ) {
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      const comments = reviewComments.trim();
-      updateItem(item.id, {
-        review: { rating: reviewRating, ...(comments ? { comments } : {}) },
-      }).catch((e) => console.warn('Failed to save review', e));
-    }, 350);
-
-    return () => clearTimeout(timer);
-  }, [item, progressStatus, reviewRating, reviewComments, updateItem]);
   const [tagInput, setTagInput] = useState('');
   const [note, setNote] = useState(item.note || '');
   const [transcript, setTranscript] = useState(
@@ -239,6 +163,7 @@ export function CardDetailContent({
   const [shakeAnim] = useState(() => new Animated.Value(0));
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [isPdfOpen, setIsPdfOpen] = useState(false);
+  const [isArticleReaderOpen, setIsArticleReaderOpen] = useState(false);
   const [isTranscribingAudio, setIsTranscribingAudio] = useState(false);
   const [transcriptionError, setTranscriptionError] = useState<string | null>(null);
   const transcriptionInFlightRef = useRef(false);
@@ -494,148 +419,6 @@ export function CardDetailContent({
     }
   };
 
-  const saveProgressStatus = async (nextStatus: MediaProgressStatus, archive: boolean) => {
-    setProgressStatus(nextStatus);
-    try {
-      await updateItem(item.id, {
-        progressStatus: nextStatus,
-        ...(archive ? archiveUpdates(item, new Date().toISOString()) : {}),
-      });
-    } catch (e) {
-      setProgressStatus(progressStatus);
-      console.warn('Failed to update progress status', e);
-    }
-  };
-
-  const handleProgressStatusPress = () => {
-    if (!isTrackableItem(item)) return;
-
-    const nextStatus = getNextProgressStatus(item.type, progressStatus);
-    if (shouldAskToArchiveAfterCompletion(nextStatus, Boolean(item.archivedAt))) {
-      Alert.alert(translate('Completed'), translate('Would you like to archive this card?'), [
-        {
-          text: translate('Keep on board'),
-          onPress: () => void saveProgressStatus(nextStatus, false),
-        },
-        {
-          text: translate('Archive card'),
-          onPress: () => void saveProgressStatus(nextStatus, true),
-        },
-      ]);
-      return;
-    }
-    void saveProgressStatus(nextStatus, false);
-  };
-
-  const handleSaveGameLog = async (date: string, note: string, existingLog?: GamePlayLog) => {
-    if (item.type !== 'game') return;
-    await saveGameLog({ ...item, progressStatus }, date, note, existingLog, {
-      items: libraryItems,
-      addNote: (text, gameId) =>
-        addTextItem(text, undefined, { linkedItemId: gameId, forceNote: true }),
-      updateItem,
-      deleteItem,
-    });
-  };
-
-  const handleDeleteGameLog = async (log: GamePlayLog) => {
-    if (item.type !== 'game') return;
-    await updateItem(item.id, {
-      playLogs: (item.playLogs ?? []).filter((entry) => entry.id !== log.id),
-    });
-  };
-
-  const handleSaveReadingLog = async (
-    date: string,
-    page: number,
-    noteText: string,
-    totalPages?: number,
-    existingLog?: BookReadingLog
-  ) => {
-    if (item.type !== 'book') return;
-    let noteId: string | undefined;
-    let createdNoteId: string | undefined;
-    let updatedNoteText: string | undefined;
-    try {
-      const previousNote = existingLog?.noteId
-        ? libraryItems.find(
-            (candidate): candidate is Extract<LibraryItem, { type: 'note' | 'quote' }> =>
-              (candidate.type === 'note' || candidate.type === 'quote') &&
-              candidate.id === existingLog.noteId
-          )
-        : undefined;
-
-      if (existingLog?.noteId && previousNote && noteText) {
-        noteId = existingLog.noteId;
-        updatedNoteText = previousNote.text;
-        await updateItem(existingLog.noteId, {
-          text: noteText,
-        } as Partial<LibraryItem>);
-      } else if (noteText) {
-        const createdNote = await addTextItem(noteText, undefined, {
-          linkedItemId: item.id,
-          forceNote: true,
-        });
-        noteId = createdNote.id;
-        createdNoteId = createdNote.id;
-      }
-
-      const updatedLog: BookReadingLog = existingLog
-        ? { ...existingLog, date, page, noteId }
-        : {
-            id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-            date,
-            page,
-            createdAt: new Date().toISOString(),
-            ...(noteId ? { noteId } : {}),
-          };
-      const readingLogs = existingLog
-        ? (item.readingLogs ?? []).some((log) => log.id === existingLog.id)
-          ? (item.readingLogs ?? []).map((log) => (log.id === existingLog.id ? updatedLog : log))
-          : [...(item.readingLogs ?? []), updatedLog]
-        : [...(item.readingLogs ?? []), updatedLog];
-      const effectivePageCount = totalPages ?? item.pageCount;
-      const reachedEnd =
-        effectivePageCount !== undefined && effectivePageCount > 0 && page >= effectivePageCount;
-
-      await updateItem(item.id, {
-        ...(totalPages ? { pageCount: totalPages } : {}),
-        ...(reachedEnd ? { progressStatus: 'completed' } : {}),
-        readingLogs,
-      });
-      if (reachedEnd) setProgressStatus('completed');
-
-      if (existingLog?.noteId && !noteId && previousNote) {
-        await deleteItem(existingLog.noteId).catch((error) => {
-          console.warn('Failed to remove reading log note', error);
-        });
-      }
-    } catch (error) {
-      if (createdNoteId) {
-        try {
-          await deleteItem(createdNoteId);
-        } catch (cleanupError) {
-          console.warn('Failed to remove note after reading log error', cleanupError);
-        }
-      }
-      if (existingLog?.noteId && updatedNoteText !== undefined) {
-        await updateItem(existingLog.noteId, {
-          text: updatedNoteText,
-        } as Partial<LibraryItem>).catch((rollbackError) =>
-          console.warn('Failed to restore reading log note', rollbackError)
-        );
-      }
-      throw error;
-    }
-  };
-
-  const handleDeleteReadingLog = async (logToDelete: BookReadingLog) => {
-    if (item.type !== 'book') return;
-    await updateItem(item.id, {
-      readingLogs: (item.readingLogs ?? []).filter((log) => log.id !== logToDelete.id),
-    });
-  };
-
   const handleCardTextChange = (newText: string) => {
     setEditedText(newText);
     if (textSaveTimerRef.current) {
@@ -852,6 +635,14 @@ export function CardDetailContent({
   const handleTranscribeAudio = useCallback(
     async (showError = true) => {
       if (item.type !== 'audio' || transcriptionInFlightRef.current) return;
+      if (!showError) {
+        try {
+          if ((await loadTagAISettings()).mode === 'off') return;
+        } catch {
+          return;
+        }
+        if (transcriptionInFlightRef.current) return;
+      }
       transcriptionAttemptedRef.current = true;
       transcriptionInFlightRef.current = true;
       setIsTranscribingAudio(true);
@@ -861,7 +652,9 @@ export function CardDetailContent({
         setTranscript(result);
         await updateItem(item.id, { transcript: result });
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Could not transcribe this audio.';
+        const message = translate(
+          error instanceof Error ? error.message : 'Could not transcribe this audio.'
+        );
         setTranscriptionError(message);
         if (showError) Alert.alert(translate('Audio transcription failed'), message);
       } finally {
@@ -885,8 +678,8 @@ export function CardDetailContent({
     <View className="flex-1 w-full">
       {/* Action Feedback Toast */}
       {actionFeedback && (
-        <View className="absolute top-2 self-center z-50 bg-theme-raised/90 border border-theme-border px-4 py-2 rounded-full shadow-lg">
-          <Text className="font-sans-medium text-xs text-theme-foreground">{actionFeedback}</Text>
+        <View className="absolute top-2 self-center z-50 bg-gray4/90 border border-gray5 px-4 py-2 rounded-full shadow-lg">
+          <Text className="font-sans-medium text-xs text-gray13">{actionFeedback}</Text>
         </View>
       )}
 
@@ -936,7 +729,7 @@ export function CardDetailContent({
             onLayout={(e) => {
               section2Y.current = e.nativeEvent.layout.y;
             }}
-            className="w-full flex-1 bg-theme-canvas border-t border-theme-raised"
+            className="w-full flex-1 bg-gray2 border-t border-gray4"
             style={{ paddingBottom: 140 }}
           >
             <Pressable
@@ -948,8 +741,8 @@ export function CardDetailContent({
             />
 
             {/* Title Section */}
-            <View className="flex-row items-center gap-4 py-5 px-6 border-b border-theme-raised">
-              <Type size={20} color={themeColors.body} />
+            <View className="flex-row items-center gap-4 py-5 px-6 border-b border-gray4">
+              <Type size={20} color={themeColors.gray10} />
               <TextInput
                 value={title}
                 onChangeText={setTitle}
@@ -965,8 +758,8 @@ export function CardDetailContent({
                     : tagInputRef.current?.focus()
                 }
                 placeholder={translate('Add a title here...')}
-                placeholderTextColor={themeColors.muted}
-                className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                placeholderTextColor={themeColors.gray7}
+                className="flex-1 font-sans text-xl text-gray13 leading-tight"
                 style={{ borderWidth: 0, backgroundColor: 'transparent' }}
                 underlineColorAndroid="transparent"
               />
@@ -977,15 +770,15 @@ export function CardDetailContent({
                 onLayout={(event) => {
                   transcriptY.current = event.nativeEvent.layout.y;
                 }}
-                className="py-6 px-6 border-b border-theme-raised gap-4"
+                className="py-6 px-6 border-b border-gray4 gap-4"
               >
                 <View className="flex-row items-center gap-2">
-                  <Captions size={14} color={themeColors.heading} />
-                  <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                  <Captions size={14} color={themeColors.gray11} />
+                  <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                     <LocalizedText>Transcript</LocalizedText>
                   </Text>
                   {isTranscribingAudio && (
-                    <ActivityIndicator size="small" color={themeColors.secondary} />
+                    <ActivityIndicator size="small" color={themeColors.gray9} />
                   )}
                 </View>
 
@@ -1008,10 +801,10 @@ export function CardDetailContent({
                     placeholder={
                       isTranscribingAudio ? 'Transcribing audio…' : 'Transcript will appear here...'
                     }
-                    placeholderTextColor={themeColors.muted}
+                    placeholderTextColor={themeColors.gray7}
                     multiline
                     textAlignVertical="top"
-                    className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[72px]"
+                    className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[72px]"
                     style={{ borderWidth: 0, backgroundColor: 'transparent' }}
                     underlineColorAndroid="transparent"
                     accessibilityLabel={translate('Audio transcript')}
@@ -1019,7 +812,7 @@ export function CardDetailContent({
                 </Pressable>
 
                 {transcriptionError && (
-                  <Text className="font-sans text-sm leading-relaxed text-theme-muted">
+                  <Text className="font-sans text-sm leading-relaxed text-gray7">
                     <LocalizedText>
                       Automatic transcription failed. Use the microphone action below to try again.
                     </LocalizedText>
@@ -1029,41 +822,38 @@ export function CardDetailContent({
             )}
 
             {item.type === 'quote' && (
-              <View className="flex-row items-center gap-4 py-5 px-6 border-b border-theme-raised">
-                <User size={20} color={themeColors.heading} />
+              <View className="flex-row items-center gap-4 py-5 px-6 border-b border-gray4">
+                <User size={20} color={themeColors.gray11} />
 
                 <TextInput
                   value={quoteAuthor}
                   onChangeText={setQuoteAuthor}
                   onBlur={handleSaveQuoteAuthor}
                   placeholder={translate('Add an author...')}
-                  placeholderTextColor={themeColors.muted}
-                  className="flex-1 font-sans text-xl text-theme-bright leading-tight"
+                  placeholderTextColor={themeColors.gray7}
+                  className="flex-1 font-sans text-xl text-gray12 leading-tight"
                   style={{ borderWidth: 0, backgroundColor: 'transparent' }}
                   underlineColorAndroid="transparent"
                 />
               </View>
             )}
 
+            {item.type === 'article' && (
+              <ArticleAISummary
+                key={`${getSourceId(source)}:${item.id}`}
+                article={item}
+                libraryKey={getSourceId(source)}
+                loadContent={articleContent.load}
+              />
+            )}
             {/* Tags section */}
             <TagsBox
-              containerClassName="py-6 px-6 border-b border-theme-raised gap-4"
+              containerClassName="py-6 px-6 border-b border-gray4 gap-4"
               tags={tags}
               autoTags={item.autoTags}
               folderTags={folderTags}
               cardType={item.type}
               onCardTypePress={onSelectType}
-              priorityTag={
-                isTrackableItem(item)
-                  ? {
-                      label: getProgressLabel(item.type, progressStatus),
-                      tone: getProgressTone(progressStatus),
-                      icon: progressStatus,
-                      onPress: handleProgressStatusPress,
-                      accessibilityLabel: `${getProgressLabel(item.type, progressStatus)}. Tap to change progress status`,
-                    }
-                  : undefined
-              }
               tagInput={tagInput}
               onTagInputChange={setTagInput}
               inputRef={tagInputRef}
@@ -1115,10 +905,10 @@ export function CardDetailContent({
 
             {/* Note source section */}
             {isNoteOrQuote && linkedContent && isLinkableItem(linkedContent) && (
-              <View className="py-6 px-6 border-b border-theme-raised gap-5">
+              <View className="py-6 px-6 border-b border-gray4 gap-5">
                 <View className="flex-row items-center gap-2">
-                  <Bookmark size={16} color={themeColors.heading} />
-                  <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                  <Bookmark size={16} color={themeColors.gray11} />
+                  <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                     <LocalizedText>Source</LocalizedText>
                   </Text>
                 </View>
@@ -1136,118 +926,18 @@ export function CardDetailContent({
               </View>
             )}
 
-            {/* Linked Notes Section */}
-            {isLinkableItem(item) && linkedNotes.length > 0 && (
-              <View className="py-6 px-6 border-b border-theme-raised gap-4">
-                <View className="flex-row items-center gap-2">
-                  <SquarePen size={15} color={themeColors.heading} />
-                  <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
-                    <LocalizedText>Linked notes (</LocalizedText>
-                    {linkedNotes.length}
-                    <LocalizedText>)</LocalizedText>
-                  </Text>
-                </View>
-                {linkedNotes.map((linkedNote) => (
-                  <Pressable
-                    key={linkedNote.id}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/card/[id]',
-                        params: { id: linkedNote.id },
-                      })
-                    }
-                    accessibilityRole="button"
-                    className="rounded-xl bg-theme-surface px-4 py-4"
-                  >
-                    <Text
-                      className="font-sans-medium text-sm text-theme-bright leading-[1.8]"
-                      numberOfLines={3}
-                    >
-                      {linkedNote.title || linkedNote.text}
-                    </Text>
-                    {linkedNote.title && (
-                      <Text
-                        className="font-sans text-xs text-theme-secondary mt-1"
-                        numberOfLines={2}
-                      >
-                        {linkedNote.text}
-                      </Text>
-                    )}
-                  </Pressable>
-                ))}
-              </View>
-            )}
-
-            {item.type === 'game' &&
-              (progressStatus === 'in-progress' ||
-                (progressStatus === 'completed' && !!item.playLogs?.length)) && (
-                <GameLogs
-                  key={gameLogRequest}
-                  game={{ ...item, progressStatus }}
-                  openOnMount={gameLogRequest > 0}
-                  onSave={handleSaveGameLog}
-                  onDelete={handleDeleteGameLog}
-                  getNoteText={(id) => {
-                    const note = libraryItems.find((entry) => entry.id === id);
-                    return note?.type === 'note' || note?.type === 'quote' ? note.text : undefined;
-                  }}
-                />
-              )}
-
-            {item.type === 'book' &&
-              (progressStatus === 'in-progress' ||
-                (progressStatus === 'completed' && (item.readingLogs?.length ?? 0) > 0)) && (
-                <BookLogs
-                  key={bookLogRequest}
-                  book={item}
-                  readOnly={progressStatus === 'completed'}
-                  openOnMount={bookLogRequest > 0}
-                  onSave={handleSaveReadingLog}
-                  onDelete={handleDeleteReadingLog}
-                  getNoteText={(noteId) => {
-                    const linkedNote = libraryItems.find(
-                      (candidate) =>
-                        (candidate.type === 'note' || candidate.type === 'quote') &&
-                        candidate.id === noteId
-                    );
-                    return linkedNote && (linkedNote.type === 'note' || linkedNote.type === 'quote')
-                      ? linkedNote.text
-                      : undefined;
-                  }}
-                />
-              )}
-
-            {(item.type === 'book' || item.type === 'movie' || item.type === 'game') &&
-              progressStatus === 'completed' && (
-                <CardReview
-                  rating={reviewRating}
-                  comments={reviewComments}
-                  onRatingChange={setReviewRating}
-                  onCommentsChange={setReviewComments}
-                />
-              )}
-
-            {item.type === 'tvshow' && (
-              <TvShowSeasons
-                seasons={item.seasons}
-                onChange={(seasons) => {
-                  updateItem(item.id, { seasons }).catch((e) =>
-                    console.warn('Failed to save season progress', e)
-                  );
-                }}
-              />
-            )}
+            {item.type === 'tvshow' && <TvShowSeasons seasons={item.seasons} />}
 
             {/* Notes Section */}
             <View
               onLayout={(e) => {
                 notesY.current = e.nativeEvent.layout.y;
               }}
-              className="py-6 px-6 border-b border-theme-raised gap-4"
+              className="py-6 px-6 border-b border-gray4 gap-4"
             >
               <View className="flex-row items-center gap-2">
-                <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Notes</LocalizedText>
                 </Text>
               </View>
@@ -1269,10 +959,10 @@ export function CardDetailContent({
                   onChangeText={setNote}
                   onBlur={handleSaveNote}
                   placeholder={translate('Add notes about this card...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   multiline
                   textAlignVertical="top"
-                  className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[72px]"
+                  className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[72px]"
                   style={{ borderWidth: 0, backgroundColor: 'transparent' }}
                   underlineColorAndroid="transparent"
                 />
@@ -1310,16 +1000,38 @@ export function CardDetailContent({
           onCopy={handleCopy}
           onShare={handleShare}
           onOpenLink={handleOpenLink}
+          onOpenReadingMode={() => setIsArticleReaderOpen(true)}
           onOpenPdf={handleOpenPdf}
           onTranscribeAudio={handleTranscribeAudioManually}
           isTranscribingAudio={isTranscribingAudio}
           showTranscribeAudio={item.type === 'audio' && !transcript.trim()}
-          showLogPlay={item.type === 'game' && progressStatus === 'in-progress'}
-          onLogPlay={() => setGameLogRequest((request) => request + 1)}
-          showLogReading={item.type === 'book' && progressStatus === 'in-progress'}
-          onLogReading={() => setBookLogRequest((request) => request + 1)}
         />
       </KeyboardAvoidingView>
+
+      {item.type === 'article' && (
+        <ArticleReaderModal
+          key={item.id}
+          article={item}
+          loadContent={articleContent.load}
+          visible={isArticleReaderOpen}
+          onClose={() => setIsArticleReaderOpen(false)}
+          onSaveSelection={async (text) => {
+            const selectedText = text.trim();
+            if (!selectedText) throw new Error('Empty selection');
+            await addTextItem(selectedText, undefined, { linkedItemId: item.id, forceNote: true });
+          }}
+          onSaveContent={async (readingContent, metadata) => {
+            await updateItem(item.id, {
+              readingContent,
+              readingContentVersion: 5,
+              author: metadata.author,
+              publishedAt: metadata.publishedAt,
+            });
+          }}
+        />
+      )}
+
+      {articleContent.loader}
 
       {isRelatedPickerOpen && (
         <RelatedCardsPicker

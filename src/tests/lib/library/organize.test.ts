@@ -1,4 +1,4 @@
-import { getItemArtwork, getTagGroups, matchesStatus } from '@/lib/library/organize';
+import { getItemArtwork, getTagGroups } from '@/lib/library/organize';
 import type { LibraryItem } from '@/lib/library/types';
 
 const item = (id: string, tags?: string[], extra: Record<string, unknown> = {}) =>
@@ -23,20 +23,6 @@ describe('library organization helpers', () => {
       { tag: 'zeta', items: [a, b] },
       { tag: 'alpha', items: [a] },
     ]);
-  });
-
-  it('matches progress folders only for trackable items, defaulting missing progress to want', () => {
-    const book = {
-      ...item('book'),
-      type: 'book',
-      isbn: '1234567890',
-      title: 'Book',
-      authors: [],
-      progressStatus: undefined,
-    } as LibraryItem;
-    expect(matchesStatus(book, 'want')).toBe(true);
-    expect(matchesStatus(book, 'completed')).toBe(false);
-    expect(matchesStatus(item('note'), 'want')).toBe(false);
   });
 
   it('selects artwork from the correct field and returns undefined when absent', () => {

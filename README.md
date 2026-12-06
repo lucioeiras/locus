@@ -1,6 +1,6 @@
 # Locus
 
-**Locus** é uma biblioteca pessoal para guardar e organizar o que você quer ler, assistir, jogar, ouvir ou consultar depois. O app reúne notas, links e mídias em um board pesquisável, com tags, pastas e arquivos que ficam sob controle do usuário.
+**Locus** é uma biblioteca pessoal para salvar e organizar o que você quer guardar ou consultar depois. O app reúne notas, links e mídias em um board pesquisável, com tags, pastas e arquivos que ficam sob controle do usuário.
 
 O aplicativo é desenvolvido com Expo, React Native, TypeScript e Expo Router. A biblioteca pode ficar no armazenamento local do app ou em uma pasta escolhida pelo usuário; cada item é salvo como JSON e imagens e PDFs ficam em diretórios próprios junto aos dados.
 
@@ -8,15 +8,16 @@ O aplicativo é desenvolvido com Expo, React Native, TypeScript e Expo Router. A
 
 - **Captura de conteúdo:** notas, citações, tarefas, links, artigos, vídeos do YouTube, publicações do X/Twitter e Reddit, imagens, PDFs, livros, músicas, filmes, séries e jogos.
 - **Board e busca:** grade de cartões, pesquisa de texto, filtros por tipo e tag, seleção de vários itens, exclusão com opção de restaurar e visualização dos detalhes.
-- **Perfil e atividade:** estatísticas da biblioteca aberta, calendário de adições com filtro do board por dia e visualização mensal com capas dos cards concluídos, filtrada por ano e tipo. O calendário de atividade reúne registros de leitura e sessão de jogo, com filtros para todos, livros ou jogos, e destaca as maiores sequências de dias consecutivos do ano. Configurações ficam acessíveis pelo perfil. A data de conclusão é registrada ao entrar em Completed; cards antigos sem essa data ficam fora do gráfico, com aviso.
-- **Organização:** tags manuais e sugestões automáticas, pastas personalizadas e pastas por andamento — “Want to”, “In progress”, “Completed” e “Abandoned” — para itens compatíveis.
-- **Acompanhamento e avaliações:** progresso de leitura, filmes, temporadas de séries e jogos; avaliações e comentários; registro de páginas lidas em livros e diário de jogos com data e notas opcionais, permitindo várias entradas por dia.
+- **Perfil:** calendário mensal e heatmap anual dos cards adicionados; tocar em um dia abre o board filtrado pelos cards salvos naquele dia. Configurações ficam acessíveis pelo perfil.
+- **Organização:** tags manuais e sugestões automáticas e pastas personalizadas.
+- **Revisar:** aba para passar pelos cards não arquivados e decidir, arrastando, quais manter e quais apagar.
 - **Metadados:** leitura de metadados de links, consulta de livros por ISBN, busca de música no iTunes, letras via LRCLIB, filmes via TMDB e jogos via RAWG.
 - **Conteúdo relacionado:** vincule itens da biblioteca entre si.
 - **Notas visuais:** o editor Milkdown/Crepe mostra formatação e imagens enquanto você escreve, sem alternar entre código e prévia. Inserir imagem fica nas opções de formatação; imagens da área de transferência usam o comando Colar do dispositivo ou Ctrl/Cmd+V no navegador. No iOS e Android, os anexos ficam em `images/`, com referências relativas no Markdown. Na web, os dados são incorporados ao texto. Os cards do board continuam usando renderização nativa. A persistência web mantém as limitações do armazenamento atual do app.
 - **Arquivos:** importe imagens e PDFs, visualize PDFs e compartilhe itens usando as opções do sistema.
 - **Compartilhamento para o app:** receba texto, links, imagens e PDFs de outros apps e transforme-os em cartões.
 - **IA no dispositivo:** baixe modelos locais para gerar tags de notas e links ou transcrever áudios. Após o download, esses recursos podem funcionar offline.
+- **IA externa opcional (iOS/Android):** gere tags automaticamente com OpenAI, Claude ou Gemini usando sua própria chave, incluindo análise visual das imagens selecionadas.
 - **Pastas de biblioteca:** use a pasta padrão do app ou escolha uma pasta disponível pelo seletor de documentos. No iOS, o módulo nativo dá suporte a acesso persistente à pasta escolhida e à integração com iCloud Drive quando o container estiver habilitado.
 - **Atalhos do iOS:** controles/App Intents para iniciar a criação de itens compatíveis.
 
@@ -29,18 +30,21 @@ O aplicativo é desenvolvido com Expo, React Native, TypeScript e Expo Router. A
 | YouTube | URL, título e miniatura |
 | X/Twitter e Reddit | Texto e dados da publicação, com imagens quando disponíveis |
 | Imagem e PDF | Arquivo importado, título e observações |
-| Livro | ISBN, autores, capa, dados editoriais, progresso, avaliações e diário de leitura |
+| Livro | ISBN, autores, capa e dados editoriais |
 | Música | Faixa ou álbum, artista, capa e prévia quando disponível |
-| Filme | Dados do catálogo TMDB, andamento, avaliação e comentários |
-| Jogo | Dados do catálogo RAWG, plataformas, andamento, avaliação e diário de sessão de jogo |
+| Filme | Dados do catálogo TMDB: pôster, sinopse, elenco e direção |
+| Série | Dados do catálogo TMDB e lista de temporadas |
+| Jogo | Dados do catálogo RAWG, plataformas, gêneros e desenvolvedoras |
 
-Em jogos com status **Playing**, a ação de registrar sessão de jogo salva uma data e uma nota opcional. É possível registrar várias entradas no mesmo dia e editar ou excluir cada uma pelo calendário do jogo. Após concluir o jogo, o histórico continua disponível para edição e exclusão. Excluir um registro preserva sua nota vinculada na biblioteca. O calendário de atividade do perfil combina leitura e sessão de jogo; os filtros recalculam a sequência de dias conforme o tipo selecionado.
+Os cards de mídia são só informação: o Locus não acompanha andamento, avaliações nem registros de leitura ou de jogo. Bibliotecas antigas podem ter `progressStatus`, `completedAt`, `review`, `readingLogs`, `playLogs` e status por temporada nos JSONs. Esses campos são ignorados ao carregar e removidos quando o card é salvo de novo. Notas que estavam vinculadas a registros continuam na biblioteca como notas normais.
 
 Os metadados externos dependem da disponibilidade dos serviços e, em alguns casos, de chaves de API. Os itens já salvos continuam disponíveis na biblioteca local.
 
+Nos detalhes de artigos, **Resumo da IA** apresenta de 3 a 5 pontos no idioma do aplicativo. Com IA local disponível ou IA externa configurada, o resumo é gerado automaticamente ao abrir os detalhes e salvo no JSON do cartão para consulta offline, mesmo após desligar a IA. O app reutiliza o texto do modo de leitura ou busca e extrai a página quando necessário. No modo externo, esse conteúdo é enviado ao provedor escolhido e pode consumir créditos; falhas permitem tentar novamente sem bloquear o artigo. Alterações no conteúdo ou no idioma exigem um novo resumo.
+
 ## Armazenamento da biblioteca
 
-Cada item é um arquivo `<id>.json` na raiz da biblioteca. Arquivos de mídia locais ficam em `images/` e `pdfs/`; os itens apontam para eles com caminhos relativos, como `images/capa.jpg`. As pastas personalizadas também são gravadas na biblioteca, em `.locus-folders.json`.
+Cada item é um arquivo `<id>.json` na raiz da biblioteca. Notas e o conteúdo extraído de artigos ficam em arquivos Markdown `<id>.md` ao lado do JSON correspondente; o JSON guarda os metadados e a referência ao conteúdo. Arquivos de mídia locais ficam em `images/` e `pdfs/`; os itens apontam para eles com caminhos relativos, como `images/capa.jpg`. As pastas personalizadas também são gravadas na biblioteca, em `.locus-folders.json`.
 
 No iOS, as opções de armazenamento incluem a biblioteca do app, **iCloud Drive** (se o container estiver configurado) e uma pasta escolhida no app Arquivos. A biblioteca local do app pode ser acessada pelo app Arquivos em “No Meu iPhone”. O acesso persistente a pastas selecionadas usa um módulo nativo do projeto.
 
@@ -133,6 +137,22 @@ EXPO_PUBLIC_TMDB_API_KEY=sua_chave_tmdb
 
 Não versione `.env` nem credenciais. O arquivo está ignorado pelo Git. A chave TMDB inserida nas configurações é guardada no armazenamento local do app. As buscas de música usam o iTunes e letras usam LRCLIB; esses recursos não exigem uma chave configurada pelo projeto.
 
+### Tags automáticas com IA externa
+
+Em **Configurações → Inteligência artificial**, escolha **IA externa**, o provedor (OpenAI, Claude ou Gemini), escolha um modelo no seletor e informe sua chave de API. A lista de modelos com suporte a texto e imagens é mantida no app por provedor; não é necessário digitar identificadores. Modelos já configurados que não constem da lista são preservados como opção, sem migração automática. A seleção do modelo e as alterações na chave são salvas automaticamente. Preencher modelo e chave habilita o envio automático de textos dos cartões, imagens selecionadas e tags de referência ao provedor escolhido; o uso pode consumir créditos conforme sua conta e modelo. Não há botão para gerar tags manualmente.
+
+Os seletores usam o mesmo visual das demais configurações. **IA local** mostra apenas os controles de baixar/remover o modelo local; **IA externa** mostra provedor, modelo e chave. **Desligada** desativa modelos locais, chamadas externas e transcrição de áudio, mantendo sugestões por regras locais. Selecionar IA local ou Desligada salva o modo imediatamente; a IA externa é habilitada automaticamente quando o modelo e a chave estão preenchidos. As opções de modo e provedor ficam em linhas horizontais, com os logos dos provedores. A descrição oferece links oficiais para os nomes dos modelos e a criação de chaves do provedor selecionado. Os campos incluem indicação de foco e controle de visibilidade da chave. Os modelos baixados e a chave salva são preservados ao desligar a IA.
+
+A chave é protegida por `expo-secure-store`, com armazenamento restrito ao dispositivo no iOS e exclusão do SecureStore do backup Android pelo config plugin. Ela não é gravada nos JSONs da biblioteca nem exportada com eles. Uma nova chave substitui a anterior; o **X no campo da chave** remove a chave salva, desativa o envio e volta ao modo local. A configuração é por dispositivo, não por pasta de biblioteca.
+
+As chamadas externas aguardam pelo menos 1,2 segundo sem alterações, compartilham requisições idênticas em andamento e reutilizam resultados por até dez minutos somente na memória. Falhas também são lembradas na memória para evitar tentativas repetidas; mudar a configuração limpa esse estado. Cada requisição tem prazo de 30 segundos. Sem rede, chave válida ou resposta utilizável, o app tenta o modelo local baixado e depois as regras locais, sem impedir salvar o cartão. Tags removidas pelo usuário não reaparecem na mesma sessão do formulário.
+
+A análise visual abrange apenas cartões de imagem, com até dez imagens por seleção, mesmo sem título ou nota. Cópias JPEG otimizadas (até 1.536 px na maior dimensão) são enviadas sem alterar os originais. PDFs, capas de mídias e imagens incorporadas em notas não são enviados para análise visual. Cartões já salvos só são reprocessados ao acionar **Rever X cartões** em **Configurações → Revisar tags da biblioteca**. A seção aparece quando a IA está ligada; no modo local, é necessário baixar o modelo. A revisão percorre todos os cartões do espaço atual, incluindo arquivados, substitui somente as tags automáticas e preserva as manuais. O processamento é sequencial, mostra progresso e pode ser cancelado; alterações já concluídas são mantidas. Após falhas, o botão passa a rever somente os cartões que falharam. A fila de novas tentativas mantém todos os IDs, independentemente do limite de cinco diagnósticos visíveis. Se o lote foi interrompido, os cartões ainda não processados ficam disponíveis como restantes depois de resolver as falhas, sem repetir os que já deram certo. Sair das Configurações, trocar de espaço ou mudar a configuração de IA cancela a revisão em andamento. Cartões alterados durante a revisão ou sem conteúdo analisável são ignorados. Falhas de IA preservam as tags anteriores; problemas de configuração, limite do provedor ou gravação interrompem o lote. A seção “O que deu errado” identifica até cinco cartões com falha e explica a causa e como agir: chave/permissão, créditos/cota, modelo, rede, tempo limite, resposta incompleta/inválida, imagens ou gravação. Quando disponíveis, mostra o status HTTP e códigos de erro reconhecidos. Respostas brutas, chaves e conteúdo enviado não são incluídos nesses diagnósticos. Com IA externa, a revisão envia o conteúdo ao provedor e pode consumir créditos. Não há nova busca de metadados nem transcrição de áudio durante a revisão. Na web, o comportamento local atual é preservado.
+
+A revisão externa espaça o início das chamadas em pelo menos seis segundos no Gemini e dois segundos nos outros provedores. Ao receber um limite temporário, aguarda 60, 120 e 240 segundos, com pequena variação, para até três novas tentativas no mesmo cartão. Prazos maiores informados em `Retry-After` ou no `RetryInfo` do Gemini são respeitados; esperas superiores a cinco minutos interrompem o lote. Após um limite temporário, o intervalo entre os próximos cartões aumenta. A tela mostra a contagem regressiva e permite cancelar durante as pausas, sem repetir cartões concluídos. Cotas diárias, mensais, zeradas e limites de gastos identificados não recebem tentativas automáticas. Esse controle reduz rajadas, mas não garante atender a todas as [cotas do Gemini](https://ai.google.dev/gemini-api/docs/rate-limits), que variam por projeto, modelo e nível de uso. A IA local não recebe essas pausas.
+
+Os módulos `expo-secure-store` e `expo-image-manipulator` exigem regenerar os projetos nativos com `bunx expo prebuild` e gerar uma nova development build; uma atualização OTA não instala esses módulos. As integrações usam diretamente as APIs oficiais e devem ser validadas em iOS e Android com uma chave e um modelo compatíveis. Testes automatizados usam mocks, sem consumir APIs reais.
+
 ## Estrutura do projeto
 
 ```text
@@ -198,6 +218,6 @@ Consulte [LICENSE](LICENSE) para os termos de uso e distribuição.
 
 Em Configurações → Aparência, escolha Sistema, Claro ou Escuro. Sistema é o padrão e acompanha as mudanças do dispositivo. A preferência manual fica salva neste dispositivo e vale para todas as bibliotecas, sem modificar seus arquivos JSON.
 
-As cores compartilhadas ficam em `src/lib/theme/`: use as classes semânticas `*-theme-*` do NativeWind ou `useAppTheme().colors` em estilos JavaScript. Modais devem usar `ThemedModal` para propagar as variáveis também nos portais web. Preserve cores próprias de mídias e controles sobre imagens.
+As cores compartilhadas ficam em `src/lib/theme/colors.js` e usam famílias numeradas, como `gray1`, `blue1` e `purple1`. Na escala de cinzas, os números mais baixos ficam próximos ao fundo do tema e os mais altos têm maior contraste sobre esse fundo. Use `bg-gray2`, `text-gray13` ou `border-blue1/40` no NativeWind e `useAppTheme().colors.gray2` em estilos JavaScript. Modais devem usar `ThemedModal` para propagar as variáveis também nos portais web. Preserve cores próprias de mídias e controles sobre imagens.
 
 O suporte nativo usa `userInterfaceStyle: automatic` e `expo-system-ui`. Após atualizar dependências ou configuração nativa, regenere os projetos com `bunx expo prebuild` e gere uma nova development build. O fluxo `.maestro/flows/appearance-settings.yaml` verifica a seleção e a persistência da preferência.

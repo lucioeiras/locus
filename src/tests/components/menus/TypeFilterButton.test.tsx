@@ -31,14 +31,14 @@ it.each(['light', 'dark'] as const)(
     const view = await render(
       <TypeFilterButton label="Books" icon={BookOpen} selected={false} onPress={onPress} />
     );
-    expect(view.getByTestId('book-icon').props.color).toBe(palettes[theme].secondary);
+    expect(view.getByTestId('book-icon').props.color).toBe(palettes[theme].gray9);
     await fireEvent.press(view.getByLabelText('Books'));
     expect(onPress).toHaveBeenCalledTimes(1);
 
     await view.rerender(
       <TypeFilterButton label="Books" icon={BookOpen} selected onPress={onPress} />
     );
-    expect(view.getByTestId('book-icon').props.color).toBe(palettes[theme].inverse);
+    expect(view.getByTestId('book-icon').props.color).toBe(palettes[theme].gray2);
     expect(view.getByLabelText('Books').props.accessibilityState.selected).toBe(true);
     expect(view.getByTestId('book-icon').props.weight).toBeUndefined();
     expect(view.getByTestId('book-icon').props.strokeWidth).toBe(2);

@@ -41,14 +41,14 @@ export const RedditCard = ({
       : undefined;
 
   return (
-    <View testID="reddit-card-base" className="w-full rounded-xl bg-theme-canvas">
-      <View testID="reddit-card-tint" className="w-full p-5 gap-3 bg-theme-amber/10 rounded-xl">
+    <View testID="reddit-card-base" className="w-full rounded-xl bg-gray2">
+      <View testID="reddit-card-tint" className="w-full p-5 gap-3 bg-amber3/10 rounded-xl">
         <View className="flex-row items-center gap-3">
           <ExpoImage source={{ uri: subredditAvatar }} className="w-6 h-6 rounded-full" />
-          <Text className="font-sans-medium text-sm text-theme-body">{subredditName}</Text>
+          <Text className="font-sans-medium text-sm text-gray10">{subredditName}</Text>
         </View>
 
-        <Text className="font-sans-medium text-base text-theme-bright">{cleanTitle}</Text>
+        <Text className="font-sans-medium text-base text-gray12">{cleanTitle}</Text>
 
         {!hideMedia && cleanImage && (
           <Pressable
@@ -76,14 +76,14 @@ export const RedditCard = ({
         )}
 
         {cleanText && (
-          <Text className="font-sans text-sm leading-[1.8] text-theme-body" numberOfLines={3}>
+          <Text className="font-sans text-sm leading-[1.8] text-gray10" numberOfLines={3}>
             {cleanText}
           </Text>
         )}
 
         <View className="flex-row items-center gap-1.5 mt-1">
           <RedditLogoIcon size={14} color="#F97315" weight="fill" />
-          <Text className="font-sans-semibold text-sm text-theme-amber">
+          <Text className="font-sans-semibold text-sm text-amber3">
             <LocalizedText>Reddit</LocalizedText>
           </Text>
         </View>

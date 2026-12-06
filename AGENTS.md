@@ -4,7 +4,7 @@
 
 Locus é uma biblioteca pessoal, offline-first, para salvar e organizar notas, links, publicações, arquivos e mídias que o usuário quer consultar depois. O projeto usa Expo SDK 57, React Native 0.86, TypeScript, Expo Router e NativeWind. Priorize interações mobile, desempenho e compatibilidade entre iOS, Android e web.
 
-O board permite pesquisar e filtrar cartões por tipo, tag e andamento. Há pastas personalizadas, notas e citações relacionadas a outros cartões, detalhes e avaliações de mídias, diário de leitura, compartilhamento com o app, importação de imagens/PDFs e geração opcional de tags com IA local. Metadados podem vir de Google Books/Open Library/BrasilAPI, iTunes/LRCLIB, TMDB, RAWG e páginas web; resultados externos dependem de rede e, em alguns casos, de chaves de API.
+O board permite pesquisar e filtrar cartões por tipo e tag. Há pastas personalizadas, notas e citações relacionadas a outros cartões, detalhes de mídias (sem acompanhamento de consumo: não há andamento, avaliações nem registros de leitura ou de jogo), compartilhamento com o app, importação de imagens/PDFs e geração opcional de tags com IA local. Metadados podem vir de Google Books/Open Library/BrasilAPI, iTunes/LRCLIB, TMDB, RAWG e páginas web; resultados externos dependem de rede e, em alguns casos, de chaves de API.
 
 Cada cartão da biblioteca é salvo como um arquivo JSON. Imagens e PDFs ficam em diretórios próprios da biblioteca e os cartões guardam referências relativas. A biblioteca pode usar o armazenamento do app ou uma pasta escolhida pelo usuário. O acesso persistente a pastas e outras integrações nativas dependem de módulos Expo locais.
 

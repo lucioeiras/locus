@@ -1,0 +1,63 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  -webkit-text-size-adjust: 100%;
+}
+
+.article-reader-content {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 30px 24px;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.article-reader-content header {
+  margin-bottom: 32px;
+  padding-right: 48px;
+}
+
+.article-reader-content h1,
+.article-reader-content h2,
+.article-reader-content h3,
+.article-reader-content h4,
+.article-reader-content p,
+.article-reader-content blockquote,
+.article-reader-content pre {
+  margin: 0 0 20px;
+}
+
+.article-reader-content .article-reader-metadata {
+  margin: 20px 0 0;
+  font:
+    600 16px / 24px ReaderSans,
+    sans-serif;
+}
+
+.article-reader-content blockquote {
+  border-left: 2px solid;
+  padding-left: 16px;
+  font-style: italic;
+}
+
+.article-reader-content pre {
+  padding: 12px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+.article-reader-content figure {
+  margin: 0 0 24px;
+}
+
+.article-reader-content img {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  object-fit: contain;
+  border-radius: 8px;
+}

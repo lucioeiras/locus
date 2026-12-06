@@ -16,21 +16,21 @@ body,
   width: 100%;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  background: var(--note-background);
-  color: var(--note-foreground);
+  background: var(--note-gray2);
+  color: var(--note-gray11);
   font:
     var(--note-body-size)/var(--note-body-height) InstrumentSans,
     sans-serif;
   --crepe-base-font-size: var(--note-body-size);
-  --crepe-color-background: var(--note-background);
-  --crepe-color-on-background: var(--note-foreground);
-  --crepe-color-surface: var(--note-background);
-  --crepe-color-on-surface: var(--note-foreground);
-  --crepe-color-outline: var(--note-border);
-  --crepe-color-primary: var(--note-link);
-  --crepe-color-selected: color-mix(in srgb, var(--note-link), transparent 70%);
-  --crepe-color-inline-area: var(--note-border);
-  --crepe-color-inline-code: var(--note-foreground);
+  --crepe-color-background: var(--note-gray2);
+  --crepe-color-on-background: var(--note-gray11);
+  --crepe-color-surface: var(--note-gray2);
+  --crepe-color-on-surface: var(--note-gray11);
+  --crepe-color-outline: var(--note-gray6);
+  --crepe-color-primary: var(--note-blue1);
+  --crepe-color-selected: color-mix(in srgb, var(--note-blue1), transparent 70%);
+  --crepe-color-inline-area: var(--note-gray6);
+  --crepe-color-inline-code: var(--note-gray11);
   --crepe-font-code: monospace;
   --crepe-font-default: InstrumentSans, sans-serif;
   --crepe-font-title: InstrumentSans, sans-serif;
@@ -90,20 +90,20 @@ body,
   padding: 0;
 }
 .locus-note-editor :is(a) {
-  color: var(--note-secondary);
+  color: var(--note-gray9);
   text-decoration: underline;
 }
 .locus-note-editor .milkdown .ProseMirror blockquote {
-  border-left: 2px solid var(--note-border);
+  border-left: 2px solid var(--note-gray6);
   padding: 0 0 0 12px;
   margin: 0 0 16px;
-  color: var(--note-secondary);
+  color: var(--note-gray9);
   box-sizing: border-box;
 }
 .locus-note-editor .milkdown .ProseMirror pre {
   white-space: pre-wrap;
   padding: 12px;
-  border: 1px solid var(--note-border);
+  border: 1px solid var(--note-gray6);
   border-radius: 8px;
 }
 .locus-note-editor img {
@@ -121,8 +121,8 @@ body,
 }
 .locus-note-editor [data-type='html'] {
   white-space: pre-wrap;
-  color: var(--note-muted);
-  border: 1px solid var(--note-border);
+  color: var(--note-gray7);
+  border: 1px solid var(--note-gray6);
   border-radius: 4px;
 }
 .locus-note-editor .milkdown .ProseMirror :is(ul, ol) {
@@ -154,7 +154,7 @@ body,
   width: auto;
   min-width: 16px;
   height: var(--note-body-height);
-  color: var(--note-foreground);
+  color: var(--note-gray11);
   justify-content: flex-start;
 }
 .locus-note-editor .milkdown .ProseMirror .label-wrapper .label {
@@ -174,17 +174,17 @@ body,
   align-items: flex-start;
   gap: 12px;
   padding: 4px 0;
-  color: var(--note-strong);
+  color: var(--note-gray13);
 }
 .locus-note-editor .milkdown .ProseMirror .label-wrapper:has(> :is(.checked, .unchecked)) {
   width: 24px;
   min-width: 24px;
   align-items: flex-start;
   margin-top: 2px;
-  color: var(--note-muted);
+  color: var(--note-gray7);
 }
 .locus-note-editor .milkdown .ProseMirror .label-wrapper:has(> .checked) {
-  color: var(--note-strong);
+  color: var(--note-gray13);
 }
 .locus-note-editor .milkdown .ProseMirror .label-wrapper svg {
   display: block;
@@ -197,7 +197,7 @@ body,
   fill: currentColor;
 }
 .locus-note-editor .milkdown .ProseMirror .note-task-tick {
-  stroke: var(--note-inverse);
+  stroke: var(--note-gray1);
 }
 .locus-note-editor
   .milkdown
@@ -205,30 +205,30 @@ body,
   .list-item:has(> .label-wrapper > .checked)
   > .children
   > p {
-  color: var(--note-secondary);
+  color: var(--note-gray9);
   text-decoration: line-through;
 }
 .locus-note-editor .milkdown .ProseMirror :is(h1, h2) {
-  color: var(--note-strong);
+  color: var(--note-gray13);
 }
 .locus-note-editor .milkdown .ProseMirror :is(h3, h4) {
-  color: var(--note-bright);
+  color: var(--note-gray12);
 }
 .locus-note-editor .crepe-placeholder::before {
-  color: var(--note-muted) !important;
+  color: var(--note-gray7) !important;
 }
 .locus-note-editor table {
   border-collapse: collapse;
   max-width: 100%;
 }
 .locus-note-editor :is(td, th) {
-  border: 1px solid var(--note-border);
+  border: 1px solid var(--note-gray6);
   padding: 4px 8px;
 }
 .note-editor-status {
   position: absolute;
   padding: 56px 32px;
-  color: var(--note-muted);
+  color: var(--note-gray7);
 }
 
 .locus-note-editor .milkdown .ProseMirror blockquote::before {
@@ -236,7 +236,7 @@ body,
 }
 .locus-note-editor .milkdown .ProseMirror [data-opaque-markdown] {
   white-space: pre-wrap;
-  color: var(--note-muted);
+  color: var(--note-gray7);
 }
 
 .note-slash-menu {
@@ -246,24 +246,24 @@ body,
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--note-strong) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--note-gray13) 12%, transparent);
   border-radius: 26px;
-  background: var(--note-surface);
-  color: var(--note-foreground);
+  background: var(--note-gray3);
+  color: var(--note-gray11);
   box-shadow: 0 12px 36px #0000001a;
   scrollbar-width: thin;
-  scrollbar-color: var(--note-border) transparent;
+  scrollbar-color: var(--note-gray6) transparent;
 }
 @supports ((backdrop-filter: blur(24px)) or (-webkit-backdrop-filter: blur(24px))) {
   .note-slash-menu {
-    background: color-mix(in srgb, var(--note-surface) 78%, transparent);
+    background: color-mix(in srgb, var(--note-gray3) 78%, transparent);
     -webkit-backdrop-filter: blur(24px) saturate(140%);
     backdrop-filter: blur(24px) saturate(140%);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
   .note-slash-menu {
-    background: var(--note-surface);
+    background: var(--note-gray3);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -286,10 +286,10 @@ body,
   cursor: pointer;
 }
 .note-slash-menu button:is(:hover, :focus-visible, [data-active='true']) {
-  background: color-mix(in srgb, var(--note-strong) 8%, transparent);
+  background: color-mix(in srgb, var(--note-gray13) 8%, transparent);
 }
 .note-slash-menu button:focus-visible {
-  outline: 2px solid var(--note-link);
+  outline: 2px solid var(--note-blue1);
   outline-offset: -2px;
 }
 .note-slash-icon {
@@ -299,11 +299,11 @@ body,
   width: 24px;
   height: 24px;
   flex-shrink: 0;
-  color: var(--note-strong);
+  color: var(--note-gray13);
 }
 .note-slash-empty {
   padding: 16px;
-  color: var(--note-muted);
+  color: var(--note-gray7);
   font-size: 15px;
 }
 
@@ -346,7 +346,7 @@ body,
   left: 32px;
   height: 3px;
   border-radius: 999px;
-  background: var(--note-link);
+  background: var(--note-blue1);
   pointer-events: none;
 }
 .note-block-menu button:disabled {
@@ -356,7 +356,7 @@ body,
 .note-block-menu-divider {
   height: 1px;
   margin: 8px 12px;
-  background: color-mix(in srgb, var(--note-strong) 12%, transparent);
+  background: color-mix(in srgb, var(--note-gray13) 12%, transparent);
 }
 .note-block-announcement {
   position: absolute;

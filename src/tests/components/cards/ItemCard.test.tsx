@@ -164,9 +164,9 @@ describe('ItemCard', () => {
   });
 
   it.each([
-    ['youtube', 'youtube-card-base', 'youtube-title-container', 'bg-theme-pink/10'],
+    ['youtube', 'youtube-card-base', 'youtube-title-container', 'bg-pink1/10'],
     ['tweet', 'tweet-card-base', 'tweet-card-tint', 'bg-sky-500/10'],
-    ['reddit', 'reddit-card-base', 'reddit-card-tint', 'bg-theme-amber/10'],
+    ['reddit', 'reddit-card-base', 'reddit-card-tint', 'bg-amber3/10'],
   ] as const)(
     'places a theme canvas base beneath the %s card tint',
     async (type, baseTestId, tintTestId, tintClass) => {
@@ -174,7 +174,7 @@ describe('ItemCard', () => {
       if (!item) throw new Error(`Missing ${type} test item`);
 
       const { getByTestId } = await render(<ItemCard item={item} />);
-      expect(getByTestId(baseTestId).props.className).toContain('bg-theme-canvas');
+      expect(getByTestId(baseTestId).props.className).toContain('bg-gray2');
       expect(getByTestId(tintTestId).props.className).toContain(tintClass);
     }
   );

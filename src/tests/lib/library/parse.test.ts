@@ -107,17 +107,30 @@ describe('parseItem', () => {
     expect(parseItem({ ...note, archivedAt: 42 })).not.toHaveProperty('archivedAt');
   });
 
-  it('drops legacy TikTok progress statuses', () => {
-    expect(
-      parseItem({
-        ...base,
-        type: 'tiktok',
-        url: 'https://www.tiktok.com/@person/video/123',
-        title: 'A TikTok video',
-        thumbnail: 'cover.jpg',
-        progressStatus: 'completed',
-      })
-    ).not.toHaveProperty('progressStatus');
+  it.each([
+    ['tiktok', { url: 'u', title: 't', thumbnail: 'th' }],
+    ['article', { url: 'u', title: 't', thumbnail: 'th' }],
+    ['youtube', { url: 'u', title: 't', thumbnail: 'th' }],
+    ['book', { isbn: '1', title: 't' }],
+    ['movie', { title: 't', poster: 'p' }],
+    ['game', { title: 't', cover: 'c' }],
+    ['tvshow', { title: 't', poster: 'p', tmdbId: 5, seasons: [] }],
+  ])('strips legacy tracking fields from %s cards', (type, fields) => {
+    const item = parseItem({
+      ...base,
+      type,
+      ...fields,
+      progressStatus: 'completed',
+      completedAt: '2026-01-03T00:00:00.000Z',
+      review: { rating: 5, comments: 'Great' },
+      readingLogs: [{ id: 'a', date: '2026-01-02', page: 3, createdAt: base.createdAt }],
+      playLogs: [{ id: 'b', date: '2026-01-02', createdAt: base.createdAt }],
+      tags: ['keep'],
+    });
+    for (const key of ['progressStatus', 'completedAt', 'review', 'readingLogs', 'playLogs']) {
+      expect(item).not.toHaveProperty(key);
+    }
+    expect(item.tags).toEqual(['keep']);
   });
 
   it('validates persisted audio waveform samples', () => {
@@ -156,7 +169,7 @@ describe('parseItem', () => {
     expect(invalid).not.toHaveProperty('transcript');
   });
 
-  it('normalizes TV show seasons and preserves season reviews only when valid', () => {
+  it('keeps TV show seasons as information only', () => {
     const show = parseItem({
       ...base,
       type: 'tvshow',
@@ -167,15 +180,12 @@ describe('parseItem', () => {
         {
           seasonNumber: 1,
           name: 'Season &amp; One',
+          episodeCount: 8,
           progressStatus: 'completed',
+          completedAt: '2026-01-03T00:00:00.000Z',
           review: { rating: 4.5, comments: 'Loved &amp; it' },
         },
-        {
-          seasonNumber: 2,
-          name: 'Season Two',
-          progressStatus: 'invalid',
-          review: { rating: 'bad' },
-        },
+        { seasonNumber: 2, name: 'Season Two', overview: 'A &amp; B' },
         { seasonNumber: 'bad', name: 'Malformed' },
       ],
     });
@@ -183,19 +193,18 @@ describe('parseItem', () => {
       type: 'tvshow',
       title: 'A & B',
       seasons: [
-        {
-          seasonNumber: 1,
-          name: 'Season & One',
-          progressStatus: 'completed',
-          review: { rating: 4.5, comments: 'Loved & it' },
-        },
-        { seasonNumber: 2, name: 'Season Two', progressStatus: 'want' },
+        { seasonNumber: 1, name: 'Season & One', episodeCount: 8 },
+        { seasonNumber: 2, name: 'Season Two', overview: 'A & B' },
       ],
     });
-    expect(show.type === 'tvshow' && show.seasons[1]).not.toHaveProperty('review');
+    if (show.type !== 'tvshow') throw new Error('expected tvshow');
+    expect(show.seasons).toHaveLength(2);
+    for (const key of ['progressStatus', 'completedAt', 'review']) {
+      expect(show.seasons[0]).not.toHaveProperty(key);
+    }
   });
 
-  it('normalizes quote authors and filters malformed book reading logs', () => {
+  it('normalizes quote and book authors', () => {
     const quote = parseItem({ ...base, type: 'quote', text: 'Words', author: 'A &amp; B' });
     expect(quote).toMatchObject({ author: 'A & B' });
 
@@ -205,16 +214,9 @@ describe('parseItem', () => {
       isbn: '1234567890',
       title: 'Book',
       authors: ['A &amp; B', 3],
-      readingLogs: [
-        { id: 'valid', date: '2026-01-02', page: 12, createdAt: base.createdAt },
-        { id: 'invalid-date', date: 'yesterday', page: 4, createdAt: base.createdAt },
-        { id: 'invalid-page', date: '2026-01-02', page: -1, createdAt: base.createdAt },
-        null,
-      ],
     });
     expect(book).toMatchObject({
       authors: ['A & B', '3'],
-      readingLogs: [{ id: 'valid', page: 12 }],
     });
   });
 });
@@ -238,24 +240,4 @@ describe('related card parsing', () => {
       }).relatedItemIds
     ).toEqual(['other', 'missing']);
   });
-});
-
-it('accepts legacy games and filters malformed play logs without dropping valid same-day entries', () => {
-  const game = { ...base, type: 'game', title: 'Game', cover: 'cover.jpg' };
-  expect(parseItem(game)).toMatchObject({ playLogs: [] });
-  const log = { id: 'a', date: '2024-02-29', createdAt: '2024-03-01T12:00:00Z' };
-  expect(
-    parseItem({
-      ...game,
-      playLogs: [
-        log,
-        { ...log, id: 'b', noteId: 'note' },
-        null,
-        { ...log, date: '2026-02-29' },
-        { ...log, createdAt: 'invalid' },
-        { ...log, noteId: 4 },
-        { ...log, id: '' },
-      ],
-    })
-  ).toMatchObject({ playLogs: [log, { ...log, id: 'b', noteId: 'note' }] });
 });

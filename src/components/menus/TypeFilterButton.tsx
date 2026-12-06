@@ -21,15 +21,23 @@ export function TypeFilterButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
-      className={`flex-row items-center gap-1.5 rounded-full border px-4 py-2 ${selected ? 'border-theme-foreground bg-theme-foreground' : 'border-theme-border'}`}
+      className={`flex-row items-center gap-1.5 rounded-full px-4 py-2 ${selected ? '' : 'border border-gray5'}`}
+      style={
+        selected
+          ? {
+              backgroundColor: themeColors.gray13,
+            }
+          : undefined
+      }
     >
       <Icon
         size={16}
-        color={selected ? themeColors.inverse : themeColors.secondary}
+        color={selected ? themeColors.gray2 : themeColors.gray9}
         {...(Icon === YoutubeLogoIcon ? { weight: 'regular' as const } : { strokeWidth: 2 })}
       />
       <Text
-        className={`font-sans-medium text-sm ${selected ? 'text-theme-inverse' : 'text-theme-body'}`}
+        className={`font-sans-medium text-sm ${selected ? 'text-gray13' : 'text-gray10'}`}
+        style={selected ? { color: themeColors.gray2 } : undefined}
       >
         {label}
       </Text>

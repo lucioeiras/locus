@@ -1,3 +1,4 @@
+import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Book, Check, Search, SquarePen, X } from 'lucide-react-native';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -23,10 +24,10 @@ import { ModalSaveButton } from '@/components/ModalSaveButton';
 import { Button } from '@/components/Button';
 import { BookCover } from '@/components/effects/BookCover';
 import { TagsBox } from '@/components/TagsBox';
-import { useLibrary } from '@/hooks/useLibrary';
+import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
+import { useLibraryData } from '@/hooks/useLibrary';
 import { fetchBookByIsbn, normalizeIsbn, type BookMetadata } from '@/lib/books/isbn';
 import type { BookItem } from '@/lib/library/types';
-import { generateAutoTagsAsync } from '@/lib/tags/autoTags';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
@@ -50,7 +51,9 @@ export function NewBookModal({
   const { colors: themeColors } = useAppTheme();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   useLocalization();
-  const { addBookItem, getTags } = useLibrary();
+  const { addBookItem, getTags } = useLibraryData();
+  const { relatedSection, relatedAction, relatedPicker, saveRelatedItems } =
+    useNewRelatedCards(visible);
   const insets = useSafeAreaInsets();
 
   const inputRef = useRef<TextInput>(null);
@@ -64,39 +67,60 @@ export function NewBookModal({
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
   const [book, setBook] = useState<BookMetadata | null>(null);
+  const currentIsbnRef = useRef(isbn);
+  useEffect(() => {
+    currentIsbnRef.current = isbn;
+  }, [isbn]);
+  const bookIsbnRef = useRef('');
   const [coverAspectRatio, setCoverAspectRatio] = useState<number>(2 / 3);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [autoTags, setAutoTags] = useState<string[]>([]);
   const autoTagsRef = useRef<string[]>([]);
+  const searchController = useRef<AbortController | null>(null);
+  useEffect(() => () => searchController.current?.abort(), [visible]);
   const lastSearchedIsbnRef = useRef<string>('');
+
+  const {
+    generate: generateSessionTags,
+    status: tagStatus,
+    rememberRemovedTag,
+    filterRemoved,
+    cancel: cancelTagGeneration,
+  } = useAutoTagSession(visible, saving, JSON.stringify([isbn, note]));
 
   const existingTags = useMemo(
     () => (visible ? getTags().map((t) => t.tag) : []),
     [getTags, visible]
   );
 
-  const updateAutoTags = useCallback((newAutoTags: string[]) => {
-    const prevAutoTags = autoTagsRef.current;
-    const combinedAutoTags = [...prevAutoTags];
-    for (const t of newAutoTags) {
-      if (!combinedAutoTags.includes(t)) {
-        combinedAutoTags.push(t);
-      }
-    }
-    autoTagsRef.current = combinedAutoTags;
-    setAutoTags(combinedAutoTags);
-
-    setTags((prev) => {
-      const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
-      const merged = [...manualTags];
-      for (const t of combinedAutoTags) {
-        if (!merged.includes(t)) {
-          merged.push(t);
+  const updateAutoTags = useCallback(
+    (newAutoTags: string[]) => {
+      newAutoTags = filterRemoved(newAutoTags);
+      if (!newAutoTags.length) return;
+      const prevAutoTags = autoTagsRef.current;
+      const combinedAutoTags = [...prevAutoTags];
+      for (const t of newAutoTags) {
+        if (!combinedAutoTags.includes(t)) {
+          combinedAutoTags.push(t);
         }
       }
-      return merged;
-    });
-  }, []);
+      if (combinedAutoTags.length === prevAutoTags.length) return;
+      autoTagsRef.current = combinedAutoTags;
+      setAutoTags(combinedAutoTags);
+
+      setTags((prev) => {
+        const manualTags = prev.filter((t) => !prevAutoTags.includes(t));
+        const merged = [...manualTags];
+        for (const t of combinedAutoTags) {
+          if (!merged.includes(t)) {
+            merged.push(t);
+          }
+        }
+        return merged;
+      });
+    },
+    [filterRemoved]
+  );
 
   const clearAutoTags = useCallback(() => {
     const tagsToRemove = [...autoTagsRef.current];
@@ -111,43 +135,48 @@ export function NewBookModal({
       if (!clean || clean.length < 9) return;
       if (clean === lastSearchedIsbnRef.current && book) return;
 
+      searchController.current?.abort();
+      const controller = new AbortController();
+      searchController.current = controller;
       lastSearchedIsbnRef.current = clean;
       setLoading(true);
       setErrorMessage(null);
 
       try {
-        const result = await fetchBookByIsbn(clean);
-        if (normalizeIsbn(isbn) !== clean) return;
+        const result = await fetchBookByIsbn(clean, undefined, controller.signal);
+        if (controller.signal.aborted || normalizeIsbn(currentIsbnRef.current) !== clean) return;
+        bookIsbnRef.current = clean;
 
         setBook(result);
         setErrorMessage(null);
-
-        // Generate smart tags from book data
-        const authorText = result.authors.join(' ');
-        const auto = await generateAutoTagsAsync({
-          title: result.title,
-          text: `${authorText}\n${result.description || ''}`,
-          author: result.authors[0],
-          note: note.trim() || undefined,
-          type: 'book',
-          existingTags,
-        });
-
-        updateAutoTags(auto);
       } catch (e) {
-        if (normalizeIsbn(isbn) === clean) {
+        if (!controller.signal.aborted && normalizeIsbn(currentIsbnRef.current) === clean) {
           setBook(null);
           clearAutoTags();
           setErrorMessage(e instanceof Error ? e.message : 'Could not find book for this ISBN.');
         }
       } finally {
-        setLoading(false);
+        if (searchController.current === controller) setLoading(false);
       }
     },
-    [isbn, book, note, existingTags, updateAutoTags, clearAutoTags]
+    [book, clearAutoTags]
   );
 
+  useEffect(() => {
+    if (!visible || saving || !book || normalizeIsbn(isbn) !== bookIsbnRef.current) return;
+    void generateSessionTags({
+      title: book.title,
+      text: `${book.authors.join(' ')}\n${book.description || ''}`,
+      author: book.authors[0],
+      note: note.trim() || undefined,
+      type: 'book',
+      existingTags,
+    }).then(updateAutoTags);
+  }, [visible, saving, book, isbn, note, existingTags, generateSessionTags, updateAutoTags]);
+
   const handleIsbnChange = (newIsbn: string) => {
+    searchController.current?.abort();
+    setLoading(false);
     setIsbn(newIsbn);
     const clean = normalizeIsbn(newIsbn);
     if (!clean) {
@@ -180,6 +209,8 @@ export function NewBookModal({
 
   const handleClose = () => {
     if (saving) return;
+    searchController.current?.abort();
+    cancelTagGeneration();
     setIsbn('');
     setBook(null);
     setCoverAspectRatio(2 / 3);
@@ -206,6 +237,7 @@ export function NewBookModal({
   const handleSave = async () => {
     if (!book || saving) return;
 
+    cancelTagGeneration();
     setSaving(true);
     try {
       const finalTags = [...tags];
@@ -236,6 +268,7 @@ export function NewBookModal({
       );
 
       handleClose();
+      await saveRelatedItems(item);
       onSaved?.(item);
     } catch (e) {
       console.error('Failed to save book:', e);
@@ -274,11 +307,11 @@ export function NewBookModal({
               disabled={!canSave}
               icon={
                 saving ? (
-                  <ActivityIndicator size={20} color={themeColors.foreground} />
+                  <ActivityIndicator size={20} color={themeColors.gray13} />
                 ) : (
                   <Check
                     size={20}
-                    color={canSave ? themeColors.inverse : themeColors.muted}
+                    color={canSave ? themeColors.gray1 : themeColors.gray7}
                     strokeWidth={2}
                   />
                 )
@@ -294,10 +327,10 @@ export function NewBookModal({
             {typePicker && <View style={{ marginBottom: 20 }}>{typePicker}</View>}
             {/* Header */}
             <View className="gap-3 px-8 py-8 pt-0">
-              <Text className="font-sans-semibold text-2xl text-theme-foreground">
+              <Text className="font-sans-semibold text-2xl text-gray13">
                 <LocalizedText>Add a new book</LocalizedText>
               </Text>
-              <Text className="font-sans text-base text-theme-secondary leading-relaxed">
+              <Text className="font-sans text-base text-gray9 leading-relaxed">
                 <LocalizedText>
                   Enter the book&apos;s ISBN (10 or 13 digits) to automatically fetch its details,
                   authors, cover and synopsis.
@@ -306,21 +339,21 @@ export function NewBookModal({
             </View>
 
             {/* ISBN Input Section */}
-            <View className="flex-row items-center gap-3 py-5 px-8 border-t border-b border-theme-raised">
-              <Book size={22} color={themeColors.body} />
+            <View className="flex-row items-center gap-3 py-5 px-8 border-t border-b border-gray4">
+              <Book size={22} color={themeColors.gray10} />
 
               <TextInput
                 ref={inputRef}
                 value={isbn}
                 onChangeText={handleIsbnChange}
                 placeholder={translate('ISBN (e.g. 9780132350884)')}
-                placeholderTextColor={themeColors.muted}
+                placeholderTextColor={themeColors.gray7}
                 autoCapitalize="characters"
                 autoCorrect={false}
                 keyboardType="numbers-and-punctuation"
                 returnKeyType="search"
                 onSubmitEditing={() => handleSearch(isbn)}
-                className="flex-1 font-sans text-xl text-theme-foreground leading-tight"
+                className="flex-1 font-sans text-xl text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
                 clearButtonMode="never"
@@ -343,11 +376,11 @@ export function NewBookModal({
                   <Pressable
                     onPress={handleClearIsbn}
                     hitSlop={8}
-                    className="p-1.5 rounded-full bg-theme-raised items-center justify-center active:opacity-70"
+                    className="p-1.5 rounded-full bg-gray4 items-center justify-center active:opacity-70"
                     accessibilityRole="button"
                     accessibilityLabel={translate('Clear ISBN')}
                   >
-                    <X size={12} color={themeColors.heading} strokeWidth={2} />
+                    <X size={12} color={themeColors.gray11} strokeWidth={2} />
                   </Pressable>
                 </View>
               ) : null}
@@ -355,16 +388,14 @@ export function NewBookModal({
 
             {/* Error Message */}
             {errorMessage && (
-              <View className="mx-8 my-4 p-4 rounded-xl bg-theme-pink/10 border border-rose-800/60">
-                <Text className="font-sans text-sm text-theme-pink leading-relaxed">
-                  {errorMessage}
-                </Text>
+              <View className="mx-8 my-4 p-4 rounded-xl bg-pink1/10 border border-rose-800/60">
+                <Text className="font-sans text-sm text-pink1 leading-relaxed">{errorMessage}</Text>
               </View>
             )}
 
             {/* Book Preview Section */}
             {book && (
-              <View className="px-8 py-5 bg-theme-canvas border-b border-theme-raised">
+              <View className="px-8 py-5 bg-gray2 border-b border-gray4">
                 <View className="flex-row gap-8">
                   <BookCover
                     cover={book.cover}
@@ -377,7 +408,7 @@ export function NewBookModal({
 
                   <View className="flex-1 justify-center gap-2">
                     <Text
-                      className="font-sans-medium text-xl text-theme-foreground leading-snug"
+                      className="font-sans-medium text-xl text-gray13 leading-snug"
                       numberOfLines={3}
                     >
                       {book.title}
@@ -385,7 +416,7 @@ export function NewBookModal({
 
                     {book.authors.length > 0 && (
                       <Text
-                        className="font-sans text-base text-theme-amber leading-tight"
+                        className="font-sans text-base text-amber3 leading-tight"
                         numberOfLines={2}
                       >
                         {book.authors.join(', ')}
@@ -394,18 +425,18 @@ export function NewBookModal({
 
                     <View className="flex-row flex-wrap items-center gap-2 mt-1">
                       {book.publishedDate && (
-                        <Text className="font-sans text-sm text-theme-body">
+                        <Text className="font-sans text-sm text-gray10">
                           {book.publishedDate.split('-')[0]}
                         </Text>
                       )}
                       {book.pageCount && (
-                        <Text className="font-sans text-sm text-theme-secondary">
+                        <Text className="font-sans text-sm text-gray9">
                           <LocalizedText>• </LocalizedText>
                           {book.pageCount} <LocalizedText>pgs</LocalizedText>
                         </Text>
                       )}
                       {book.publisher && (
-                        <Text className="font-sans text-sm text-theme-secondary" numberOfLines={1}>
+                        <Text className="font-sans text-sm text-gray9" numberOfLines={1}>
                           <LocalizedText>• </LocalizedText>
                           {book.publisher}
                         </Text>
@@ -415,10 +446,7 @@ export function NewBookModal({
                 </View>
 
                 {book.description ? (
-                  <Text
-                    className="font-sans text-xs text-theme-secondary leading-relaxed"
-                    numberOfLines={4}
-                  >
+                  <Text className="font-sans text-xs text-gray9 leading-relaxed" numberOfLines={4}>
                     {book.description}
                   </Text>
                 ) : null}
@@ -427,7 +455,8 @@ export function NewBookModal({
 
             {/* Tags section */}
             <TagsBox
-              containerClassName="py-6 px-8 border-b border-theme-raised gap-4"
+              generationStatus={tagStatus}
+              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}
@@ -439,6 +468,7 @@ export function NewBookModal({
                 noteInputRef.current?.focus();
               }}
               onRemoveTag={(removed) => {
+                rememberRemovedTag(removed);
                 autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
               }}
             />
@@ -446,8 +476,8 @@ export function NewBookModal({
             {/* Notes section */}
             <View className="flex-1 py-6 px-8 gap-4">
               <View className="flex-row items-center gap-2">
-                <SquarePen size={14} color={themeColors.heading} strokeWidth={2} />
-                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-theme-heading">
+                <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Note</LocalizedText>
                 </Text>
               </View>
@@ -458,19 +488,23 @@ export function NewBookModal({
                   value={note}
                   onChangeText={setNote}
                   placeholder={translate('Add a personal note about this book...')}
-                  placeholderTextColor={themeColors.muted}
+                  placeholderTextColor={themeColors.gray7}
                   multiline
                   textAlignVertical="top"
-                  className="w-full font-sans text-base text-theme-bright leading-relaxed min-h-[96px]"
+                  className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
                   style={styles.borderlessInput}
                   underlineColorAndroid="transparent"
                 />
               </Pressable>
             </View>
+            {relatedSection}
           </ScrollView>
+          {relatedPicker}
 
           {/* Action buttons at the bottom */}
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay />
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay>
+            {relatedAction}
+          </ActionFooter>
         </View>
       </KeyboardAvoidingView>
     </AddItemModalShell>
@@ -482,7 +516,7 @@ const createStyles = (themeColors: ThemeColors) =>
     container: {
       flex: 1,
       width: '100%',
-      backgroundColor: themeColors.canvas,
+      backgroundColor: themeColors.gray2,
     },
     scrollContent: {
       flexGrow: 1,
