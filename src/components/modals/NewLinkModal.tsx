@@ -476,7 +476,7 @@ export function NewLinkModal({
           {relatedPicker}
 
           {/* Action buttons at the bottom */}
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom}>
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay>
             {relatedAction}
           </ActionFooter>
         </View>
@@ -495,7 +495,7 @@ const createStyles = (themeColors: ThemeColors) =>
     scrollContent: {
       flexGrow: 1,
       paddingTop: 64,
-      paddingBottom: 40,
+      paddingBottom: 160,
     },
     borderlessInput: {
       borderWidth: 0,
