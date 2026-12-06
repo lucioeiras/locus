@@ -69,6 +69,8 @@ type CardDetailContentProps = {
   onSelectTag: (tag: string) => void;
   onSelectFolder: (name: string) => void;
   onSelectType: (type: LibraryItemType, label: string) => void;
+  /** Space covered by the floating status bar/drag handle; content scrolls beneath it. */
+  contentInsetTop?: number;
 };
 
 export function CardDetailContent({
@@ -77,6 +79,7 @@ export function CardDetailContent({
   onSelectTag,
   onSelectFolder,
   onSelectType,
+  contentInsetTop = 0,
 }: CardDetailContentProps) {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
@@ -149,6 +152,7 @@ export function CardDetailContent({
         : '';
   const initialText = 'text' in item && typeof item.text === 'string' ? decodeHTML(item.text) : '';
   const [title, setTitle] = useState(initialTitle);
+  const [isTitleFocused, setIsTitleFocused] = useState(false);
   const [quoteAuthor, setQuoteAuthor] = useState(
     item.type === 'quote' ? decodeHTML(item.author || '') : ''
   );
@@ -189,7 +193,7 @@ export function CardDetailContent({
       if (!scrollViewRef.current || !target) return;
       if (target === 'notes') {
         scrollViewRef.current.scrollTo({
-          y: Math.max(0, section2Y.current + notesY.current - 30),
+          y: Math.max(0, section2Y.current + notesY.current - 30 - contentInsetTop),
           animated: true,
         });
         return;
@@ -198,15 +202,15 @@ export function CardDetailContent({
       if (target === 'top') {
         targetY = 0;
       } else if (target === 'title') {
-        targetY = Math.max(0, section2Y.current - 20);
+        targetY = Math.max(0, section2Y.current - 20 - contentInsetTop);
       } else if (target === 'transcript') {
-        targetY = Math.max(0, section2Y.current + transcriptY.current - 30);
+        targetY = Math.max(0, section2Y.current + transcriptY.current - 30 - contentInsetTop);
       } else if (target === 'tags') {
-        targetY = Math.max(0, section2Y.current + tagsY.current - 30);
+        targetY = Math.max(0, section2Y.current + tagsY.current - 30 - contentInsetTop);
       }
       scrollViewRef.current.scrollTo({ y: targetY, animated: true });
     },
-    []
+    [contentInsetTop]
   );
 
   const scrollToTopSection = () => {
@@ -679,14 +683,17 @@ export function CardDetailContent({
     <View className="flex-1 w-full">
       {/* Action Feedback Toast */}
       {actionFeedback && (
-        <View className="absolute top-2 self-center z-50 bg-gray4/90 border border-gray5 px-4 py-2 rounded-full shadow-lg">
+        <View
+          style={{ top: contentInsetTop + 8 }}
+          className="absolute self-center z-50 bg-gray4/90 border border-gray5 px-4 py-2 rounded-full shadow-lg"
+        >
           <Text className="font-sans-medium text-xs text-gray13">{actionFeedback}</Text>
         </View>
       )}
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? Math.max(insets.top, 12) + 24 : 0}
+        keyboardVerticalOffset={0}
         className="flex-1 w-full"
       >
         <ScrollView
@@ -707,6 +714,7 @@ export function CardDetailContent({
           className="flex-1 w-full"
           contentContainerStyle={{
             flexGrow: 1,
+            paddingTop: contentInsetTop,
           }}
         >
           <CardPreview
@@ -785,10 +793,14 @@ export function CardDetailContent({
                 value={title}
                 onChangeText={setTitle}
                 onFocus={() => {
+                  setIsTitleFocused(true);
                   scrollToTitle();
                   if (isEditingTags) setIsEditingTags(false);
                 }}
-                onBlur={handleSaveTitle}
+                onBlur={() => {
+                  setIsTitleFocused(false);
+                  void handleSaveTitle();
+                }}
                 multiline
                 scrollEnabled={false}
                 submitBehavior="submit"
@@ -798,9 +810,11 @@ export function CardDetailContent({
                     ? transcriptInputRef.current?.focus()
                     : tagInputRef.current?.focus()
                 }
-                placeholder={translate('Add a title here...')}
+                // Hidden while focused so the centered caret doesn't sit on top of it
+                placeholder={isTitleFocused ? '' : translate('Add a title here...')}
                 placeholderTextColor={themeColors.gray7}
-                className="w-full font-sans-bold text-3xl text-gray13 text-center leading-tight"
+                // RN can't style the placeholder alone, so an empty title uses the regular weight
+                className={`w-full ${title ? 'font-sans-bold' : 'font-sans'} text-3xl text-gray13 text-center leading-tight`}
                 style={{ borderWidth: 0, backgroundColor: 'transparent', textAlign: 'center' }}
                 underlineColorAndroid="transparent"
               />
@@ -863,8 +877,13 @@ export function CardDetailContent({
             )}
 
             {item.type === 'quote' && (
-              <View className="flex-row items-center gap-4 py-5 px-6">
-                <User size={20} color={themeColors.gray11} />
+              <View className="py-6 px-6 gap-2">
+                <View className="flex-row items-center gap-2">
+                  <User size={14} color={themeColors.gray11} strokeWidth={2} />
+                  <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
+                    <LocalizedText>Author</LocalizedText>
+                  </Text>
+                </View>
 
                 <TextInput
                   value={quoteAuthor}
@@ -872,9 +891,14 @@ export function CardDetailContent({
                   onBlur={handleSaveQuoteAuthor}
                   placeholder={translate('Add an author...')}
                   placeholderTextColor={themeColors.gray7}
-                  className="flex-1 font-sans text-xl text-gray12 leading-tight"
+                  multiline
+                  scrollEnabled={false}
+                  submitBehavior="blurAndSubmit"
+                  textAlignVertical="top"
+                  className="w-full font-sans text-2xl text-gray12 leading-snug"
                   style={{ borderWidth: 0, backgroundColor: 'transparent' }}
                   underlineColorAndroid="transparent"
+                  accessibilityLabel={translate('Author')}
                 />
               </View>
             )}

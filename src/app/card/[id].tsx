@@ -179,16 +179,16 @@ export default function CardDetailScreen() {
         style={[
           styles.animatedContainer,
           {
-            paddingTop: Math.max(insets.top, 12),
             transform: [{ translateY }],
           },
         ]}
       >
-        {/* Swipe Down Drag Handle Area */}
+        {/* Swipe Down Drag Handle Area, floating so content scrolls up to the screen edge */}
         <Pressable
           onPress={() => Keyboard.dismiss()}
           {...panResponder.panHandlers}
-          className="w-full items-center py-2"
+          className="absolute left-0 right-0 z-20 w-full items-center py-2"
+          style={{ top: Math.max(insets.top, 12) }}
         >
           <View className="w-12 h-1.5 rounded-full bg-gray7/70 active:bg-gray10" />
         </Pressable>
@@ -200,11 +200,15 @@ export default function CardDetailScreen() {
           onSelectTag={handleSelectTag}
           onSelectFolder={handleSelectFolder}
           onSelectType={handleSelectType}
+          contentInsetTop={Math.max(insets.top, 12) + DRAG_HANDLE_HEIGHT}
         />
       </Animated.View>
     </View>
   );
 }
+
+// py-2 (8 + 8) around the 6px handle bar
+const DRAG_HANDLE_HEIGHT = 22;
 
 const styles = StyleSheet.create({
   animatedContainer: {
