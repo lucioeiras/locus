@@ -19,9 +19,16 @@ const mockTagSession = {
   cancel: jest.fn(),
 };
 
+// The related cards picker in add forms reads library state and search.
+const mockRelatedCardsLibrary = {
+  state: { status: 'loading' as const },
+  searchItems: () => [],
+  setRelatedItems: () => Promise.resolve(),
+};
 jest.mock('@/hooks/useLibrary', () => {
   const hooks = {
     useLibrary: () => ({
+      ...mockRelatedCardsLibrary,
       addMovieItem: mockSaveMovie,
       addTvShowItem: mockSaveShow,
       getTags: mockGetTags,
@@ -232,11 +239,17 @@ describe.each([
     const view = await render(<Modal visible embedded onClose={jest.fn()} />);
     await fireEvent.changeText(view.getByLabelText(input), 'query');
     await debounce();
-    await fireEvent.press(view.getByText('Search result'));
+    // fireEvent resolves with the press handler's result, which waits for the pending details,
+    // so let only its act() scope finish before closing the form.
+    let selecting!: Promise<unknown>;
+    await act(async () => {
+      selecting = fireEvent.press(view.getByText('Search result'));
+    });
     await fireEvent.press(view.getByLabelText('Close'));
     await act(async () => {
       pending.resolve(details);
     });
+    await selecting;
     expect(view.queryByText('Selected title')).toBeNull();
     expect(view.getByLabelText(action).props.accessibilityState.disabled).toBe(true);
   });

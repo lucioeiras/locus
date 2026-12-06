@@ -266,6 +266,15 @@ it('discards results for cards edited while inference was in progress', async ()
   expect(await reviewCards(test.options)).toMatchObject({ skipped: 1, updated: 0 });
   expect(test.update).not.toHaveBeenCalled();
 });
+async function waitForRequest() {
+  for (
+    let tick = 0;
+    tick < 20 && !jest.mocked(generateAutoTagsAsync).mock.calls.length;
+    tick += 1
+  ) {
+    await Promise.resolve();
+  }
+}
 it('cancels without writing a late response or starting the next card', async () => {
   let finish!: (tags: string[]) => void;
   jest.mocked(generateAutoTagsAsync).mockReturnValueOnce(
@@ -275,6 +284,8 @@ it('cancels without writing a late response or starting the next card', async ()
   );
   const test = setup([card(), card('second')]);
   const pending = reviewCards(test.options);
+  // The rate limiter resolves before the request starts, so wait for the first card's request.
+  await waitForRequest();
   expect(generateAutoTagsAsync).toHaveBeenCalledTimes(1);
   test.controller.abort();
   finish(['late']);
