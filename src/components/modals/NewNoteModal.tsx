@@ -539,7 +539,7 @@ export function NewNoteModal({
                 </View>
 
                 {/* Title Section */}
-                <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+                <View className="flex-row items-center gap-4 py-5 px-8">
                   <Type size={20} color={themeColors.gray10} />
 
                   <TextInput
@@ -560,7 +560,7 @@ export function NewNoteModal({
                 </View>
 
                 {isQuote && (
-                  <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+                  <View className="flex-row items-center gap-4 py-5 px-8">
                     <User size={20} color={themeColors.gray10} />
                     <TextInput
                       ref={authorInputRef}
@@ -580,7 +580,7 @@ export function NewNoteModal({
                 {/* Tags Section */}
                 <TagsBox
                   generationStatus={tagStatus}
-                  containerClassName="py-6 px-8 border-b border-gray4 gap-4"
+                  containerClassName="py-6 px-8 gap-4"
                   tags={tags}
                   autoTags={autoTags}
                   onTagsChange={setTags}
@@ -600,21 +600,21 @@ export function NewNoteModal({
                     pendingMusic={lyricsSong}
                     onChange={() => setIsLyricsPickerOpen(true)}
                     onRemove={() => setLyricsSong(null)}
-                    containerClassName="px-8 py-6 border-b border-gray4"
+                    containerClassName="px-8 py-6"
                   />
                 ) : linkedItem && isLinkableItem(linkedItem) ? (
                   <SourcePreview
                     item={linkedItem}
                     onChange={() => setIsLinkPickerOpen(true)}
                     onRemove={() => setLinkedItemId(undefined)}
-                    containerClassName="px-8 py-6 border-b border-gray4"
+                    containerClassName="px-8 py-6"
                   />
                 ) : (
                   <Pressable
                     onPress={() => setIsLinkPickerOpen(true)}
                     accessibilityRole="button"
                     accessibilityLabel={translate('Add source')}
-                    className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4"
+                    className="flex-row items-center gap-4 py-5 px-8"
                   >
                     <Bookmark size={20} color={themeColors.gray13} />
                     <Text className="font-sans-semibold text-lg text-gray13">

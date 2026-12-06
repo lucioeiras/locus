@@ -363,7 +363,7 @@ export function NewMusicModal({
 
             {/* Selected music banner or search input */}
             {selectedMusic ? (
-              <View className="px-8 py-6 border-t border-b border-gray4 flex-row items-center gap-6">
+              <View className="px-8 py-6 flex-row items-center gap-6">
                 <ExpoImage
                   source={{ uri: selectedMusic.cover }}
                   className="w-24 h-24 rounded-lg bg-gray4"
@@ -401,7 +401,7 @@ export function NewMusicModal({
                 </Pressable>
               </View>
             ) : (
-              <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+              <View className="flex-row items-center gap-4 py-5 px-8">
                 <Search size={20} color={themeColors.gray10} />
 
                 <TextInput
@@ -454,7 +454,7 @@ export function NewMusicModal({
                   <Pressable
                     key={`${item.kind}-${item.id}`}
                     onPress={() => handleSelectMusic(item)}
-                    className="flex-row items-center gap-5 px-8 py-5 border-b border-gray3 active:bg-gray3"
+                    className="flex-row items-center gap-5 px-8 py-5 active:bg-gray3"
                     accessibilityRole="button"
                     accessibilityLabel={translate('%{kind}: %{title}, %{artist}', {
                       kind: translate(item.kind === 'album' ? 'Album' : 'Song'),
@@ -521,7 +521,7 @@ export function NewMusicModal({
                 {/* Tags section */}
                 <TagsBox
                   generationStatus={tagStatus}
-                  containerClassName="py-6 px-8 border-b border-gray4 gap-4"
+                  containerClassName="py-6 px-8 gap-4"
                   tags={tags}
                   autoTags={autoTags}
                   onTagsChange={setTags}

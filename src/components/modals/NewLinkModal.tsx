@@ -368,7 +368,7 @@ export function NewLinkModal({
             </View>
 
             {/* Link Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+            <View className="flex-row items-center gap-4 py-5 px-8">
               <LinkIcon size={20} color={themeColors.gray10} />
 
               <TextInput
@@ -404,7 +404,7 @@ export function NewLinkModal({
             </View>
 
             {/* Title Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+            <View className="flex-row items-center gap-4 py-5 px-8">
               <Type size={20} color={themeColors.gray10} />
               <TextInput
                 ref={titleInputRef}
@@ -425,7 +425,7 @@ export function NewLinkModal({
             {/* Tags section */}
             <TagsBox
               generationStatus={tagStatus}
-              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
+              containerClassName="py-6 px-8 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}

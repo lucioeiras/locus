@@ -170,7 +170,7 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
         className="flex-1 bg-gray2"
         style={{ paddingTop: Math.max(insets.top, 16) }}
       >
-        <View className="flex-row items-center px-6 py-5 border-b border-gray4">
+        <View className="flex-row items-center px-6 py-5">
           <Pressable
             onPress={
               song
@@ -210,7 +210,7 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
 
         {song ? (
           <>
-            <View className="flex-row items-center gap-4 px-8 py-5 border-b border-gray4">
+            <View className="flex-row items-center gap-4 px-8 py-5">
               {song.cover ? (
                 <ExpoImage
                   source={{ uri: song.cover }}
@@ -295,7 +295,7 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                 </LocalizedText>
               </Text>
             </View>
-            <View className="flex-row items-center gap-4 px-8 py-5 border-t border-b border-gray4">
+            <View className="flex-row items-center gap-4 px-8 py-5">
               <Search size={20} color={themeColors.gray10} />
               <TextInput
                 ref={searchInputRef}
@@ -312,7 +312,7 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
             </View>
 
             {notice ? (
-              <View className="py-5 px-8 border-b border-gray4 flex-row items-center gap-3">
+              <View className="py-5 px-8 flex-row items-center gap-3">
                 <TriangleAlert size={14} color={themeColors.gray11} />
                 <Text className="font-sans text-sm text-gray11">{notice}</Text>
               </View>
@@ -328,7 +328,7 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                   key={result.id}
                   onPress={() => handleChooseSong(result)}
                   disabled={loadingLyrics}
-                  className="flex-row items-center gap-4 px-8 py-4 border-b border-gray3 active:bg-gray3"
+                  className="flex-row items-center gap-4 px-8 py-4 active:bg-gray3"
                   accessibilityRole="button"
                   accessibilityLabel={`${result.title}, ${result.artist}`}
                 >

@@ -78,7 +78,7 @@ export function RelatedCardsPicker({
             <LocalizedText>Select related cards</LocalizedText>
           </Text>
         </View>
-        <View className="flex-row items-center gap-4 border-t border-b border-gray4 px-6 mb-4 py-5">
+        <View className="flex-row items-center gap-4 px-6 mb-4 py-5">
           <Search size={20} color={themeColors.gray11} />
           <TextInput
             value={query}

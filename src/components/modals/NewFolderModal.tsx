@@ -110,7 +110,7 @@ export function NewFolderModal({ visible, onClose, onCreate }: NewFolderModalPro
               </Text>
             </View>
 
-            <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+            <View className="flex-row items-center gap-4 py-5 px-8">
               <Folder size={20} color={themeColors.gray10} />
               <TextInput
                 autoFocus

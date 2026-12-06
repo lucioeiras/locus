@@ -386,7 +386,7 @@ export function NewGameModal({
 
             {/* Selected Game Banner or Search Input */}
             {selectedGame ? (
-              <View className="px-8 py-6 border-t border-b border-gray4 flex-row items-center gap-6">
+              <View className="px-8 py-6 flex-row items-center gap-6">
                 <View className="w-24 h-16 rounded-lg bg-gray4 overflow-hidden items-center justify-center">
                   {selectedGame.background_image ? (
                     <ExpoImage
@@ -422,7 +422,7 @@ export function NewGameModal({
                 </Pressable>
               </View>
             ) : (
-              <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+              <View className="flex-row items-center gap-4 py-5 px-8">
                 <Search size={20} color={themeColors.gray10} />
 
                 <TextInput
@@ -478,7 +478,7 @@ export function NewGameModal({
                     <Pressable
                       key={item.id}
                       onPress={() => handleSelectGame(item)}
-                      className="flex-row items-center gap-5 px-8 py-5 border-b border-gray4 active:bg-gray3"
+                      className="flex-row items-center gap-5 px-8 py-5 active:bg-gray3"
                     >
                       <View className="w-24 h-16 rounded-md bg-gray4 overflow-hidden items-center justify-center">
                         {item.background_image ? (
@@ -526,7 +526,7 @@ export function NewGameModal({
               <View>
                 <TagsBox
                   generationStatus={tagStatus}
-                  containerClassName="py-6 px-8 border-b border-gray4 gap-4"
+                  containerClassName="py-6 px-8 gap-4"
                   tags={tags}
                   autoTags={autoTags}
                   onTagsChange={setTags}

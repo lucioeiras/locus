@@ -222,7 +222,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <View className="flex-row px-8 py-8 pt-0 gap-6 items-center max-h-48 border-b border-gray4">
+            <View className="flex-row px-8 py-8 pt-0 gap-6 items-center max-h-48">
               <Pressable
                 onPress={() => (playerStatus.playing ? player.pause() : player.play())}
                 accessibilityRole="button"
@@ -246,7 +246,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
               </View>
             </View>
 
-            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+            <View className="flex-row items-center gap-4 py-5 px-8">
               <Type size={20} color={themeColors.gray10} />
               <TextInput
                 ref={titleInputRef}
@@ -264,7 +264,7 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
 
             <TagsBox
               generationStatus={tagStatus}
-              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
+              containerClassName="py-6 px-8 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}

@@ -334,7 +334,7 @@ export function NewVideoModal({
             showsVerticalScrollIndicator={false}
           >
             {/* Header */}
-            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48 border-b border-gray4">
+            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48">
               {videoAsset && (
                 <View className="self-center overflow-hidden bg-gray3 border border-gray4">
                   <VideoAssetPreview uri={videoAsset.uri} />
@@ -353,7 +353,7 @@ export function NewVideoModal({
             </View>
 
             {/* Title Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+            <View className="flex-row items-center gap-4 py-5 px-8">
               <Type size={20} color={themeColors.gray10} />
 
               <TextInput
@@ -375,7 +375,7 @@ export function NewVideoModal({
             {/* Tags section */}
             <TagsBox
               generationStatus={tagStatus}
-              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
+              containerClassName="py-6 px-8 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}

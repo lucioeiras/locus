@@ -286,7 +286,7 @@ export function NewPdfModal({
             showsVerticalScrollIndicator={false}
           >
             {/* Header */}
-            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48 border-b border-gray4">
+            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48">
               <View className="w-20 h-24 bg-gray13 border border-gray4 rounded-sm shadow-md overflow-hidden items-center justify-center">
                 {pdfAsset?.uri ? (
                   <PdfPreview uri={pdfAsset.uri} />
@@ -306,7 +306,7 @@ export function NewPdfModal({
             </View>
 
             {/* Title Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+            <View className="flex-row items-center gap-4 py-5 px-8">
               <Type size={20} color={themeColors.gray10} />
 
               <TextInput
@@ -328,7 +328,7 @@ export function NewPdfModal({
             {/* Tags section */}
             <TagsBox
               generationStatus={tagStatus}
-              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
+              containerClassName="py-6 px-8 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}

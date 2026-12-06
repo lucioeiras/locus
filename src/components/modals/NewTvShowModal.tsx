@@ -371,7 +371,7 @@ export function NewTvShowModal({
             </View>
 
             {selectedShow ? (
-              <View className="px-8 py-6 border-t border-b border-gray4 flex-row items-center gap-6">
+              <View className="px-8 py-6 flex-row items-center gap-6">
                 <View className="w-16 h-24 rounded-lg bg-gray4 overflow-hidden items-center justify-center">
                   {selectedShow.poster_path ? (
                     <ExpoImage
@@ -407,7 +407,7 @@ export function NewTvShowModal({
                 </Pressable>
               </View>
             ) : (
-              <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+              <View className="flex-row items-center gap-4 py-5 px-8">
                 <Search size={20} color={themeColors.gray10} />
                 <TextInput
                   ref={searchInputRef}
@@ -467,7 +467,7 @@ export function NewTvShowModal({
                     <Pressable
                       key={result.id}
                       onPress={() => handleSelectShow(result)}
-                      className="flex-row items-center gap-5 px-8 py-5 border-b border-gray3 active:bg-gray3"
+                      className="flex-row items-center gap-5 px-8 py-5 active:bg-gray3"
                       accessibilityRole="button"
                     >
                       <View className="w-12 h-16 rounded-md bg-gray4 overflow-hidden items-center justify-center">
@@ -517,7 +517,7 @@ export function NewTvShowModal({
               <View>
                 <TagsBox
                   generationStatus={tagStatus}
-                  containerClassName="py-6 px-8 border-b border-gray4 gap-4"
+                  containerClassName="py-6 px-8 gap-4"
                   tags={tags}
                   autoTags={autoTags}
                   onTagsChange={setTags}

@@ -339,7 +339,7 @@ export function NewBookModal({
             </View>
 
             {/* ISBN Input Section */}
-            <View className="flex-row items-center gap-3 py-5 px-8 border-t border-b border-gray4">
+            <View className="flex-row items-center gap-3 py-5 px-8">
               <Book size={22} color={themeColors.gray10} />
 
               <TextInput
@@ -395,7 +395,7 @@ export function NewBookModal({
 
             {/* Book Preview Section */}
             {book && (
-              <View className="px-8 py-5 bg-gray2 border-b border-gray4">
+              <View className="px-8 py-5 bg-gray2">
                 <View className="flex-row gap-8">
                   <BookCover
                     cover={book.cover}
@@ -456,7 +456,7 @@ export function NewBookModal({
             {/* Tags section */}
             <TagsBox
               generationStatus={tagStatus}
-              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
+              containerClassName="py-6 px-8 gap-4"
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}
