@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionFooter } from '@/components/ActionFooter';
 import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
+import { ModalHeaderTitle } from '@/components/ModalHeaderTitle';
 import { Button } from '@/components/Button';
 import { PdfPreview } from '@/components/PdfPreview';
 import { TagsBox } from '@/components/TagsBox';
@@ -279,6 +280,9 @@ export function NewPdfModal({
               }
             />
           </ModalSaveButton>
+          <ModalHeaderTitle>
+            <LocalizedText>Add a new PDF</LocalizedText>
+          </ModalHeaderTitle>
           <ScrollView
             className="flex-1 w-full"
             contentContainerStyle={styles.scrollContent}
@@ -296,9 +300,6 @@ export function NewPdfModal({
               </View>
 
               <View className="flex-1 gap-2">
-                <Text className="font-sans-semibold text-2xl text-gray13">
-                  <LocalizedText>Add a new PDF</LocalizedText>
-                </Text>
                 <Text className="font-sans text-base text-gray9 leading-relaxed" numberOfLines={2}>
                   {pdfAsset?.fileName || translate('PDF Document')}
                 </Text>
@@ -392,7 +393,7 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 56,
+      paddingTop: 68,
       paddingBottom: 40,
     },
     borderlessInput: {

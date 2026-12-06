@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionFooter } from '@/components/ActionFooter';
 import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
+import { ModalHeaderTitle } from '@/components/ModalHeaderTitle';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
 import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
@@ -216,6 +217,9 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
               }
             />
           </ModalSaveButton>
+          <ModalHeaderTitle>
+            <LocalizedText>Add a recording</LocalizedText>
+          </ModalHeaderTitle>
           <ScrollView
             className="flex-1 w-full"
             contentContainerStyle={styles.scrollContent}
@@ -237,9 +241,6 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
                 </Text>
               </Pressable>
               <View className="flex-1 gap-3">
-                <Text className="font-sans-semibold text-2xl text-gray13">
-                  <LocalizedText>Add a recording</LocalizedText>
-                </Text>
                 <Text className="font-sans text-base text-gray9 leading-relaxed">
                   <LocalizedText>Add a title, tags and note to this audio.</LocalizedText>
                 </Text>
@@ -323,7 +324,7 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 56,
+      paddingTop: 68,
       paddingBottom: 40,
     },
     borderlessInput: {

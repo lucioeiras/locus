@@ -23,6 +23,7 @@ import { AddItemModalShell } from '@/components/modals/AddItemModalShell';
 import { ActionFooter } from '@/components/ActionFooter';
 import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
+import { ModalHeaderTitle } from '@/components/ModalHeaderTitle';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
 import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
@@ -396,6 +397,9 @@ export function NewMovieModal({
               }
             />
           </ModalSaveButton>
+          <ModalHeaderTitle embedded={embedded}>
+            <LocalizedText>Add movie</LocalizedText>
+          </ModalHeaderTitle>
           <ScrollView
             className="flex-1 w-full"
             contentContainerStyle={styles.scrollContent}
@@ -405,9 +409,6 @@ export function NewMovieModal({
             {typePicker && <View style={{ marginBottom: 20 }}>{typePicker}</View>}
             {/* Header */}
             <View className="gap-3 px-8 py-8 pt-0">
-              <Text className="font-sans-semibold text-2xl text-gray13">
-                <LocalizedText>Add movie</LocalizedText>
-              </Text>
               <Text className="font-sans text-base text-gray9 leading-relaxed">
                 <LocalizedText>
                   Search movies from The Movie Database (TMDB) to add to your library.
@@ -635,7 +636,7 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 56,
+      paddingTop: 68,
       paddingBottom: 120,
     },
     borderlessInput: {

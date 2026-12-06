@@ -1,4 +1,5 @@
 import { Button } from '@/components/Button';
+import { SCREEN_HEADER_OFFSET } from '@/components/ScreenHeader';
 import { translate } from '@/lib/i18n';
 import { X } from 'lucide-react-native';
 import { View } from 'react-native';
@@ -16,7 +17,14 @@ export function ModalCloseButton({
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={{ position: 'absolute', top: embedded ? 0 : insets.top, left: 28, zIndex: 30 }}>
+    <View
+      style={{
+        position: 'absolute',
+        top: (embedded ? 0 : insets.top) + SCREEN_HEADER_OFFSET,
+        left: 20,
+        zIndex: 30,
+      }}
+    >
       <Button
         size="small"
         accessibilityLabel={translate('Close')}

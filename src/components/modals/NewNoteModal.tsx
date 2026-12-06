@@ -40,6 +40,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionFooter } from '@/components/ActionFooter';
 import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
+import { ModalHeaderTitle } from '@/components/ModalHeaderTitle';
 import { Button } from '@/components/Button';
 import { MusicLyricsPicker } from '@/components/modals/MusicLyricsPicker';
 import { NoteRichTextInput } from '@/components/modals/NoteRichTextInput';
@@ -463,7 +464,7 @@ export function NewNoteModal({
             <Text
               accessibilityLiveRegion="polite"
               className="absolute left-24 right-24 text-center font-sans text-sm text-gray9"
-              style={{ top: insets.top + 12 }}
+              style={{ top: insets.top + 20, zIndex: 31 }}
             >
               {shareProgress}
             </Text>
@@ -488,6 +489,11 @@ export function NewNoteModal({
               }
             />
           </ModalSaveButton>
+          {view === 'info' && (
+            <ModalHeaderTitle>
+              {shareProgress ? null : isQuote ? 'Quote info' : 'Note info'}
+            </ModalHeaderTitle>
+          )}
           {/* Keep the WebView measured while the information pane covers it. */}
           <View style={{ flex: 1 }}>
             <View
@@ -528,9 +534,6 @@ export function NewNoteModal({
               >
                 {/* Header */}
                 <View className="gap-3 px-8 py-8">
-                  <Text className="font-sans-semibold text-2xl text-gray13">
-                    {isQuote ? 'Quote info' : 'Note info'}
-                  </Text>
                   <Text className="font-sans text-base text-gray9 leading-relaxed">
                     {isQuote
                       ? 'Add an author, title and tags to organize this quote on your board.'
@@ -765,7 +768,7 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 56,
+      paddingTop: 68,
       paddingBottom: 128,
     },
     borderlessInput: {

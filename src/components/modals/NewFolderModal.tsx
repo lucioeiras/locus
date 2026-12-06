@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionFooter } from '@/components/ActionFooter';
 import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
+import { ModalHeaderTitle } from '@/components/ModalHeaderTitle';
 import { Button } from '@/components/Button';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
@@ -93,6 +94,9 @@ export function NewFolderModal({ visible, onClose, onCreate }: NewFolderModalPro
               }
             />
           </ModalSaveButton>
+          <ModalHeaderTitle>
+            <LocalizedText>Create a new folder</LocalizedText>
+          </ModalHeaderTitle>
           <ScrollView
             className="flex-1 w-full"
             contentContainerStyle={styles.scrollContent}
@@ -100,9 +104,6 @@ export function NewFolderModal({ visible, onClose, onCreate }: NewFolderModalPro
             showsVerticalScrollIndicator={false}
           >
             <View className="gap-3 px-8 py-8 pt-0">
-              <Text className="font-sans-semibold text-2xl text-gray13">
-                <LocalizedText>Create a new folder</LocalizedText>
-              </Text>
               <Text className="font-sans text-base text-gray9 leading-relaxed">
                 <LocalizedText>
                   Add the folder name as a tag to any card to place it here.
@@ -156,7 +157,7 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 56,
+      paddingTop: 68,
       paddingBottom: 40,
     },
     borderlessInput: {

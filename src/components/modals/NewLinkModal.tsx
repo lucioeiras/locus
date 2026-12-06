@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionFooter } from '@/components/ActionFooter';
 import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
+import { ModalHeaderTitle } from '@/components/ModalHeaderTitle';
 import { Button } from '@/components/Button';
 import { TagsBox } from '@/components/TagsBox';
 import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
@@ -323,7 +324,7 @@ export function NewLinkModal({
             <Text
               accessibilityLiveRegion="polite"
               className="absolute left-24 right-24 text-center font-sans text-sm text-gray9"
-              style={{ top: insets.top + 12 }}
+              style={{ top: insets.top + 20, zIndex: 31 }}
             >
               {shareProgress}
             </Text>
@@ -348,6 +349,9 @@ export function NewLinkModal({
               }
             />
           </ModalSaveButton>
+          <ModalHeaderTitle>
+            {shareProgress ? null : <LocalizedText>Add a new link</LocalizedText>}
+          </ModalHeaderTitle>
           <ScrollView
             className="flex-1 w-full"
             contentContainerStyle={styles.scrollContent}
@@ -356,9 +360,6 @@ export function NewLinkModal({
           >
             {/* Header */}
             <View className="gap-3 px-8 py-8 pt-0">
-              <Text className="font-sans-semibold text-2xl text-gray13">
-                <LocalizedText>Add a new link</LocalizedText>
-              </Text>
               <Text className="font-sans text-base text-gray9 leading-relaxed">
                 <LocalizedText>
                   You can add any link, but YouTube videos, Tweets, Reddit posts, and articles have
@@ -489,7 +490,7 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 56,
+      paddingTop: 68,
       paddingBottom: 40,
     },
     borderlessInput: {

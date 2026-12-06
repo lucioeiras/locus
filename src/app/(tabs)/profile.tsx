@@ -8,14 +8,18 @@ import { getLibraryActivity } from '@/lib/library/activity';
 import { useAppTheme } from '@/lib/theme';
 import { router } from 'expo-router';
 import { Settings } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BlurTargetView } from 'expo-blur';
+import { ScreenHeader, SCREEN_HEADER_HEIGHT } from '@/components/ScreenHeader';
 
 export default function ProfileScreen() {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
-  const { state, source, currentFolderName, refresh } = useLibraryData();
+  const { state, source, refresh } = useLibraryData();
+  const insets = useSafeAreaInsets();
+  const blurTargetRef = useRef<View>(null);
   const { setSearchQuery, clearSearchTag } = useLibrarySearchActions();
   const currentYear = new Date().getFullYear();
   const [month, setMonth] = useState(() => new Date(currentYear, new Date().getMonth(), 1));
@@ -36,24 +40,12 @@ export default function ProfileScreen() {
   };
   return (
     <View className="flex-1 bg-gray2">
-      <SafeAreaView className="flex-1" edges={['top', 'left', 'right']}>
-        <ScrollView contentContainerClassName="pt-5 pb-40" showsVerticalScrollIndicator={false}>
-          <View className="flex-row items-center justify-between gap-4 px-8 pb-8">
-            <View className="flex-1 flex-row gap-3 items-center">
-              <Text className="font-sans-semibold text-2xl text-gray13">
-                <LocalizedText>Profile</LocalizedText>
-              </Text>
-              <Text className="font-sans text-base text-gray9 leading-tight">
-                {currentFolderName}
-              </Text>
-            </View>
-            <Button
-              accessibilityLabel={translate('Settings')}
-              size="small"
-              icon={<Settings size={20} color={themeColors.gray13} />}
-              onPress={() => router.push('/settings')}
-            />
-          </View>
+      <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
+        <ScrollView
+          contentContainerClassName="pb-40"
+          contentContainerStyle={{ paddingTop: insets.top + SCREEN_HEADER_HEIGHT + 8 }}
+          showsVerticalScrollIndicator={false}
+        >
           {state.status === 'loading' && (
             <ActivityIndicator
               accessibilityLabel={translate('Loading profile')}
@@ -106,7 +98,20 @@ export default function ProfileScreen() {
             </>
           )}
         </ScrollView>
-      </SafeAreaView>
+      </BlurTargetView>
+      <ScreenHeader
+        top={insets.top}
+        blurTarget={blurTargetRef}
+        title={translate('Profile')}
+        right={
+          <Button
+            accessibilityLabel={translate('Settings')}
+            size="small"
+            icon={<Settings size={20} color={themeColors.gray13} />}
+            onPress={() => router.push('/settings')}
+          />
+        }
+      />
     </View>
   );
 }

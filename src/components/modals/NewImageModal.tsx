@@ -24,6 +24,7 @@ import { ActionFooter } from '@/components/ActionFooter';
 import { Button } from '@/components/Button';
 import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
+import { ModalHeaderTitle } from '@/components/ModalHeaderTitle';
 import { TagsBox } from '@/components/TagsBox';
 import { useNewRelatedCards } from '@/components/modals/useNewRelatedCards';
 
@@ -399,6 +400,9 @@ export function NewImageModal({
               }
             />
           </ModalSaveButton>
+          <ModalHeaderTitle>
+            <LocalizedText>Add a new image</LocalizedText>
+          </ModalHeaderTitle>
           <ScrollView
             className="flex-1 w-full"
             contentContainerStyle={styles.scrollContent}
@@ -440,9 +444,6 @@ export function NewImageModal({
                 </Pressable>
               )}
               <View className="flex-1 gap-3">
-                <Text className="font-sans-semibold text-2xl text-gray13">
-                  <LocalizedText>Add a new image</LocalizedText>
-                </Text>
                 <Text className="font-sans text-base text-gray9 leading-relaxed">
                   <LocalizedText>
                     Save images from your gallery to your board with tags and notes.
@@ -580,7 +581,7 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 56,
+      paddingTop: 68,
       paddingBottom: 160,
     },
     borderlessInput: {
