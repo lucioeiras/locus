@@ -730,7 +730,7 @@ export function CardDetailContent({
             onLayout={(e) => {
               section2Y.current = e.nativeEvent.layout.y;
             }}
-            className="w-full flex-1 bg-gray2"
+            className="w-full flex-1 bg-gray2 border-t border-gray4"
             style={{ paddingBottom: Math.max(insets.bottom, 12) + 48 }}
           >
             <Pressable
