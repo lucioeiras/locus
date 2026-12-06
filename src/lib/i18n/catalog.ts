@@ -358,6 +358,7 @@ const portugueseCatalog = {
   'Dismiss reading appearance settings': 'Fechar opções de aparência ao tocar fora',
   'Article image': 'Imagem do artigo',
   'Close reader': 'Fechar leitura',
+  'Back to card': 'Voltar ao cartão',
   'Extracting article…': 'Extraindo artigo…',
   'Could not extract this article. Check your connection and try again.':
     'Não foi possível extrair este artigo. Verifique sua conexão e tente novamente.',

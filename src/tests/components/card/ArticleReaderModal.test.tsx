@@ -11,8 +11,10 @@ import { parseArticleMarkdown, serializeArticleMarkdown } from '@/lib/library/ar
 import type { ArticleItem, ArticleReadingBlock } from '@/lib/library/types';
 import { Platform } from 'react-native';
 import ArticleReaderContent from '@/components/card/ArticleReaderContent.dom';
+import { ProgressiveBlur } from '@/components/effects/ProgressiveBlur';
 
 jest.mock('@/components/card/ArticleReaderContent.dom', () => jest.fn(() => null));
+jest.mock('@/components/effects/ProgressiveBlur', () => ({ ProgressiveBlur: jest.fn(() => null) }));
 jest.mock('@/components/Button', () => ({
   Button: jest.fn((props) => {
     const { Button: ActualButton } = jest.requireActual('@/components/Button');
@@ -441,7 +443,7 @@ it('lets the reader scroll under the status bar and starts the text below it', a
       onSaveHighlights={jest.fn()}
     />
   );
-  expect(jest.mocked(ArticleReaderContent).mock.lastCall![0].topPadding).toBe(47);
+  expect(jest.mocked(ArticleReaderContent).mock.lastCall![0].topPadding).toBe(99);
   expect(hasStyle(view.toJSON(), 'paddingTop', 47)).toBe(false);
 });
 
@@ -459,5 +461,77 @@ it('keeps the loading state below the status bar', async () => {
     />
   );
   await view.findByText('Extracting article…');
-  expect(hasStyle(view.toJSON(), 'paddingTop', 77)).toBe(true);
+  expect(hasStyle(view.toJSON(), 'paddingTop', 129)).toBe(true);
+});
+
+describe('header and footer actions', () => {
+  const props = {
+    article,
+    visible: true,
+    onSaveContent: jest.fn(),
+    onSaveSelection: jest.fn(),
+    onSaveHighlights: jest.fn(),
+  };
+  const select = (text = 'Selected passage') =>
+    act(() =>
+      jest.mocked(ArticleReaderContent).mock.lastCall![0].onSelectionStateChange({
+        text,
+        saving: false,
+        feedback: null,
+        highlightId: null,
+      })
+    );
+
+  beforeEach(() => jest.mocked(ProgressiveBlur).mockClear());
+
+  it('has a back button on the left that closes the reader, with a title and settings on the right', async () => {
+    const onClose = jest.fn();
+    const view = await render(<ArticleReaderModal {...props} onClose={onClose} />);
+    expect(view.queryByLabelText('Close reader')).toBeNull();
+    await fireEvent.press(view.getByLabelText('Back to card'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(view.getByText('Reading mode')).toBeTruthy();
+    const calls = jest.mocked(Button).mock.calls.map(([buttonProps]) => buttonProps);
+    const back = calls.find((entry) => entry.accessibilityLabel === 'Back to card')!;
+    const settings = calls.find(
+      (entry) => entry.accessibilityLabel === 'Reading appearance settings'
+    )!;
+    expect(back.size).toBe('small');
+    expect(settings.size).toBe(back.size);
+  });
+
+  it('opens the appearance panel from the header, below it', async () => {
+    mockInsetsTop = 47;
+    const view = await render(<ArticleReaderModal {...props} onClose={jest.fn()} />);
+    await fireEvent.press(view.getByLabelText('Reading appearance settings'));
+    const panel = view.getByLabelText('Reading appearance');
+    const style = [panel.props.style].flat(Infinity).find((entry) => entry && 'top' in entry);
+    expect(style.top).toBeGreaterThanOrEqual(47 + 52);
+    expect(style.bottom).toBeUndefined();
+  });
+
+  it('blurs the top and bottom edges', async () => {
+    await render(<ArticleReaderModal {...props} onClose={jest.fn()} />);
+    const edges = jest.mocked(ProgressiveBlur).mock.calls.map(([blur]) => blur.edge);
+    expect(edges).toEqual(expect.arrayContaining(['top', 'bottom']));
+  });
+
+  it('shows larger Save as note and Highlight buttons only while text is selected', async () => {
+    const view = await render(<ArticleReaderModal {...props} onClose={jest.fn()} />);
+    expect(view.queryByLabelText('Highlight')).toBeNull();
+    await select();
+    const calls = jest.mocked(Button).mock.calls.map(([buttonProps]) => buttonProps);
+    for (const label of ['Save as note', 'Highlight']) {
+      const button = calls.filter((entry) => entry.accessibilityLabel === label).at(-1)!;
+      expect(button.size).toBe('medium');
+    }
+  });
+
+  it('centers the footer actions', async () => {
+    const view = await render(<ArticleReaderModal {...props} onClose={jest.fn()} />);
+    await select();
+    const footer = view.getByTestId('reader-footer-actions');
+    const style = Object.assign({}, ...[footer.props.style].flat(Infinity));
+    expect(style).toEqual(expect.objectContaining({ left: 0, right: 0, alignItems: 'center' }));
+  });
 });

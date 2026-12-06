@@ -1,7 +1,7 @@
 import { useAppTheme } from '@/lib/theme';
 import { Button } from '@/components/Button';
 import { ThemedModal } from '@/components/ThemedModal';
-import { BlurView } from 'expo-blur';
+import { BlurTargetView, BlurView } from 'expo-blur';
 import {
   ActivityIndicator,
   Platform,
@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  X,
+  ArrowLeft,
   RotateCw,
   Settings2,
   Minus,
@@ -36,6 +36,8 @@ import ArticleReaderContent, {
   type NewArticleHighlight,
 } from './ArticleReaderContent.dom';
 import { HighlightColorPill } from './HighlightColorPill';
+import { ProgressiveBlur } from '@/components/effects/ProgressiveBlur';
+import { READER_HEADER_HEIGHT } from '@/lib/articleReaderLayout';
 import {
   applyHighlight,
   normalizeArticleBlocks,
@@ -163,6 +165,7 @@ export function ArticleReaderModal({
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const readerRef = useRef<ArticleReaderContentHandle>(null);
+  const blurTargetRef = useRef<View>(null);
   const [selection, setSelection] = useState(EMPTY_READER_SELECTION);
   const [highlights, setHighlights] = useState<ArticleHighlight[]>(article.readingHighlights ?? []);
   const [pickingColor, setPickingColor] = useState(false);
@@ -334,118 +337,120 @@ export function ArticleReaderModal({
       onRequestClose={onClose}
     >
       <View className="flex-1 bg-gray2" style={{ backgroundColor: colors.gray2 }}>
-        {visible && blocks.length > 0 ? (
-          <ArticleReaderSurface
-            ref={readerRef}
-            dom={{
-              style: { flex: 1, backgroundColor: colors.gray2 },
-              containerStyle: { flex: 1, backgroundColor: colors.gray2 },
-              contentInsetAdjustmentBehavior: 'never',
-            }}
-            title={article.title}
-            metadata={[author.trim(), formatArticleDate(publishedAt, language), article.origin]
-              .filter(Boolean)
-              .join(' · ')}
-            blocks={blocks}
-            highlights={anchoredHighlights}
-            isDark={isDark}
-            preferences={readerPreferences}
-            colors={colors}
-            bottomPadding={Math.max(insets.bottom, 24) + 96}
-            topPadding={insets.top}
-            onOpenLink={handleOpenLink}
-            onSaveSelection={onSaveSelection}
-            onCreateHighlight={handleCreateHighlight}
-            onSelectionStateChange={handleSelectionStateChange}
-          />
-        ) : (
-          <ScrollView
-            contentContainerStyle={{
-              flexGrow: 1,
-              paddingHorizontal: 24,
-              paddingTop: insets.top + 30,
-              paddingBottom: Math.max(insets.bottom, 24) + 96,
-            }}
-          >
-            <View className="mb-8 pr-12">
-              <Text
-                selectable
-                className="font-serif text-gray11"
-                style={{
-                  fontSize: Math.round(38 * (readerPreferences.fontSize / 20)),
-                  lineHeight: Math.round(
-                    38 *
-                      (readerPreferences.fontSize / 20) *
-                      (readerPreferences.lineHeight === 'compact'
-                        ? 1.25
-                        : readerPreferences.lineHeight === 'wide'
-                          ? 1.45
-                          : 1.35)
-                  ),
-                  fontFamily:
-                    readerPreferences.fontFamily === 'sans'
-                      ? 'InstrumentSans_400Regular'
-                      : 'Georgia',
-                }}
-                accessibilityRole="header"
-              >
-                {article.title}
-              </Text>
-              <Text selectable className="font-sans-semibold text-base leading-6 text-gray7 mt-5">
-                {[author.trim(), formatArticleDate(publishedAt, language), article.origin]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Text>
-            </View>
-
-            {loading && blocks.length === 0 ? (
-              <View className="flex-1 items-center justify-center gap-3 px-8">
-                <ActivityIndicator color={colors.gray9} />
-                <Text className="font-sans text-gray7">
-                  <LocalizedText>Extracting article…</LocalizedText>
-                </Text>
-              </View>
-            ) : failed && blocks.length === 0 ? (
-              <View className="flex-1 items-center justify-center gap-4 px-8">
-                <Text className="font-sans text-center text-gray7">
-                  <LocalizedText>
-                    Could not extract this article. Check your connection and try again.
-                  </LocalizedText>
-                </Text>
-                <Pressable
-                  onPress={() => void loadArticle()}
-                  className="flex-row items-center gap-2 rounded-full bg-gray4 px-4 py-3"
-                >
-                  <RotateCw size={16} color={colors.gray13} />
-                  <Text className="font-sans-medium text-gray13">
-                    <LocalizedText>Try again</LocalizedText>
-                  </Text>
-                </Pressable>
-              </View>
-            ) : null}
-          </ScrollView>
-        )}
-        {showColorPill && (
-          <View
-            pointerEvents="box-none"
-            style={{
-              position: 'absolute',
-              left: 16,
-              right: 16,
-              bottom: Math.max(insets.bottom, 16) + 68,
-              zIndex: 25,
-              alignItems: 'center',
-            }}
-          >
-            <HighlightColorPill
-              selected={selectedHighlight?.color ?? readerPreferences.highlightColor}
-              onSelect={handlePickColor}
-              onRemove={selectedHighlight ? handleRemoveHighlight : undefined}
+        <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
+          {visible && blocks.length > 0 ? (
+            <ArticleReaderSurface
+              ref={readerRef}
+              dom={{
+                style: { flex: 1, backgroundColor: colors.gray2 },
+                containerStyle: { flex: 1, backgroundColor: colors.gray2 },
+                contentInsetAdjustmentBehavior: 'never',
+              }}
+              title={article.title}
+              metadata={[author.trim(), formatArticleDate(publishedAt, language), article.origin]
+                .filter(Boolean)
+                .join(' · ')}
+              blocks={blocks}
+              highlights={anchoredHighlights}
+              isDark={isDark}
+              preferences={readerPreferences}
+              colors={colors}
+              bottomPadding={Math.max(insets.bottom, 24) + 96}
+              topPadding={insets.top + READER_HEADER_HEIGHT}
+              onOpenLink={handleOpenLink}
+              onSaveSelection={onSaveSelection}
+              onCreateHighlight={handleCreateHighlight}
+              onSelectionStateChange={handleSelectionStateChange}
             />
-          </View>
-        )}
-        {(selection.text || selection.saving || selection.feedback || highlightFailed) && (
+          ) : (
+            <ScrollView
+              contentContainerStyle={{
+                flexGrow: 1,
+                paddingHorizontal: 24,
+                paddingTop: insets.top + READER_HEADER_HEIGHT + 30,
+                paddingBottom: Math.max(insets.bottom, 24) + 96,
+              }}
+            >
+              <View className="mb-8 pr-12">
+                <Text
+                  selectable
+                  className="font-serif text-gray11"
+                  style={{
+                    fontSize: Math.round(38 * (readerPreferences.fontSize / 20)),
+                    lineHeight: Math.round(
+                      38 *
+                        (readerPreferences.fontSize / 20) *
+                        (readerPreferences.lineHeight === 'compact'
+                          ? 1.25
+                          : readerPreferences.lineHeight === 'wide'
+                            ? 1.45
+                            : 1.35)
+                    ),
+                    fontFamily:
+                      readerPreferences.fontFamily === 'sans'
+                        ? 'InstrumentSans_400Regular'
+                        : 'Georgia',
+                  }}
+                  accessibilityRole="header"
+                >
+                  {article.title}
+                </Text>
+                <Text selectable className="font-sans-semibold text-base leading-6 text-gray7 mt-5">
+                  {[author.trim(), formatArticleDate(publishedAt, language), article.origin]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </Text>
+              </View>
+
+              {loading && blocks.length === 0 ? (
+                <View className="flex-1 items-center justify-center gap-3 px-8">
+                  <ActivityIndicator color={colors.gray9} />
+                  <Text className="font-sans text-gray7">
+                    <LocalizedText>Extracting article…</LocalizedText>
+                  </Text>
+                </View>
+              ) : failed && blocks.length === 0 ? (
+                <View className="flex-1 items-center justify-center gap-4 px-8">
+                  <Text className="font-sans text-center text-gray7">
+                    <LocalizedText>
+                      Could not extract this article. Check your connection and try again.
+                    </LocalizedText>
+                  </Text>
+                  <Pressable
+                    onPress={() => void loadArticle()}
+                    className="flex-row items-center gap-2 rounded-full bg-gray4 px-4 py-3"
+                  >
+                    <RotateCw size={16} color={colors.gray13} />
+                    <Text className="font-sans-medium text-gray13">
+                      <LocalizedText>Try again</LocalizedText>
+                    </Text>
+                  </Pressable>
+                </View>
+              ) : null}
+            </ScrollView>
+          )}
+        </BlurTargetView>
+        <ProgressiveBlur
+          edge="top"
+          height={insets.top + READER_HEADER_HEIGHT + 28}
+          intensity={55}
+          darkLayerOpacity={0.9}
+          blurTarget={blurTargetRef}
+        />
+        <ProgressiveBlur
+          edge="bottom"
+          height={110}
+          intensity={55}
+          darkLayerOpacity={0.9}
+          blurTarget={blurTargetRef}
+        />
+        {(showColorPill ||
+          selection.text ||
+          selection.saving ||
+          selection.feedback ||
+          highlightFailed) && (
           <View
+            testID="reader-footer-actions"
             pointerEvents="box-none"
             onPointerDown={(event) => {
               // On web the shared Button must not collapse the DOM selection on focus.
@@ -453,39 +458,24 @@ export function ArticleReaderModal({
             }}
             style={{
               position: 'absolute',
-              left: 24,
-              right: 96,
+              left: 0,
+              right: 0,
               bottom: Math.max(insets.bottom, 16) + 12,
-              zIndex: 20,
-              alignItems: 'flex-start',
+              zIndex: 25,
+              alignItems: 'center',
+              gap: 12,
             }}
           >
-            {(selection.text || selection.saving) && (
-              <View className="flex-row gap-2">
-                <Button
-                  size="small"
-                  variant="primary"
-                  accessibilityLabel={translate(selection.saving ? 'Saving…' : 'Save as note')}
-                  text={translate(selection.saving ? 'Saving…' : 'Save as note')}
-                  icon={<FilePlus size={20} />}
-                  disabled={selection.saving}
-                  onPress={() => readerRef.current?.save()}
-                />
-                {!selectedHighlight && !selection.saving && (
-                  <Button
-                    size="small"
-                    accessibilityLabel={translate('Highlight')}
-                    text={translate('Highlight')}
-                    icon={<Highlighter size={20} />}
-                    selected={pickingColor}
-                    onPress={() => setPickingColor((open) => !open)}
-                  />
-                )}
-              </View>
+            {showColorPill && (
+              <HighlightColorPill
+                selected={selectedHighlight?.color ?? readerPreferences.highlightColor}
+                onSelect={handlePickColor}
+                onRemove={selectedHighlight ? handleRemoveHighlight : undefined}
+              />
             )}
             {highlightFailed && !selection.feedback && (
               <View
-                className="mt-2 overflow-hidden rounded-xl px-3 py-2"
+                className="overflow-hidden rounded-xl px-3 py-2"
                 style={{ backgroundColor: colorWithAlpha(colors.gray2, '33') }}
               >
                 <BlurView
@@ -501,7 +491,7 @@ export function ArticleReaderModal({
             )}
             {selection.feedback && (
               <View
-                className="mt-2 flex-row items-center gap-2 overflow-hidden rounded-xl px-3 py-2"
+                className="flex-row items-center gap-2 overflow-hidden rounded-xl px-3 py-2"
                 style={{ backgroundColor: colorWithAlpha(colors.gray2, '33') }}
               >
                 <BlurView
@@ -526,14 +516,66 @@ export function ArticleReaderModal({
                 </Text>
               </View>
             )}
+            {(selection.text || selection.saving) && (
+              <View className="flex-row gap-2">
+                <Button
+                  size="medium"
+                  variant="primary"
+                  accessibilityLabel={translate(selection.saving ? 'Saving…' : 'Save as note')}
+                  text={translate(selection.saving ? 'Saving…' : 'Save as note')}
+                  icon={<FilePlus size={22} />}
+                  disabled={selection.saving}
+                  onPress={() => readerRef.current?.save()}
+                />
+                {!selectedHighlight && !selection.saving && (
+                  <Button
+                    size="medium"
+                    accessibilityLabel={translate('Highlight')}
+                    text={translate('Highlight')}
+                    icon={<Highlighter size={22} />}
+                    selected={pickingColor}
+                    onPress={() => setPickingColor((open) => !open)}
+                  />
+                )}
+              </View>
+            )}
           </View>
         )}
-        <View style={{ position: 'absolute', top: insets.top + 10, right: 20, zIndex: 50 }}>
+        <View
+          testID="reader-header"
+          pointerEvents="box-none"
+          style={{
+            position: 'absolute',
+            top: insets.top + 8,
+            left: 20,
+            right: 20,
+            height: 44,
+            zIndex: 50,
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
           <Button
             size="small"
-            accessibilityLabel={translate('Close reader')}
+            accessibilityLabel={translate('Back to card')}
             onPress={onClose}
-            icon={<X size={20} />}
+            icon={<ArrowLeft size={20} />}
+          />
+          <Text
+            numberOfLines={1}
+            accessibilityRole="header"
+            className="flex-1 px-3 text-center font-sans-semibold text-base text-gray11"
+          >
+            {translate('Reading mode')}
+          </Text>
+          <Button
+            size="small"
+            accessibilityLabel={translate(
+              settingsOpen ? 'Close reading appearance settings' : 'Reading appearance settings'
+            )}
+            selected={settingsOpen}
+            onPress={() => setSettingsOpen((open) => !open)}
+            icon={<Settings2 size={20} />}
           />
         </View>
         {settingsOpen && (
@@ -550,7 +592,7 @@ export function ArticleReaderModal({
             className="absolute right-5 z-40 overflow-hidden rounded-3xl border border-gray5 p-5 shadow-lg"
             style={{
               width: Math.min(windowWidth - 40, 360),
-              bottom: Math.max(insets.bottom, 16) + 72,
+              top: insets.top + READER_HEADER_HEIGHT + 8,
               elevation: 8,
               backgroundColor: colorWithAlpha(colors.gray3, '77'),
             }}
@@ -669,24 +711,6 @@ export function ArticleReaderModal({
             </View>
           </View>
         )}
-        <View
-          style={{
-            position: 'absolute',
-            right: 20,
-            bottom: Math.max(insets.bottom, 16) + 12,
-            zIndex: 50,
-          }}
-        >
-          <Button
-            size="small"
-            accessibilityLabel={translate(
-              settingsOpen ? 'Close reading appearance settings' : 'Reading appearance settings'
-            )}
-            selected={settingsOpen}
-            onPress={() => setSettingsOpen((open) => !open)}
-            icon={<Settings2 size={20} />}
-          />
-        </View>
         {html && (
           <ArticleReaderDOM
             dom={{
