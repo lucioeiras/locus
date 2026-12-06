@@ -2,7 +2,7 @@ import { assertRequestActive } from '@/lib/cancellation';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 
-import { LEGACY_TRACKING_FIELDS, parseItem } from './parse';
+import { LEGACY_TRACKING_FIELDS, parseItem, stripLegacySeasonFields } from './parse';
 import { coordinateLibraryOperation } from './operations';
 import { mapLimited, mapSettledLimited } from './concurrency';
 import { createReloadCoordinator } from './reloads';
@@ -1404,7 +1404,7 @@ export const addTvShowItemToLibrary = queuedLibraryOperation(async function addT
     tmdbId: show.tmdbId,
     title: show.title.trim(),
     poster: show.poster,
-    seasons: show.seasons,
+    seasons: show.seasons.map(stripLegacySeasonFields),
     ...(show.originalTitle ? { originalTitle: show.originalTitle } : {}),
     ...(show.backdrop ? { backdrop: show.backdrop } : {}),
     ...(show.firstAirDate ? { firstAirDate: show.firstAirDate } : {}),
@@ -2014,15 +2014,7 @@ async function updateItemUnqueued(
 
   for (const key of LEGACY_TRACKING_FIELDS) delete updatedRaw[key];
   if (rawItem.type === 'tvshow' && Array.isArray(updatedRaw.seasons)) {
-    updatedRaw.seasons = updatedRaw.seasons.map((season: Record<string, unknown>) => {
-      const {
-        progressStatus: _status,
-        completedAt: _completedAt,
-        review: _review,
-        ...rest
-      } = season;
-      return rest;
-    });
+    updatedRaw.seasons = updatedRaw.seasons.map(stripLegacySeasonFields);
   }
 
   if (rawItem.type === 'note' && typeof updatedRaw.text === 'string') {

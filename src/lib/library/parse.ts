@@ -28,6 +28,13 @@ export const LEGACY_TRACKING_FIELDS = [
 ] as const;
 const LEGACY_SEASON_FIELDS: string[] = ['progressStatus', 'completedAt', 'review'];
 
+/** Returns a TV show season without the removed status and review fields. */
+export function stripLegacySeasonFields<T extends object>(season: T): T {
+  return Object.fromEntries(
+    Object.entries(season).filter(([key]) => !LEGACY_SEASON_FIELDS.includes(key))
+  ) as T;
+}
+
 export function parseItem(raw: unknown): LibraryItem {
   if (!isObject(raw)) throw new Error('not a JSON object');
 
@@ -207,9 +214,7 @@ export function parseItem(raw: unknown): LibraryItem {
               typeof season.name === 'string'
           )
           .map((season) => ({
-            ...Object.fromEntries(
-              Object.entries(season).filter(([key]) => !LEGACY_SEASON_FIELDS.includes(key))
-            ),
+            ...stripLegacySeasonFields(season),
             name: decodeHTML(season.name as string),
             ...(typeof season.overview === 'string'
               ? { overview: decodeHTML(season.overview) }

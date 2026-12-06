@@ -279,7 +279,6 @@ export function NewTvShowModal({
         overview: season.overview || undefined,
         airDate: season.air_date || undefined,
         episodeCount: season.episode_count,
-        progressStatus: 'want' as const,
       }));
       const item = await addTvShowItem(
         {

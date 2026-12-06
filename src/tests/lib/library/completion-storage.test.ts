@@ -217,6 +217,21 @@ it('creates TV shows with seasons as information only', async () => {
     { seasonNumber: 1, name: 'Season 1' },
   ]);
 });
+it('never writes season statuses or reviews when a TV show is created', async () => {
+  mockFiles.clear();
+  await addTvShowItemToLibrary(source, {
+    tmdbId: 9,
+    title: 'Example show',
+    poster: 'poster.jpg',
+    seasons: [
+      { seasonNumber: 1, name: 'Season 1', progressStatus: 'want', review: { rating: 3 } },
+    ] as unknown as Parameters<typeof addTvShowItemToLibrary>[1]['seasons'],
+  });
+  const saved = [...mockFiles.values()]
+    .map((value) => JSON.parse(value))
+    .find((item) => item.type === 'tvshow');
+  expect(saved.seasons).toEqual([{ seasonNumber: 1, name: 'Season 1' }]);
+});
 it('drops legacy season statuses and reviews when a TV show is edited', async () => {
   mockFiles.set(
     'show.json',

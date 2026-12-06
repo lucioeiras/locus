@@ -36,7 +36,7 @@ describe('NewTvShowModal', () => {
     jest.clearAllMocks();
   });
 
-  it('searches TMDB and saves every season with independent initial statuses', async () => {
+  it('searches TMDB and saves every season as information only', async () => {
     jest.useFakeTimers();
     mockSearch.mockResolvedValue([
       { id: 42, name: 'Example show', first_air_date: '2020-01-01', poster_path: '/poster' },
@@ -96,12 +96,10 @@ describe('NewTvShowModal', () => {
       tmdbId: 42,
       title: 'Example show',
       releaseYear: '2020',
-      seasons: [
-        { seasonNumber: 0, progressStatus: 'want' },
-        { seasonNumber: 1, progressStatus: 'want' },
-      ],
+      seasons: [{ seasonNumber: 0 }, { seasonNumber: 1 }],
     });
     expect(payload.seasons).toHaveLength(2);
+    for (const season of payload.seasons) expect(season).not.toHaveProperty('progressStatus');
     expect(payload.seasons[1].poster).toBe('poster:/season');
   });
 });
