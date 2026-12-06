@@ -40,6 +40,8 @@ export type ArticleReaderContentProps = {
   isDark: boolean;
   preferences: ArticleReaderPreferences;
   colors: ThemeColors;
+  /** Safe-area inset: the reader fills the screen, so text starts below the status bar. */
+  topPadding: number;
   bottomPadding: number;
   onSelectionStateChange: (state: ReaderSelectionState) => Promise<void>;
   onReady: () => Promise<void>;
@@ -58,6 +60,7 @@ export default function ArticleReaderContent({
   isDark,
   preferences,
   colors,
+  topPadding,
   bottomPadding,
   onOpenLink,
   onSaveSelection,
@@ -164,6 +167,7 @@ export default function ArticleReaderContent({
         fontFamily: fontFamily === 'sans' ? 'ReaderSans, sans-serif' : 'Georgia, serif',
         fontSize,
         lineHeight: lineHeight === 'compact' ? 1.6 : lineHeight === 'wide' ? 1.9 : 1.75,
+        paddingTop: topPadding + 30,
         paddingBottom: bottomPadding,
       }}
     >

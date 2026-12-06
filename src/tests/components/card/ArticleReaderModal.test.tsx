@@ -24,8 +24,9 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 jest.mock('expo-image', () => ({ Image: () => null }));
+let mockInsetsTop = 0;
 jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
+  useSafeAreaInsets: () => ({ top: mockInsetsTop, bottom: 0 }),
 }));
 jest.mock('@/lib/theme', () => ({
   ThemeScope: ({ children }: { children: React.ReactNode }) => children,
@@ -43,6 +44,7 @@ const article = {
 } as never;
 
 beforeEach(async () => {
+  mockInsetsTop = 0;
   jest.replaceProperty(Platform, 'OS', 'android');
   jest.mocked(ArticleReaderContent).mockReset();
   jest.mocked(Button).mockClear();
@@ -412,4 +414,50 @@ it('shows fresh extractions with the text they will have after reopening', async
   );
   expect(readerPlainText(blocks)).toBe(readerPlainText(reopened));
   expect(readerPlainText(blocks)).not.toContain('\n');
+});
+
+function hasStyle(node: unknown, key: string, value: number): boolean {
+  if (!node || typeof node !== 'object') return false;
+  if (Array.isArray(node)) return node.some((child) => hasStyle(child, key, value));
+  const { props, children } = node as {
+    props?: { style?: unknown; contentContainerStyle?: unknown };
+    children?: unknown;
+  };
+  const styles = [props?.style, props?.contentContainerStyle].flat(Infinity) as (
+    { [k: string]: unknown } | undefined
+  )[];
+  return styles.some((style) => style?.[key] === value) || hasStyle(children, key, value);
+}
+
+it('lets the reader scroll under the status bar and starts the text below it', async () => {
+  mockInsetsTop = 47;
+  const view = await render(
+    <ArticleReaderModal
+      article={article}
+      visible
+      onClose={jest.fn()}
+      onSaveContent={jest.fn()}
+      onSaveSelection={jest.fn()}
+      onSaveHighlights={jest.fn()}
+    />
+  );
+  expect(jest.mocked(ArticleReaderContent).mock.lastCall![0].topPadding).toBe(47);
+  expect(hasStyle(view.toJSON(), 'paddingTop', 47)).toBe(false);
+});
+
+it('keeps the loading state below the status bar', async () => {
+  mockInsetsTop = 47;
+  jest.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise(() => {}));
+  const view = await render(
+    <ArticleReaderModal
+      article={{ ...(article as ArticleItem), readingContent: [] }}
+      visible
+      onClose={jest.fn()}
+      onSaveContent={jest.fn()}
+      onSaveSelection={jest.fn()}
+      onSaveHighlights={jest.fn()}
+    />
+  );
+  await view.findByText('Extracting article…');
+  expect(hasStyle(view.toJSON(), 'paddingTop', 77)).toBe(true);
 });

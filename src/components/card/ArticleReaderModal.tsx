@@ -333,10 +333,7 @@ export function ArticleReaderModal({
       presentationStyle="fullScreen"
       onRequestClose={onClose}
     >
-      <View
-        className="flex-1 bg-gray2"
-        style={{ paddingTop: insets.top, backgroundColor: colors.gray2 }}
-      >
+      <View className="flex-1 bg-gray2" style={{ backgroundColor: colors.gray2 }}>
         {visible && blocks.length > 0 ? (
           <ArticleReaderSurface
             ref={readerRef}
@@ -355,6 +352,7 @@ export function ArticleReaderModal({
             preferences={readerPreferences}
             colors={colors}
             bottomPadding={Math.max(insets.bottom, 24) + 96}
+            topPadding={insets.top}
             onOpenLink={handleOpenLink}
             onSaveSelection={onSaveSelection}
             onCreateHighlight={handleCreateHighlight}
@@ -365,7 +363,7 @@ export function ArticleReaderModal({
             contentContainerStyle={{
               flexGrow: 1,
               paddingHorizontal: 24,
-              paddingTop: 30,
+              paddingTop: insets.top + 30,
               paddingBottom: Math.max(insets.bottom, 24) + 96,
             }}
           >
