@@ -15,7 +15,7 @@ export function BoardDateHeader({ header }: { header: BoardDateHeaderRow }) {
       <Text
         accessibilityRole="header"
         numberOfLines={1}
-        className="text-center font-sans-medium text-base text-gray11"
+        className="text-center font-sans-medium text-base text-gray10"
       >
         {label}
       </Text>
