@@ -196,15 +196,19 @@ export function ArticleReaderModal({
     [highlights, plainText]
   );
   const highlightsRef = useRef(highlights);
-  highlightsRef.current = highlights;
+  useEffect(() => {
+    highlightsRef.current = highlights;
+  }, [highlights]);
   const persistHighlights = useCallback(
     async (next: ArticleHighlight[]) => {
       const previous = highlightsRef.current;
+      highlightsRef.current = next;
       setHighlights(next);
       setHighlightFailed(false);
       try {
         await onSaveHighlights(next);
       } catch {
+        highlightsRef.current = previous;
         setHighlights(previous);
         setHighlightFailed(true);
       }
