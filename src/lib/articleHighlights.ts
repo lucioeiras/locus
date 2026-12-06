@@ -1,14 +1,7 @@
 import type { ArticleReadingBlock, ArticleReadingInline } from '@/lib/library/types';
 
 export type HighlightColor =
-  | 'yellow'
-  | 'orange'
-  | 'red'
-  | 'pink'
-  | 'purple'
-  | 'blue'
-  | 'teal'
-  | 'green';
+  'yellow' | 'orange' | 'red' | 'pink' | 'purple' | 'blue' | 'teal' | 'green';
 
 export const HIGHLIGHT_COLORS: readonly HighlightColor[] = [
   'yellow',
@@ -53,7 +46,9 @@ export type ArticleHighlight = {
 };
 
 function inlineText(nodes: ArticleReadingInline[]): string {
-  return nodes.map((node) => (node.type === 'text' ? node.text : inlineText(node.children))).join('');
+  return nodes
+    .map((node) => (node.type === 'text' ? node.text : inlineText(node.children)))
+    .join('');
 }
 
 export function blockText(block: ArticleReadingBlock): string {
@@ -111,7 +106,7 @@ export function reanchorHighlights(
   return list.flatMap((highlight) => {
     if (plainText.slice(highlight.start, highlight.end) === highlight.text) return [highlight];
     let best = -1;
-    for (let index = plainText.indexOf(highlight.text); index !== -1; ) {
+    for (let index = plainText.indexOf(highlight.text); index !== -1;) {
       if (best === -1 || Math.abs(index - highlight.start) < Math.abs(best - highlight.start)) {
         best = index;
       }

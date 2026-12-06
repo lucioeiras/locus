@@ -32,7 +32,10 @@ describe('readerPlainText', () => {
         text('Ab'),
         { type: 'image', src: 'https://x.test/a.png', children: [] },
         text('Cd', 'listItem'),
-        { type: 'heading', children: [{ type: 'strong', children: [{ type: 'text', text: 'E' }] }] },
+        {
+          type: 'heading',
+          children: [{ type: 'strong', children: [{ type: 'text', text: 'E' }] }],
+        },
       ])
     ).toBe('Ab\nCd\nE');
   });
