@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import {
   Archive,
   ArrowLeft,
+  CalendarDays,
   AudioLines,
   BookOpen,
   Check,
@@ -44,6 +45,7 @@ import { Button } from '@/components/Button';
 import { DROPDOWN_ROW_CLASS, DropdownPanel } from '@/components/menus/DropdownPanel';
 import { translate, useLocalization } from '@/lib/i18n';
 import { CARD_TYPE_LABELS } from '@/lib/library/activity';
+import { DATE_GROUPINGS, type DateGrouping } from '@/lib/library/dateGrouping';
 import { ITEM_TYPES, type LibraryItemType } from '@/lib/library/types';
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
@@ -70,7 +72,19 @@ const CARD_TYPE_ICONS = {
   game: Gamepad2,
 } satisfies Record<LibraryItemType, ComponentType<{ size?: number; color?: string }>>;
 
-type FilterPage = 'main' | 'type';
+type FilterPage = 'main' | 'grouping' | 'type';
+const DATE_GROUPING_LABELS: Record<DateGrouping, string> = {
+  none: "Don't group",
+  day: 'Day',
+  week: 'Week',
+  month: 'Month',
+  year: 'Year',
+};
+
+function FilterDivider() {
+  return <View testID="board-filters-divider" className="mx-4 my-1 h-px bg-gray4" />;
+}
+
 type FilterIcon = ComponentType<{ size?: number; color?: string }>;
 
 const TYPE_OPTIONS = ITEM_TYPES.map((type) => ({
@@ -159,6 +173,8 @@ function FilterOptions<T extends string>({
 
 export function BoardFilters({
   top,
+  dateGrouping,
+  onSelectDateGrouping,
   selectedType,
   onSelectType,
   showArchived,
@@ -167,6 +183,8 @@ export function BoardFilters({
   onClear,
 }: {
   top: number;
+  dateGrouping: DateGrouping;
+  onSelectDateGrouping: (value: DateGrouping) => void;
   selectedType: LibraryItemType | null;
   onSelectType: (type: LibraryItemType | null) => void;
   showArchived: boolean;
@@ -233,7 +251,9 @@ export function BoardFilters({
       {page && (
         <DropdownPanel
           testID={`board-filters-${page}`}
-          accessibilityLabel={translate(page === 'main' ? 'Filters' : 'Type')}
+          accessibilityLabel={translate(
+            page === 'main' ? 'Filters' : page === 'grouping' ? 'Group by date' : 'Type'
+          )}
           onAccessibilityEscape={close}
           className="absolute right-4"
           style={{ top: panelTop, width: Math.min(280, width - 32) }}
@@ -246,6 +266,14 @@ export function BoardFilters({
           >
             {page === 'main' ? (
               <>
+                <FilterRow
+                  label={translate('Group by date')}
+                  detail={translate(DATE_GROUPING_LABELS[dateGrouping])}
+                  icon={CalendarDays}
+                  opensSubmenu
+                  onPress={() => setPage('grouping')}
+                />
+                <FilterDivider />
                 <FilterRow
                   label={translate('Type')}
                   detail={translate(selectedType ? CARD_TYPE_LABELS[selectedType] : 'All')}
@@ -262,7 +290,7 @@ export function BoardFilters({
                     close();
                   }}
                 />
-                <View className="mx-4 my-1 h-px bg-gray4" />
+                <FilterDivider />
                 <FilterRow
                   label={translate('Clear filters')}
                   icon={Eraser}
@@ -280,14 +308,28 @@ export function BoardFilters({
                   icon={ArrowLeft}
                   onPress={() => setPage('main')}
                 />
-                <FilterOptions
-                  options={TYPE_OPTIONS}
-                  selected={selectedType}
-                  onSelect={(value) => {
-                    onSelectType(value);
-                    close();
-                  }}
-                />
+                {page === 'grouping' ? (
+                  DATE_GROUPINGS.map((value) => (
+                    <FilterRow
+                      key={value}
+                      label={translate(DATE_GROUPING_LABELS[value])}
+                      selected={dateGrouping === value}
+                      onPress={() => {
+                        onSelectDateGrouping(value);
+                        close();
+                      }}
+                    />
+                  ))
+                ) : (
+                  <FilterOptions
+                    options={TYPE_OPTIONS}
+                    selected={selectedType}
+                    onSelect={(value) => {
+                      onSelectType(value);
+                      close();
+                    }}
+                  />
+                )}
               </>
             )}
           </ScrollView>

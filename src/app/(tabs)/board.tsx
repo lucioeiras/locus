@@ -1,5 +1,6 @@
 import { useBoardSelection } from '@/hooks/useBoardSelection';
 import { useBoardFilters } from '@/hooks/useBoardFilters';
+import { useBoardDateGrouping } from '@/hooks/useBoardDateGrouping';
 import { getSourceId } from '@/lib/library/storage';
 import { useBoardCapture } from '@/hooks/useBoardCapture';
 import { useAppTheme } from '@/lib/theme';
@@ -40,6 +41,7 @@ import Sortable from 'react-native-sortables';
 
 import { BoardAddMenu } from '@/components/board/BoardAddMenu';
 import { BoardAddModals } from '@/components/board/BoardAddModals';
+import { BoardDateHeader } from '@/components/board/BoardDateHeader';
 import { BoardHeader } from '@/components/board/BoardHeader';
 import { BoardPinnedItems } from '@/components/board/BoardPinnedItems';
 import { BOARD_FILTER_HEADER_HEIGHT, BoardFilters } from '@/components/board/BoardFilters';
@@ -60,6 +62,7 @@ import { CARD_TYPE_LABELS, parseDayKey } from '@/lib/library/activity';
 import type { ArchiveRetentionDays } from '@/lib/library/archive';
 import { ARCHIVE_RETENTION_STORAGE_KEY } from '@/lib/library/archive';
 import { isLinkableItem, type LinkableItem } from '@/lib/library/links';
+import { buildBoardRows, isDateHeader, type BoardRow } from '@/lib/library/dateGrouping';
 import { type LibraryItem } from '@/lib/library/types';
 
 type BoardGridContextType = {
@@ -80,7 +83,7 @@ export default function BoardScreen() {
   const { colors: themeColors } = useAppTheme();
   const { language } = useLocalization();
   const locale = language === 'pt' ? 'pt-BR' : 'en-US';
-  const boardListRef = useRef<FlashListRef<LibraryItem>>(null);
+  const boardListRef = useRef<FlashListRef<BoardRow>>(null);
   const {
     source,
     currentFolderName,
@@ -176,6 +179,11 @@ export default function BoardScreen() {
     activityToken,
     sourceKey: getSourceId(source),
   });
+  const { dateGrouping, setDateGrouping } = useBoardDateGrouping();
+  const boardRows = useMemo(
+    () => buildBoardRows(displayedItems, dateGrouping, { mondayFirst: language === 'pt' }),
+    [displayedItems, dateGrouping, language]
+  );
   const [archiveRetentionDays, setArchiveRetentionDays] = useState<ArchiveRetentionDays>(0);
   useEffect(() => {
     AsyncStorage.getItem(ARCHIVE_RETENTION_STORAGE_KEY)
@@ -239,7 +247,7 @@ export default function BoardScreen() {
   const reportItemCol = useCallback(
     (index: number, col: number) => {
       itemColsRef.current.set(index, col);
-      const total = displayedItems.length;
+      const total = boardRows.length;
       if (total === 0) return;
 
       if (index >= total - 2) {
@@ -258,17 +266,17 @@ export default function BoardScreen() {
         });
       }
     },
-    [displayedItems.length]
+    [boardRows.length]
   );
 
   const gridContextValue = useMemo(
     () => ({
       lastIndices,
-      totalItems: displayedItems.length,
+      totalItems: boardRows.length,
       animateReorder,
       reportItemCol,
     }),
-    [lastIndices, displayedItems.length, animateReorder, reportItemCol]
+    [lastIndices, boardRows.length, animateReorder, reportItemCol]
   );
 
   const extraData = useMemo(
@@ -278,9 +286,9 @@ export default function BoardScreen() {
       searchQuery,
       libraryState: state,
       lastIndices,
-      totalItems: displayedItems.length,
+      totalItems: boardRows.length,
     }),
-    [isEditing, selectedCardIds, searchQuery, lastIndices, displayedItems.length, state]
+    [isEditing, selectedCardIds, searchQuery, lastIndices, boardRows.length, state]
   );
 
   const linkableItems = useMemo(() => {
@@ -306,27 +314,30 @@ export default function BoardScreen() {
   );
 
   const renderItem = useCallback(
-    ({ item }: ListRenderItemInfo<LibraryItem>) => (
-      <BoardDeleteAnimatedCard
-        isExiting={exitingCardIds.has(item.id)}
-        isEntering={enteringCardIds.has(item.id)}
-      >
-        <ItemCard
-          item={item}
-          compactAudioWaveform
-          linkedItem={
-            (item.type === 'note' || item.type === 'quote') && item.linkedItemId
-              ? linkableItems.get(item.linkedItemId)
-              : undefined
-          }
-          isEditing={isEditing}
-          onNoteTextChange={handleNoteTextChange}
-          isSelected={selectedCardIds.has(item.id)}
-          onPress={handleCardPress}
-          onLongPress={handleCardLongPress}
-        />
-      </BoardDeleteAnimatedCard>
-    ),
+    ({ item }: ListRenderItemInfo<BoardRow>) =>
+      isDateHeader(item) ? (
+        <BoardDateHeader header={item} />
+      ) : (
+        <BoardDeleteAnimatedCard
+          isExiting={exitingCardIds.has(item.id)}
+          isEntering={enteringCardIds.has(item.id)}
+        >
+          <ItemCard
+            item={item}
+            compactAudioWaveform
+            linkedItem={
+              (item.type === 'note' || item.type === 'quote') && item.linkedItemId
+                ? linkableItems.get(item.linkedItemId)
+                : undefined
+            }
+            isEditing={isEditing}
+            onNoteTextChange={handleNoteTextChange}
+            isSelected={selectedCardIds.has(item.id)}
+            onPress={handleCardPress}
+            onLongPress={handleCardLongPress}
+          />
+        </BoardDeleteAnimatedCard>
+      ),
     [
       isEditing,
       selectedCardIds,
@@ -665,9 +676,11 @@ export default function BoardScreen() {
           {state.status === 'ready' && (
             <BlurTargetView ref={searchBlurTargetRef} style={{ flex: 1 }}>
               <BoardGridContext.Provider value={gridContextValue}>
-                <FlashList<LibraryItem>
+                <FlashList<BoardRow>
                   ref={boardListRef}
-                  data={displayedItems}
+                  data={boardRows}
+                  getItemType={getRowType}
+                  overrideItemLayout={overrideRowLayout}
                   renderItem={renderItem}
                   keyExtractor={keyExtractor}
                   numColumns={2}
@@ -714,6 +727,8 @@ export default function BoardScreen() {
           {state.status === 'ready' && (
             <BoardFilters
               top={headerTop}
+              dateGrouping={dateGrouping}
+              onSelectDateGrouping={setDateGrouping}
               selectedType={activeType}
               onSelectType={handleTypeFilter}
               showArchived={showArchived}
@@ -834,8 +849,16 @@ function Centered({
   );
 }
 
-function keyExtractor(item: LibraryItem): string {
-  return item.id;
+function keyExtractor(row: BoardRow): string {
+  return row.id;
+}
+
+function getRowType(row: BoardRow): string {
+  return isDateHeader(row) ? 'date-header' : 'card';
+}
+
+function overrideRowLayout(layout: { span?: number }, row: BoardRow): void {
+  if (isDateHeader(row)) layout.span = 2;
 }
 
 const styles = StyleSheet.create({

@@ -14,6 +14,8 @@ async function renderFilters(props?: Partial<React.ComponentProps<typeof BoardFi
   return render(
     <BoardFilters
       top={64}
+      dateGrouping="year"
+      onSelectDateGrouping={jest.fn()}
       selectedType={null}
       onSelectType={jest.fn()}
       showArchived={false}
@@ -36,7 +38,13 @@ it('opens one menu with the filters and a disabled clear action when nothing is 
   await fireEvent.press(trigger);
   expect(view.getByRole('button', { name: 'Filters', expanded: true })).toBeTruthy();
   expect(view.getByTestId('board-filters-main')).toBeTruthy();
-  expect(view.getAllByRole('menuitem')).toHaveLength(3);
+  expect(view.getAllByRole('menuitem').map((item) => item.props.accessibilityLabel)).toEqual([
+    'Group by date: Year',
+    'Type: All',
+    'Archived',
+    'Clear filters',
+  ]);
+  expect(view.getAllByTestId('board-filters-divider')).toHaveLength(2);
   expect(view.queryByRole('menuitem', { name: 'Status: All' })).toBeNull();
   expect(view.getByRole('menuitem', { name: 'Type: All' })).toBeTruthy();
   expect(view.getByRole('menuitem', { name: 'Archived', selected: false })).toBeTruthy();
@@ -99,4 +107,42 @@ it('returns to the main menu on reopening after dismissal', async () => {
 
   await fireEvent.press(view.getByRole('button', { name: 'Filters' }));
   expect(view.getByTestId('board-filters-main')).toBeTruthy();
+});
+
+it('chooses how to group the board by date', async () => {
+  const onSelectDateGrouping = jest.fn();
+  const view = await renderFilters({ onSelectDateGrouping });
+
+  await fireEvent.press(view.getByRole('button', { name: 'Filters' }));
+  await fireEvent.press(view.getByRole('menuitem', { name: 'Group by date: Year' }));
+  expect(view.getByTestId('board-filters-grouping')).toBeTruthy();
+  expect(view.getAllByRole('menuitem').map((item) => item.props.accessibilityLabel)).toEqual([
+    'Back to filters',
+    "Don't group",
+    'Day',
+    'Week',
+    'Month',
+    'Year',
+  ]);
+  expect(view.getByRole('menuitem', { name: 'Year', selected: true })).toBeTruthy();
+  await fireEvent.press(view.getByRole('menuitem', { name: 'Week' }));
+  expect(onSelectDateGrouping).toHaveBeenCalledWith('week');
+  expect(view.queryByTestId(/^board-filters-/)).toBeNull();
+});
+
+it('keeps the current grouping when choosing it again', async () => {
+  const onSelectDateGrouping = jest.fn();
+  const view = await renderFilters({ onSelectDateGrouping });
+
+  await fireEvent.press(view.getByRole('button', { name: 'Filters' }));
+  await fireEvent.press(view.getByRole('menuitem', { name: 'Group by date: Year' }));
+  await fireEvent.press(view.getByRole('menuitem', { name: 'Year', selected: true }));
+  expect(onSelectDateGrouping).toHaveBeenCalledWith('year');
+});
+
+it('does not treat grouping as an active filter', async () => {
+  const view = await renderFilters({ dateGrouping: 'none' });
+
+  await fireEvent.press(view.getByRole('button', { name: 'Filters', selected: false }));
+  expect(view.getByRole('menuitem', { name: "Group by date: Don't group" })).toBeTruthy();
 });
