@@ -28,7 +28,6 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -60,7 +59,6 @@ import type { NoteItem, QuoteItem } from '@/lib/library/types';
 import type { MusicMetadata } from '@/lib/music/itunes';
 import type { NoteLineType } from '@/lib/noteFormatting';
 import { generateAutoTags } from '@/lib/tags/autoTags';
-import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 import * as ImagePicker from 'expo-image-picker';
 import { saveNoteImage } from '@/lib/library/noteImages';
