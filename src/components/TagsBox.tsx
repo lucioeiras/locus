@@ -249,8 +249,7 @@ export function TagsBox({
     }
   };
 
-  const baseContainerClass =
-    containerClassName ?? className ?? 'py-6 px-8 gap-4';
+  const baseContainerClass = containerClassName ?? className ?? 'py-6 px-8 gap-4';
   const priorityTagStyles = {
     blue: {
       containerColor: themeColors.blue1,
