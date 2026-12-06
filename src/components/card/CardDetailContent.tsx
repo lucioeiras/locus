@@ -6,7 +6,7 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { openExternalLink } from '@/lib/linkOpening';
-import { Bookmark, SquarePen, Captions, Type, User } from 'lucide-react-native';
+import { Bookmark, SquarePen, Captions, User } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -729,7 +729,7 @@ export function CardDetailContent({
             onLayout={(e) => {
               section2Y.current = e.nativeEvent.layout.y;
             }}
-            className="w-full flex-1 bg-gray2 border-t border-gray4"
+            className="w-full flex-1 bg-gray2"
             style={{ paddingBottom: 140 }}
           >
             <Pressable
@@ -741,8 +741,7 @@ export function CardDetailContent({
             />
 
             {/* Title Section */}
-            <View className="flex-row items-center gap-4 py-5 px-6 border-b border-gray4">
-              <Type size={20} color={themeColors.gray10} />
+            <View className="pt-8 pb-4 px-6">
               <TextInput
                 value={title}
                 onChangeText={setTitle}
@@ -751,6 +750,9 @@ export function CardDetailContent({
                   if (isEditingTags) setIsEditingTags(false);
                 }}
                 onBlur={handleSaveTitle}
+                multiline
+                scrollEnabled={false}
+                submitBehavior="submit"
                 returnKeyType="next"
                 onSubmitEditing={() =>
                   item.type === 'audio'
@@ -759,8 +761,8 @@ export function CardDetailContent({
                 }
                 placeholder={translate('Add a title here...')}
                 placeholderTextColor={themeColors.gray7}
-                className="flex-1 font-sans text-xl text-gray13 leading-tight"
-                style={{ borderWidth: 0, backgroundColor: 'transparent' }}
+                className="w-full font-sans-bold text-3xl text-gray13 text-center leading-tight"
+                style={{ borderWidth: 0, backgroundColor: 'transparent', textAlign: 'center' }}
                 underlineColorAndroid="transparent"
               />
             </View>
@@ -770,7 +772,7 @@ export function CardDetailContent({
                 onLayout={(event) => {
                   transcriptY.current = event.nativeEvent.layout.y;
                 }}
-                className="py-6 px-6 border-b border-gray4 gap-4"
+                className="py-6 px-6 gap-4"
               >
                 <View className="flex-row items-center gap-2">
                   <Captions size={14} color={themeColors.gray11} />
@@ -822,7 +824,7 @@ export function CardDetailContent({
             )}
 
             {item.type === 'quote' && (
-              <View className="flex-row items-center gap-4 py-5 px-6 border-b border-gray4">
+              <View className="flex-row items-center gap-4 py-5 px-6">
                 <User size={20} color={themeColors.gray11} />
 
                 <TextInput
@@ -848,7 +850,7 @@ export function CardDetailContent({
             )}
             {/* Tags section */}
             <TagsBox
-              containerClassName="py-6 px-6 border-b border-gray4 gap-4"
+              containerClassName="py-6 px-6 gap-4"
               tags={tags}
               autoTags={item.autoTags}
               folderTags={folderTags}
@@ -905,7 +907,7 @@ export function CardDetailContent({
 
             {/* Note source section */}
             {isNoteOrQuote && linkedContent && isLinkableItem(linkedContent) && (
-              <View className="py-6 px-6 border-b border-gray4 gap-5">
+              <View className="py-6 px-6 gap-5">
                 <View className="flex-row items-center gap-2">
                   <Bookmark size={16} color={themeColors.gray11} />
                   <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
@@ -933,7 +935,7 @@ export function CardDetailContent({
               onLayout={(e) => {
                 notesY.current = e.nativeEvent.layout.y;
               }}
-              className="py-6 px-6 border-b border-gray4 gap-4"
+              className="py-6 px-6 gap-4"
             >
               <View className="flex-row items-center gap-2">
                 <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
