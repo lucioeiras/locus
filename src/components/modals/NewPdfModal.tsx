@@ -290,20 +290,20 @@ export function NewPdfModal({
             showsVerticalScrollIndicator={false}
           >
             {/* Header */}
-            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48">
-              <View className="w-20 h-24 bg-gray13 border border-gray4 rounded-sm shadow-md overflow-hidden items-center justify-center">
+            <View className="items-center gap-4 px-10 pb-6">
+              <View className="w-28 h-36 bg-gray13 rounded-lg shadow-md overflow-hidden items-center justify-center">
                 {pdfAsset?.uri ? (
                   <PdfPreview uri={pdfAsset.uri} />
                 ) : (
-                  <FileText size={36} color="#ef4444" strokeWidth={2} />
+                  <FileText size={40} color="#ef4444" strokeWidth={2} />
                 )}
               </View>
-
-              <View className="flex-1 gap-2">
-                <Text className="font-sans text-base text-gray9 leading-relaxed" numberOfLines={2}>
-                  {pdfAsset?.fileName || translate('PDF Document')}
-                </Text>
-              </View>
+              <Text
+                className="text-center font-sans text-sm leading-relaxed text-gray9"
+                numberOfLines={2}
+              >
+                {pdfAsset?.fileName || translate('PDF Document')}
+              </Text>
             </View>
 
             {/* Title Input */}

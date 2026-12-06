@@ -226,25 +226,25 @@ export function NewAudioModal({ visible, asset, onClose, onDismiss, onSaved }: N
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <View className="flex-row px-8 py-8 pt-0 gap-6 items-center max-h-48">
+            <View className="px-10 pb-6">
+              <Text className="text-center font-sans text-sm leading-relaxed text-gray9">
+                <LocalizedText>Add a title, tags and note to this audio.</LocalizedText>
+              </Text>
+            </View>
+            <View className="items-center px-6 pb-6">
               <Pressable
                 onPress={() => (playerStatus.playing ? player.pause() : player.play())}
                 accessibilityRole="button"
                 accessibilityLabel={
                   playerStatus.playing ? 'Pause recording preview' : 'Play recording preview'
                 }
-                className="h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-gray3/80 border border-gray4 active:opacity-70"
+                className="h-28 w-28 items-center justify-center rounded-2xl bg-gray3 active:opacity-70"
               >
-                <Mic size={24} color="#EF4444" strokeWidth={2} />
+                <Mic size={30} color="#EF4444" strokeWidth={2} />
                 <Text className="mt-2 font-sans-semibold text-xs text-gray9">
                   {playerStatus.playing ? 'Pause' : durationLabel}
                 </Text>
               </Pressable>
-              <View className="flex-1 gap-3">
-                <Text className="font-sans text-base text-gray9 leading-relaxed">
-                  <LocalizedText>Add a title, tags and note to this audio.</LocalizedText>
-                </Text>
-              </View>
             </View>
 
             <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">

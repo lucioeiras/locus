@@ -410,17 +410,25 @@ export function NewImageModal({
             showsVerticalScrollIndicator={false}
           >
             {/* Header */}
-            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48">
+            <View className="px-10 pb-6">
+              <Text className="text-center font-sans text-sm leading-relaxed text-gray9">
+                <LocalizedText>
+                  Save images from your gallery to your board with tags and notes.
+                </LocalizedText>
+              </Text>
+            </View>
+            <View className="items-center px-6 pb-6">
               {selectedAssets[0] && (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={translate('Change selected images')}
                   accessibilityHint={translate('Opens the image picker to replace the selection')}
                   onPress={() => void handleEditSelection()}
-                  className="h-full overflow-hidden bg-gray3 border border-gray4"
+                  className="overflow-hidden rounded-2xl bg-gray3"
                   style={{
-                    maxHeight: 280,
-                    aspectRatio: Math.min(Math.max(aspectRatio, 0.75), 1.9),
+                    height: 240,
+                    maxWidth: '100%',
+                    aspectRatio: Math.min(Math.max(aspectRatio, 0.75), 1.6),
                     alignSelf: 'center',
                   }}
                 >
@@ -443,13 +451,6 @@ export function NewImageModal({
                   )}
                 </Pressable>
               )}
-              <View className="flex-1 gap-3">
-                <Text className="font-sans text-base text-gray9 leading-relaxed">
-                  <LocalizedText>
-                    Save images from your gallery to your board with tags and notes.
-                  </LocalizedText>
-                </Text>
-              </View>
             </View>
 
             {/* Title Input */}

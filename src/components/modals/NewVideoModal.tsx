@@ -85,13 +85,13 @@ function VideoAssetPreview({ uri }: { uri: string }) {
     };
   }, [player]);
 
-  const previewHeight = Math.min(160, Math.min(windowWidth * 0.4, 220) / aspectRatio);
+  const previewHeight = Math.min(240, (windowWidth - 48) / aspectRatio);
   const previewWidth = previewHeight * aspectRatio;
 
   return (
     <View
       testID="video-asset-preview"
-      className="overflow-hidden rounded-xl bg-gray3"
+      className="overflow-hidden rounded-2xl bg-gray3"
       style={{ width: previewWidth, height: previewHeight }}
     >
       {thumbnail ? (
@@ -338,20 +338,18 @@ export function NewVideoModal({
             showsVerticalScrollIndicator={false}
           >
             {/* Header */}
-            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48">
-              {videoAsset && (
-                <View className="self-center overflow-hidden bg-gray3 border border-gray4">
-                  <VideoAssetPreview uri={videoAsset.uri} />
-                </View>
-              )}
-              <View className="flex-1 gap-3">
-                <Text className="font-sans text-base text-gray9 leading-relaxed">
-                  <LocalizedText>
-                    Save videos from your gallery to your board with a title, tags and note.
-                  </LocalizedText>
-                </Text>
-              </View>
+            <View className="px-10 pb-6">
+              <Text className="text-center font-sans text-sm leading-relaxed text-gray9">
+                <LocalizedText>
+                  Save videos from your gallery to your board with a title, tags and note.
+                </LocalizedText>
+              </Text>
             </View>
+            {videoAsset && (
+              <View className="items-center px-6 pb-6">
+                <VideoAssetPreview uri={videoAsset.uri} />
+              </View>
+            )}
 
             {/* Title Input */}
             <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
