@@ -34,7 +34,7 @@ body,
   --crepe-font-code: monospace;
   --crepe-font-default: InstrumentSans, sans-serif;
   --crepe-font-title: InstrumentSans, sans-serif;
-  scroll-padding: 64px 0 160px;
+  scroll-padding: 72px 0 160px;
 }
 .locus-note-editor .milkdown {
   background: transparent;
@@ -42,7 +42,7 @@ body,
   font: inherit;
 }
 .locus-note-editor .milkdown .ProseMirror {
-  padding: 56px 32px 160px;
+  padding: 64px 32px 160px;
   min-height: 100dvh;
   outline: none;
   font: inherit;

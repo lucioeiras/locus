@@ -489,11 +489,9 @@ export function NewNoteModal({
               }
             />
           </ModalSaveButton>
-          {view === 'info' && (
-            <ModalHeaderTitle>
-              {shareProgress ? null : isQuote ? 'Quote info' : 'Note info'}
-            </ModalHeaderTitle>
-          )}
+          <ModalHeaderTitle>
+            {shareProgress ? null : translate(isQuote ? 'Add quote' : 'Add note')}
+          </ModalHeaderTitle>
           {/* Keep the WebView measured while the information pane covers it. */}
           <View style={{ flex: 1 }}>
             <View

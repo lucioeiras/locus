@@ -534,6 +534,8 @@ const portugueseCatalog = {
   'Next reading month': 'Próximo mês de leitura',
   'No reading': 'Nenhuma leitura',
   'Note info': 'Informações da nota',
+  'Add note': 'Adicionar nota',
+  'Add quote': 'Adicionar citação',
   'Note text': 'Texto da nota',
   'Open text formatting': 'Abrir formatação de texto',
   'Permission Denied': 'Permissão negada',
