@@ -1,9 +1,8 @@
 import { parseArticleSummary } from './articleSummary';
 import { decodeHTML } from 'entities';
-import { TRACKABLE_TYPES, validDate, parseDayKey } from './activity';
+import { validDate } from './activity';
 import {
   ITEM_TYPES,
-  MEDIA_PROGRESS_STATUSES,
   type LibraryItem,
   type LibraryItemType,
   type ArticleReadingBlock,
@@ -19,6 +18,16 @@ import { ARCHIVED_TAG } from './archive';
  *
  * Returns the item or throws an Error describing what is wrong.
  */
+/** Consumption-tracking fields removed in 12/2026. Old files may still carry them. */
+export const LEGACY_TRACKING_FIELDS = [
+  'progressStatus',
+  'completedAt',
+  'review',
+  'readingLogs',
+  'playLogs',
+] as const;
+const LEGACY_SEASON_FIELDS: string[] = ['progressStatus', 'completedAt', 'review'];
+
 export function parseItem(raw: unknown): LibraryItem {
   if (!isObject(raw)) throw new Error('not a JSON object');
 
@@ -42,14 +51,7 @@ export function parseItem(raw: unknown): LibraryItem {
     ...raw,
   };
 
-  if (
-    !TRACKABLE_TYPES.includes(type as (typeof TRACKABLE_TYPES)[number]) ||
-    item.progressStatus !== 'completed' ||
-    typeof item.completedAt !== 'string' ||
-    !/^\d{4}-\d{2}-\d{2}T/.test(item.completedAt) ||
-    !validDate(item.completedAt)
-  )
-    delete item.completedAt;
+  for (const key of LEGACY_TRACKING_FIELDS) delete item[key];
 
   const relatedIds = normalizeRelatedIds(item.relatedItemIds, id);
   if (relatedIds.length) item.relatedItemIds = relatedIds;
@@ -91,9 +93,6 @@ export function parseItem(raw: unknown): LibraryItem {
     if (typeof item.linkedItemId !== 'string' || !item.linkedItemId) {
       delete item.linkedItemId;
     }
-  }
-  if (item.type === 'tiktok') {
-    delete item.progressStatus;
   }
   if (item.type === 'article') {
     const summary = parseArticleSummary(item.aiSummary);
@@ -154,32 +153,6 @@ export function parseItem(raw: unknown): LibraryItem {
     if (typeof item.publisher === 'string') {
       item.publisher = decodeHTML(item.publisher);
     }
-    item.readingLogs = Array.isArray(item.readingLogs)
-      ? item.readingLogs.filter(
-          (log): log is Record<string, unknown> =>
-            isObject(log) &&
-            typeof log.id === 'string' &&
-            /^\d{4}-\d{2}-\d{2}$/.test(String(log.date)) &&
-            Number.isInteger(log.page) &&
-            (log.page as number) >= 0 &&
-            typeof log.createdAt === 'string' &&
-            (log.noteId === undefined || typeof log.noteId === 'string')
-        )
-      : [];
-  }
-  if (item.type === 'game') {
-    item.playLogs = Array.isArray(item.playLogs)
-      ? item.playLogs.filter(
-          (log) =>
-            isObject(log) &&
-            typeof log.id === 'string' &&
-            !!log.id.trim() &&
-            !!parseDayKey(log.date) &&
-            typeof log.createdAt === 'string' &&
-            !!validDate(log.createdAt) &&
-            (log.noteId === undefined || (typeof log.noteId === 'string' && !!log.noteId.trim()))
-        )
-      : [];
   }
   if (item.type === 'music') {
     if (typeof item.artist === 'string') {
@@ -234,29 +207,12 @@ export function parseItem(raw: unknown): LibraryItem {
               typeof season.name === 'string'
           )
           .map((season) => ({
-            ...Object.fromEntries(Object.entries(season).filter(([key]) => key !== 'review')),
+            ...Object.fromEntries(
+              Object.entries(season).filter(([key]) => !LEGACY_SEASON_FIELDS.includes(key))
+            ),
             name: decodeHTML(season.name as string),
-            progressStatus: MEDIA_PROGRESS_STATUSES.includes(
-              season.progressStatus as (typeof MEDIA_PROGRESS_STATUSES)[number]
-            )
-              ? season.progressStatus
-              : 'want',
             ...(typeof season.overview === 'string'
               ? { overview: decodeHTML(season.overview) }
-              : {}),
-            ...(season.review &&
-            isObject(season.review) &&
-            (typeof season.review.rating === 'number' || typeof season.review.comments === 'string')
-              ? {
-                  review: {
-                    ...(typeof season.review.rating === 'number'
-                      ? { rating: season.review.rating }
-                      : {}),
-                    ...(typeof season.review.comments === 'string'
-                      ? { comments: decodeHTML(season.review.comments) }
-                      : {}),
-                  },
-                }
               : {}),
           }))
       : [];

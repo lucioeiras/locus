@@ -1,16 +1,4 @@
-import type { LibraryItem, MediaProgressStatus } from './types';
-
-export const STATUS_FOLDERS: { key: MediaProgressStatus; title: string; color: string }[] = [
-  { key: 'want', title: 'Want to', color: '#93c5fd' },
-  { key: 'in-progress', title: 'In progress', color: '#fcd34d' },
-  { key: 'completed', title: 'Completed', color: '#6ee7b7' },
-  { key: 'abandoned', title: 'Abandoned', color: '#a1a1aa' },
-];
-
-export function matchesStatus(item: LibraryItem, status: MediaProgressStatus): boolean {
-  if (!('progressStatus' in item)) return false;
-  return (item.progressStatus ?? 'want') === status;
-}
+import type { LibraryItem } from './types';
 
 export function getItemArtwork(item: LibraryItem): string | undefined {
   switch (item.type) {

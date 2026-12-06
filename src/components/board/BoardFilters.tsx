@@ -3,13 +3,10 @@ import {
   Archive,
   ArrowLeft,
   AudioLines,
-  Bookmark,
   BookOpen,
   Check,
   ChevronRight,
-  CircleCheck,
   Clapperboard,
-  Clock,
   Eraser,
   FileText,
   Gamepad2,
@@ -47,7 +44,7 @@ import { Button } from '@/components/Button';
 import { DROPDOWN_ROW_CLASS, DropdownPanel } from '@/components/menus/DropdownPanel';
 import { translate, useLocalization } from '@/lib/i18n';
 import { CARD_TYPE_LABELS } from '@/lib/library/activity';
-import { ITEM_TYPES, type LibraryItemType, type MediaProgressStatus } from '@/lib/library/types';
+import { ITEM_TYPES, type LibraryItemType } from '@/lib/library/types';
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
 
@@ -73,17 +70,7 @@ const CARD_TYPE_ICONS = {
   game: Gamepad2,
 } satisfies Record<LibraryItemType, ComponentType<{ size?: number; color?: string }>>;
 
-const STATUS_OPTIONS = [
-  ['want', 'Want to', Bookmark],
-  ['in-progress', 'In progress', Clock],
-  ['completed', 'Done', CircleCheck],
-] as const satisfies readonly (readonly [
-  MediaProgressStatus,
-  string,
-  ComponentType<{ size?: number; color?: string }>,
-])[];
-
-type FilterPage = 'main' | 'status' | 'type';
+type FilterPage = 'main' | 'type';
 type FilterIcon = ComponentType<{ size?: number; color?: string }>;
 
 const TYPE_OPTIONS = ITEM_TYPES.map((type) => ({
@@ -91,7 +78,6 @@ const TYPE_OPTIONS = ITEM_TYPES.map((type) => ({
   label: CARD_TYPE_LABELS[type],
   icon: CARD_TYPE_ICONS[type],
 }));
-const PROGRESS_OPTIONS = STATUS_OPTIONS.map(([value, label, icon]) => ({ value, label, icon }));
 
 function FilterRow({
   label,
@@ -175,8 +161,6 @@ export function BoardFilters({
   top,
   selectedType,
   onSelectType,
-  selectedStatus,
-  onSelectStatus,
   showArchived,
   onToggleArchived,
   canClear,
@@ -185,8 +169,6 @@ export function BoardFilters({
   top: number;
   selectedType: LibraryItemType | null;
   onSelectType: (type: LibraryItemType | null) => void;
-  selectedStatus: MediaProgressStatus | null;
-  onSelectStatus: (status: MediaProgressStatus | null) => void;
   showArchived: boolean;
   onToggleArchived: () => void;
   canClear: boolean;
@@ -197,13 +179,9 @@ export function BoardFilters({
   const { height, width } = useWindowDimensions();
   const [page, setPage] = useState<FilterPage | null>(null);
   const isOpen = page !== null;
-  const hasActiveFilter = selectedType !== null || selectedStatus !== null || showArchived;
+  const hasActiveFilter = selectedType !== null || showArchived;
   const close = () => setPage(null);
   const panelTop = top + BOARD_FILTER_HEADER_HEIGHT;
-  const statusLabel =
-    selectedStatus === 'abandoned'
-      ? 'Abandoned'
-      : (PROGRESS_OPTIONS.find(({ value }) => value === selectedStatus)?.label ?? 'All');
 
   useFocusEffect(useCallback(() => () => setPage(null), []));
   useEffect(() => {
@@ -255,9 +233,7 @@ export function BoardFilters({
       {page && (
         <DropdownPanel
           testID={`board-filters-${page}`}
-          accessibilityLabel={translate(
-            page === 'main' ? 'Filters' : page === 'status' ? 'Status' : 'Type'
-          )}
+          accessibilityLabel={translate(page === 'main' ? 'Filters' : 'Type')}
           onAccessibilityEscape={close}
           className="absolute right-4"
           style={{ top: panelTop, width: Math.min(280, width - 32) }}
@@ -270,13 +246,6 @@ export function BoardFilters({
           >
             {page === 'main' ? (
               <>
-                <FilterRow
-                  label={translate('Status')}
-                  detail={translate(statusLabel)}
-                  icon={ListFilter}
-                  opensSubmenu
-                  onPress={() => setPage('status')}
-                />
                 <FilterRow
                   label={translate('Type')}
                   detail={translate(selectedType ? CARD_TYPE_LABELS[selectedType] : 'All')}
@@ -311,25 +280,14 @@ export function BoardFilters({
                   icon={ArrowLeft}
                   onPress={() => setPage('main')}
                 />
-                {page === 'status' ? (
-                  <FilterOptions
-                    options={PROGRESS_OPTIONS}
-                    selected={selectedStatus}
-                    onSelect={(value) => {
-                      onSelectStatus(value);
-                      close();
-                    }}
-                  />
-                ) : (
-                  <FilterOptions
-                    options={TYPE_OPTIONS}
-                    selected={selectedType}
-                    onSelect={(value) => {
-                      onSelectType(value);
-                      close();
-                    }}
-                  />
-                )}
+                <FilterOptions
+                  options={TYPE_OPTIONS}
+                  selected={selectedType}
+                  onSelect={(value) => {
+                    onSelectType(value);
+                    close();
+                  }}
+                />
               </>
             )}
           </ScrollView>

@@ -1,4 +1,4 @@
-import type { LibraryItem, MediaProgressStatus } from './types';
+import type { LibraryItem } from './types';
 
 /** Reserved tag stored on archived cards for a visible marker. */
 export const ARCHIVED_TAG = 'Archived';
@@ -9,13 +9,6 @@ export const ARCHIVE_RETENTION_STORAGE_KEY = '@locus_archived_retention_days';
 
 export function isArchived(item: Pick<LibraryItem, 'archivedAt'>): boolean {
   return typeof item.archivedAt === 'string';
-}
-
-export function shouldAskToArchiveAfterCompletion(
-  nextStatus: MediaProgressStatus,
-  alreadyArchived: boolean
-): boolean {
-  return nextStatus === 'completed' && !alreadyArchived;
 }
 
 export function filterArchivedItems<T extends Pick<LibraryItem, 'archivedAt'>>(

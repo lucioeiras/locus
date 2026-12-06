@@ -1,6 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ActivityCalendar } from '@/components/profile/ActivityCalendar';
-import { CompletionChart } from '@/components/profile/CompletionChart';
 import { ProfileSelect } from '@/components/profile/ProfileSelect';
 import { setActiveLanguage } from '@/lib/i18n/locale';
 
@@ -58,12 +57,6 @@ it('starts the Portuguese added-cards calendar on Monday with Portuguese weekday
   ]);
   unmount();
   setActiveLanguage('en');
-});
-it('shows all twelve accessible counts and an empty state', async () => {
-  await render(<CompletionChart months={Array.from({ length: 12 }, () => [])} year={2026} />);
-  expect(screen.getByLabelText('January 2026: 0 cards completed')).toBeTruthy();
-  expect(screen.getByLabelText('December 2026: 0 cards completed')).toBeTruthy();
-  expect(screen.getByText('No completions recorded for this selection.')).toBeTruthy();
 });
 it('opens a select, switches its value, and closes the options', async () => {
   const onSelect = jest.fn();

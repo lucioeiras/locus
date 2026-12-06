@@ -50,15 +50,7 @@ export default function ReviewScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const sourceId = getSourceId(source);
   const items = useMemo(
-    () =>
-      state.status === 'ready'
-        ? state.result.items.filter(
-            (item) =>
-              !isArchived(item) &&
-              (!('progressStatus' in item) ||
-                (item.progressStatus !== 'in-progress' && item.progressStatus !== 'completed'))
-          )
-        : [],
+    () => (state.status === 'ready' ? state.result.items.filter((item) => !isArchived(item)) : []),
     [state]
   );
   const availableIds = useMemo(() => new Set(items.map((item) => item.id)), [items]);

@@ -5,25 +5,15 @@ import { cssInterop } from 'nativewind';
 import { Gamepad2 } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
-import type { MediaProgressStatus } from '@/lib/library/types';
-
-import { ProgressStatus } from './ProgressStatus';
-
 cssInterop(ExpoImage, { className: 'style' });
 
 type GameCardProps = {
   title: string;
   cover: string;
   hideTitleAndAuthor?: boolean;
-  progressStatus?: MediaProgressStatus;
 };
 
-export const GameCard = ({
-  title,
-  cover,
-  hideTitleAndAuthor = false,
-  progressStatus,
-}: GameCardProps) => {
+export const GameCard = ({ title, cover, hideTitleAndAuthor = false }: GameCardProps) => {
   const { colors: themeColors } = useAppTheme();
   return (
     <View className="w-full">
@@ -49,7 +39,6 @@ export const GameCard = ({
           >
             {decodeHTML(title)}
           </Text>
-          <ProgressStatus type="game" status={progressStatus} />
         </View>
       )}
     </View>

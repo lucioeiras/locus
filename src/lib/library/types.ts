@@ -12,10 +12,6 @@
 
 export const SCHEMA_VERSION = 1 as const;
 
-/** Reading, watching, or playing progress for trackable library items. */
-export const MEDIA_PROGRESS_STATUSES = ['want', 'in-progress', 'completed', 'abandoned'] as const;
-export type MediaProgressStatus = (typeof MEDIA_PROGRESS_STATUSES)[number];
-
 /** Relative path inside the library (`images/foo.jpg`) or a remote/data URI. */
 export type ImageRef = string;
 
@@ -39,12 +35,6 @@ type BaseItem = {
   /** ISO timestamp set when the card was archived. */
   archivedAt?: string;
   note?: string;
-};
-
-/** A personal review score from 0.5 to 7, in half-star increments. */
-export type MediaReview = {
-  rating: number;
-  comments?: string;
 };
 
 export type NoteItem = BaseItem & {
@@ -109,9 +99,6 @@ export type ArticleSummary = {
 
 export type ArticleItem = BaseItem & {
   type: 'article';
-  /** ISO timestamp of the current completion; absent for legacy cards. */
-  completedAt?: string;
-  progressStatus?: Exclude<MediaProgressStatus, 'abandoned'>;
   url: string;
   title: string;
   origin: string;
@@ -142,9 +129,6 @@ export type ArticleReadingBlock = {
 
 export type YouTubeItem = BaseItem & {
   type: 'youtube';
-  /** ISO timestamp of the current completion; absent for legacy cards. */
-  completedAt?: string;
-  progressStatus?: Exclude<MediaProgressStatus, 'abandoned'>;
   url: string;
   title: string;
   thumbnail: ImageRef;
@@ -187,10 +171,6 @@ export type RedditItem = BaseItem & {
 
 export type BookItem = BaseItem & {
   type: 'book';
-  review?: MediaReview;
-  /** ISO timestamp of the current completion; absent for legacy cards. */
-  completedAt?: string;
-  progressStatus?: MediaProgressStatus;
   isbn: string;
   title: string;
   authors: string[];
@@ -200,17 +180,7 @@ export type BookItem = BaseItem & {
   publisher?: string;
   publishedDate?: string;
   pageCount?: number;
-  readingLogs?: BookReadingLog[];
   url?: string;
-};
-
-export type BookReadingLog = {
-  id: string;
-  /** Local calendar date in YYYY-MM-DD format. */
-  date: string;
-  page: number;
-  createdAt: string;
-  noteId?: string;
 };
 
 export type MusicItem = BaseItem & {
@@ -229,10 +199,6 @@ export type MusicItem = BaseItem & {
 
 export type MovieItem = BaseItem & {
   type: 'movie';
-  review?: MediaReview;
-  /** ISO timestamp of the current completion; absent for legacy cards. */
-  completedAt?: string;
-  progressStatus?: MediaProgressStatus;
   tmdbId: number;
   title: string;
   originalTitle?: string;
@@ -261,15 +227,10 @@ export type TvShowSeason = {
   overview?: string;
   airDate?: string;
   episodeCount?: number;
-  progressStatus: MediaProgressStatus;
-  completedAt?: string;
-  review?: { rating?: number; comments?: string };
 };
 
 export type TvShowItem = BaseItem & {
   type: 'tvshow';
-  completedAt?: string;
-  progressStatus?: MediaProgressStatus;
   tmdbId: number;
   title: string;
   originalTitle?: string;
@@ -283,21 +244,8 @@ export type TvShowItem = BaseItem & {
   seasons: TvShowSeason[];
 };
 
-export type GamePlayLog = {
-  id: string;
-  /** Local calendar date in YYYY-MM-DD format. */
-  date: string;
-  createdAt: string;
-  noteId?: string;
-};
-
 export type GameItem = BaseItem & {
   type: 'game';
-  review?: MediaReview;
-  /** ISO timestamp of the current completion; absent for legacy cards. */
-  completedAt?: string;
-  progressStatus?: MediaProgressStatus;
-  playLogs?: GamePlayLog[];
   rawgId?: number;
   title: string;
   cover: ImageRef;

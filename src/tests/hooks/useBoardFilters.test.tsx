@@ -10,7 +10,6 @@ const cards: LibraryItem[] = [
     isbn: '123',
     authors: [],
     tags: ['topic'],
-    progressStatus: 'completed',
     createdAt: '2026-01-01T12:00:00Z',
     updatedAt: '',
     version: 1,
@@ -31,7 +30,6 @@ const cards: LibraryItem[] = [
     isbn: '123',
     authors: [],
     archivedAt: '2026-01-03',
-    progressStatus: 'completed',
     createdAt: '2026-01-01T12:00:00Z',
     updatedAt: '',
     version: 1,
@@ -47,18 +45,28 @@ const base = {
   sourceKey: 'one',
 };
 
-it('combines type, tag, status, folder and date filters without archived cards leaking in', async () => {
+it('combines type, tag, folder and date filters without archived cards leaking in', async () => {
   const view = await renderHook(() =>
     useBoardFilters({
       ...base,
       searchType: 'book',
       searchTag: 'topic',
-      folderKind: 'status',
-      folderKey: 'completed',
+      folderKind: 'tag',
+      folderKey: 'topic',
       addedOn: '2026-01-01',
     })
   );
   expect(view.result.current.displayedItems.map((card) => card.id)).toEqual(['one']);
+});
+
+it('ignores old progress-status folder links', async () => {
+  const view = await renderHook(() =>
+    useBoardFilters({ ...base, folderKind: 'status', folderKey: 'completed' })
+  );
+  expect(view.result.current.activeFolderKind).toBeNull();
+  expect(view.result.current.hasActiveFilter).toBe(false);
+  expect(view.result.current.displayedItems.map((card) => card.id)).toEqual(['one', 'two']);
+  expect(view.result.current).not.toHaveProperty('activeStatus');
 });
 
 it('ignores invalid date filters and resets local selection on source changes', async () => {

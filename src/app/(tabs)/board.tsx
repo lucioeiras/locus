@@ -60,7 +60,6 @@ import { CARD_TYPE_LABELS, parseDayKey } from '@/lib/library/activity';
 import type { ArchiveRetentionDays } from '@/lib/library/archive';
 import { ARCHIVE_RETENTION_STORAGE_KEY } from '@/lib/library/archive';
 import { isLinkableItem, type LinkableItem } from '@/lib/library/links';
-import type { MediaProgressStatus } from '@/lib/library/types';
 import { type LibraryItem } from '@/lib/library/types';
 
 type BoardGridContextType = {
@@ -160,10 +159,8 @@ export default function BoardScreen() {
     clearFolderFilter,
     handleSearchChange,
     activeType,
-    activeStatus,
     hasActiveFilter,
     handleTypeFilter,
-    handleStatusFilter,
     displayedItems,
     resetBoardFilters,
   } = useBoardFilters({
@@ -427,43 +424,31 @@ export default function BoardScreen() {
                     type: typeLabel,
                     query: queryLabel ?? '',
                   })
-                : activeStatus
-                  ? translate('No cards with status %{status}', {
-                      status: translate(
-                        activeStatus === 'want'
-                          ? 'Want to'
-                          : activeStatus === 'in-progress'
-                            ? 'In progress'
-                            : activeStatus === 'completed'
-                              ? 'Done'
-                              : 'Abandoned'
-                      ),
-                    })
-                  : activeFolderKind
+                : activeFolderKind
+                  ? translate(
+                      searchTag && queryLabel
+                        ? 'No cards in %{folder} with tag #%{tag} matching "%{query}"'
+                        : searchTag
+                          ? 'No cards in %{folder} with tag #%{tag}'
+                          : queryLabel
+                            ? 'No cards in %{folder} matching "%{query}"'
+                            : 'No cards in %{folder}',
+                      {
+                        folder: folderLabel ?? translate('this folder'),
+                        tag: searchTag ?? '',
+                        query: queryLabel ?? '',
+                      }
+                    )
+                  : searchTag
                     ? translate(
-                        searchTag && queryLabel
-                          ? 'No cards in %{folder} with tag #%{tag} matching "%{query}"'
-                          : searchTag
-                            ? 'No cards in %{folder} with tag #%{tag}'
-                            : queryLabel
-                              ? 'No cards in %{folder} matching "%{query}"'
-                              : 'No cards in %{folder}',
-                        {
-                          folder: folderLabel ?? translate('this folder'),
-                          tag: searchTag ?? '',
-                          query: queryLabel ?? '',
-                        }
+                        queryLabel
+                          ? 'No cards with tag #%{tag} matching "%{query}"'
+                          : 'No cards with tag #%{tag}',
+                        { tag: searchTag, query: queryLabel ?? '' }
                       )
-                    : searchTag
-                      ? translate(
-                          queryLabel
-                            ? 'No cards with tag #%{tag} matching "%{query}"'
-                            : 'No cards with tag #%{tag}',
-                          { tag: searchTag, query: queryLabel ?? '' }
-                        )
-                      : translate('No cards matching "%{query}"', {
-                          query: queryLabel ?? '',
-                        })
+                    : translate('No cards matching "%{query}"', {
+                        query: queryLabel ?? '',
+                      })
           }
         >
           <Pressable
@@ -499,7 +484,6 @@ export default function BoardScreen() {
     hasActiveFilter,
     activeDay,
     activeType,
-    activeStatus,
     isSearching,
     searchType,
     searchQuery,
@@ -552,10 +536,6 @@ export default function BoardScreen() {
                     {
                       kind: 'folder' as const,
                       label: folderLabel ?? activeFolderKey ?? '',
-                      status:
-                        activeFolderKind === 'status'
-                          ? (activeFolderKey as MediaProgressStatus)
-                          : undefined,
                       onRemove: clearFolderFilter,
                     },
                   ]
@@ -736,8 +716,6 @@ export default function BoardScreen() {
               top={headerTop}
               selectedType={activeType}
               onSelectType={handleTypeFilter}
-              selectedStatus={activeStatus}
-              onSelectStatus={handleStatusFilter}
               showArchived={showArchived}
               onToggleArchived={() => setShowArchived((value) => !value)}
               canClear={hasActiveFilter}

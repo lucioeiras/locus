@@ -228,34 +228,19 @@ it('keeps a card, advances, and opens its detail page when tapped', async () => 
   expect(mockDeleteItems).not.toHaveBeenCalled();
 });
 
-const book = (
-  progressStatus?: 'want' | 'in-progress' | 'completed' | 'abandoned'
-): LibraryItem => ({
-  ...first,
-  id: 'book',
-  type: 'book',
-  title: 'Book',
-  isbn: '',
-  authors: [],
-  progressStatus,
-});
-
-it.each(['in-progress', 'completed'] as const)(
-  'excludes %s cards from review and subsequent rounds',
-  async (status) => {
-    ready([first, book(status)]);
-    await renderReview();
-
-    expect(screen.queryByText('book')).toBeNull();
-    expect(screen.queryByTestId('review-background-card-book')).toBeNull();
-    await fireEvent.press(screen.getByLabelText('Keep card'));
-    expect(within(screen.getByTestId('review-current-card')).getByText('first')).toBeTruthy();
-    expect(screen.queryByText('book')).toBeNull();
-  }
-);
+const book = (extra: Record<string, unknown> = {}): LibraryItem =>
+  ({
+    ...first,
+    id: 'book',
+    type: 'book',
+    title: 'Book',
+    isbn: '',
+    authors: [],
+    ...extra,
+  }) as LibraryItem;
 
 it('excludes archived cards from review and its background previews', async () => {
-  ready([first, { ...book('want'), archivedAt: '2026-10-30T12:00:00.000Z' }]);
+  ready([first, book({ archivedAt: '2026-10-30T12:00:00.000Z' })]);
   await renderReview();
 
   expect(screen.queryByTestId('review-background-card-book')).toBeNull();
@@ -263,39 +248,13 @@ it('excludes archived cards from review and its background previews', async () =
   expect(within(screen.getByTestId('review-current-card')).getByText('first')).toBeTruthy();
 });
 
-it.each(['want', 'abandoned', undefined] as const)(
-  'keeps cards with status %s eligible for review',
-  async (status) => {
-    ready([book(status)]);
+it.each(['want', 'in-progress', 'completed', 'abandoned', undefined])(
+  'keeps cards eligible for review regardless of a legacy %s status',
+  async (progressStatus) => {
+    ready([book({ progressStatus })]);
     await renderReview();
 
     expect(within(screen.getByTestId('review-current-card')).getByText('book')).toBeTruthy();
-  }
-);
-
-it.each(['in-progress', 'completed'] as const)(
-  'shows the empty state when every card is %s',
-  async (status) => {
-    ready([book(status)]);
-    await renderReview();
-
-    expect(screen.getByText('No cards to review yet')).toBeTruthy();
-    expect(screen.queryByTestId('review-current-card')).toBeNull();
-    expect(screen.queryByText('book')).toBeNull();
-  }
-);
-
-it.each(['in-progress', 'completed'] as const)(
-  'removes a queued card when its status changes to %s',
-  async (status) => {
-    ready([book('want'), first]);
-    const view = await renderReview();
-
-    ready([book(status), first]);
-    await view.rerender(<ReviewScreen />);
-
-    expect(screen.queryByText('book')).toBeNull();
-    expect(within(screen.getByTestId('review-current-card')).getByText('first')).toBeTruthy();
   }
 );
 

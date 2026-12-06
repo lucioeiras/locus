@@ -31,7 +31,6 @@ describe('FolderTile', () => {
       <FolderTile
         title="Read later"
         items={[]}
-        status="want"
         onPress={onPress}
         onLongPress={onLongPress}
         onToggleHighlight={onToggleHighlight}
@@ -56,15 +55,13 @@ describe('FolderTile', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it('localizes automatic status folder names without changing custom folder names', async () => {
+  it('shows custom folder names as typed while localizing the card count', async () => {
     setActiveLanguage('pt');
-    const { getByText, getByLabelText, rerender } = await render(
-      <FolderTile title="In progress" status="in-progress" items={[]} onPress={jest.fn()} />
+    const { getByText, getByLabelText } = await render(
+      <FolderTile title="In progress" items={[]} onPress={jest.fn()} />
     );
-    expect(getByText('Em andamento')).toBeTruthy();
-    expect(getByLabelText('Em andamento, 0 cartões')).toBeTruthy();
-    await rerender(<FolderTile title="Minha pasta" items={[]} onPress={jest.fn()} />);
-    expect(getByText('Minha pasta')).toBeTruthy();
+    expect(getByText('In progress')).toBeTruthy();
+    expect(getByLabelText('In progress, 0 cartões')).toBeTruthy();
     setActiveLanguage('en');
   });
 });

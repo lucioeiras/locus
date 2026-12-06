@@ -16,8 +16,6 @@ async function renderFilters(props?: Partial<React.ComponentProps<typeof BoardFi
       top={64}
       selectedType={null}
       onSelectType={jest.fn()}
-      selectedStatus={null}
-      onSelectStatus={jest.fn()}
       showArchived={false}
       onToggleArchived={jest.fn()}
       canClear={false}
@@ -38,8 +36,8 @@ it('opens one menu with the filters and a disabled clear action when nothing is 
   await fireEvent.press(trigger);
   expect(view.getByRole('button', { name: 'Filters', expanded: true })).toBeTruthy();
   expect(view.getByTestId('board-filters-main')).toBeTruthy();
-  expect(view.getAllByRole('menuitem')).toHaveLength(4);
-  expect(view.getByRole('menuitem', { name: 'Status: All' })).toBeTruthy();
+  expect(view.getAllByRole('menuitem')).toHaveLength(3);
+  expect(view.queryByRole('menuitem', { name: 'Status: All' })).toBeNull();
   expect(view.getByRole('menuitem', { name: 'Type: All' })).toBeTruthy();
   expect(view.getByRole('menuitem', { name: 'Archived', selected: false })).toBeTruthy();
   expect(view.getByRole('menuitem', { name: 'Clear filters', disabled: true })).toBeTruthy();
@@ -54,19 +52,6 @@ it('clears active filters and closes the menu', async () => {
 
   expect(onClear).toHaveBeenCalledTimes(1);
   expect(view.queryByTestId('board-filters-main')).toBeNull();
-});
-
-it('opens the status submenu and closes it when a status is picked', async () => {
-  const onSelectStatus = jest.fn();
-  const view = await renderFilters({ onSelectStatus });
-
-  await fireEvent.press(view.getByRole('button', { name: 'Filters' }));
-  await fireEvent.press(view.getByRole('menuitem', { name: 'Status: All' }));
-  expect(view.getByTestId('board-filters-status')).toBeTruthy();
-  expect(view.getByRole('menuitem', { name: 'All', selected: true })).toBeTruthy();
-  await fireEvent.press(view.getByRole('menuitem', { name: 'Done' }));
-  expect(onSelectStatus).toHaveBeenCalledWith('completed');
-  expect(view.queryByTestId(/^board-filters-/)).toBeNull();
 });
 
 it('can return from the type submenu to toggle archived cards', async () => {
@@ -102,16 +87,6 @@ it.each(['All', 'Books'])('clears the selected type with %s', async (option) => 
   expect(view.getByRole('menuitem', { name: 'Books', selected: true })).toBeTruthy();
   await fireEvent.press(view.getByRole('menuitem', { name: option }));
   expect(onSelectType).toHaveBeenCalledWith(null);
-});
-
-it('clears the selected status by selecting it again', async () => {
-  const onSelectStatus = jest.fn();
-  const view = await renderFilters({ onSelectStatus, selectedStatus: 'completed' });
-
-  await fireEvent.press(view.getByRole('button', { name: 'Filters' }));
-  await fireEvent.press(view.getByRole('menuitem', { name: 'Status: Done' }));
-  await fireEvent.press(view.getByRole('menuitem', { name: 'Done', selected: true }));
-  expect(onSelectStatus).toHaveBeenCalledWith(null);
 });
 
 it('returns to the main menu on reopening after dismissal', async () => {

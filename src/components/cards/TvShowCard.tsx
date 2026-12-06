@@ -5,16 +5,11 @@ import { cssInterop } from 'nativewind';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import type { MediaProgressStatus } from '@/lib/library/types';
-
-import { ProgressStatus } from './ProgressStatus';
-
 cssInterop(ExpoImage, { className: 'style' });
 
 type TvShowCardProps = {
   title: string;
   poster: string;
-  progressStatus?: MediaProgressStatus;
   hideTitleAndAuthor?: boolean;
   onAspectRatioChange?: (ratio: number) => void;
 };
@@ -22,7 +17,6 @@ type TvShowCardProps = {
 export function TvShowCard({
   title,
   poster,
-  progressStatus,
   hideTitleAndAuthor = false,
   onAspectRatioChange,
 }: TvShowCardProps) {
@@ -62,7 +56,6 @@ export function TvShowCard({
           >
             {cleanTitle}
           </Text>
-          <ProgressStatus type="tvshow" status={progressStatus} />
         </View>
       )}
     </View>

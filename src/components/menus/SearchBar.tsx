@@ -1,17 +1,7 @@
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
 import { BlurView } from 'expo-blur';
-import {
-  Bookmark,
-  Calendar,
-  CircleCheck,
-  Clock,
-  Folder,
-  Hash,
-  Search,
-  Ban,
-  X,
-} from 'lucide-react-native';
+import { Calendar, Folder, Hash, Search, X } from 'lucide-react-native';
 import { type ReactNode, type RefObject, useRef } from 'react';
 import {
   KeyboardAvoidingView,
@@ -25,22 +15,12 @@ import {
 } from 'react-native';
 
 import { translate, useLocalization } from '@/lib/i18n';
-import { STATUS_FOLDERS } from '@/lib/library/organize';
-import type { MediaProgressStatus } from '@/lib/library/types';
-
-const statusIcons = {
-  want: Bookmark,
-  'in-progress': Clock,
-  completed: CircleCheck,
-  abandoned: Ban,
-} satisfies Record<MediaProgressStatus, typeof Folder>;
 
 export const SEARCH_BAR_VERTICAL_MARGIN = 12;
 
 type SearchFilter = {
   kind: 'tag' | 'folder' | 'date';
   label: string;
-  status?: MediaProgressStatus;
   onRemove: () => void;
 };
 
@@ -124,27 +104,13 @@ export function SearchBar({
             <View className="flex-1 flex-row flex-nowrap items-center gap-2">
               {filters.map((filter) => {
                 const isTag = filter.kind === 'tag';
-                const status = filter.status
-                  ? STATUS_FOLDERS.find((folder) => folder.key === filter.status)
-                  : null;
-                const Icon = status
-                  ? statusIcons[status.key]
-                  : isTag
-                    ? Hash
-                    : filter.kind === 'date'
-                      ? Calendar
-                      : Folder;
+                const Icon = isTag ? Hash : filter.kind === 'date' ? Calendar : Folder;
                 const isDate = filter.kind === 'date';
-                const iconColor =
-                  (status
-                    ? {
-                        want: themeColors.blue1,
-                        'in-progress': themeColors.amber1,
-                        completed: themeColors.green1,
-                        abandoned: themeColors.gray8,
-                      }[status.key]
-                    : undefined) ??
-                  (isTag ? themeColors.blue2 : isDate ? themeColors.amber3 : themeColors.purple1);
+                const iconColor = isTag
+                  ? themeColors.blue2
+                  : isDate
+                    ? themeColors.amber3
+                    : themeColors.purple1;
                 return (
                   <Pressable
                     key={`${filter.kind}:${filter.label}`}
@@ -164,7 +130,6 @@ export function SearchBar({
                     <Text
                       numberOfLines={1}
                       className={`max-w-[180px] font-sans-medium text-base ${isTag ? 'text-blue2' : isDate ? 'text-amber3' : 'text-purple1'}`}
-                      style={status ? { color: iconColor } : undefined}
                     >
                       {filter.label}
                     </Text>

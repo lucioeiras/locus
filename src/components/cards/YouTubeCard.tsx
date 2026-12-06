@@ -5,9 +5,6 @@ import { YoutubeLogoIcon } from 'phosphor-react-native';
 import { Play } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
-import type { YouTubeItem } from '@/lib/library/types';
-
-import { ProgressStatus } from './ProgressStatus';
 import { LocalizedText } from '@/components/LocalizedText';
 
 cssInterop(ExpoImage, { className: 'style' });
@@ -15,18 +12,10 @@ cssInterop(ExpoImage, { className: 'style' });
 type YouTubeCardProps = {
   videoTitle: string;
   thumbnail: string;
-  progressStatus?: YouTubeItem['progressStatus'];
   compactHeight?: number;
-  hideProgressStatus?: boolean;
 };
 
-export const YouTubeCard = ({
-  videoTitle,
-  thumbnail,
-  progressStatus,
-  compactHeight,
-  hideProgressStatus = false,
-}: YouTubeCardProps) => {
+export const YouTubeCard = ({ videoTitle, thumbnail, compactHeight }: YouTubeCardProps) => {
   const compact = compactHeight !== undefined;
 
   return (
@@ -73,11 +62,6 @@ export const YouTubeCard = ({
           </>
         )}
       </View>
-      {!compact && !hideProgressStatus && (
-        <View className="my-2.5">
-          <ProgressStatus type="youtube" status={progressStatus} />
-        </View>
-      )}
     </View>
   );
 };

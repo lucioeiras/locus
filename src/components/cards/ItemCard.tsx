@@ -28,7 +28,6 @@ type ItemCardProps = {
   item: LibraryItem;
   linkedItem?: LinkableItem;
   hideTitleAndAuthor?: boolean;
-  hideProgressStatus?: boolean;
   showAudioPlaybackRate?: boolean;
   compactAudioWaveform?: boolean;
   stackedAudioControls?: boolean;
@@ -53,7 +52,6 @@ export const ItemCard = memo(function ItemCard({
   item,
   linkedItem,
   hideTitleAndAuthor = false,
-  hideProgressStatus = false,
   showAudioPlaybackRate = false,
   compactAudioWaveform = false,
   stackedAudioControls = false,
@@ -143,9 +141,7 @@ export const ItemCard = memo(function ItemCard({
             articleTitle={item.title}
             thumbnail={item.thumbnail}
             origin={item.origin}
-            progressStatus={item.progressStatus}
             compactHeight={fixedHeight}
-            hideProgressStatus={hideProgressStatus}
           />
         );
       case 'youtube':
@@ -153,9 +149,7 @@ export const ItemCard = memo(function ItemCard({
           <YouTubeCard
             videoTitle={item.title}
             thumbnail={item.thumbnail}
-            progressStatus={item.progressStatus}
             compactHeight={fixedHeight}
-            hideProgressStatus={hideProgressStatus}
           />
         );
       case 'tiktok':
@@ -205,7 +199,6 @@ export const ItemCard = memo(function ItemCard({
             publisher={item.publisher}
             publishedDate={item.publishedDate}
             pageCount={item.pageCount}
-            progressStatus={item.progressStatus}
           />
         );
       case 'music':
@@ -228,7 +221,6 @@ export const ItemCard = memo(function ItemCard({
             voteAverage={item.voteAverage}
             genres={item.genres}
             runtime={item.runtime}
-            progressStatus={item.progressStatus}
             onAspectRatioChange={onPinnedAspectRatioChange}
           />
         );
@@ -237,19 +229,13 @@ export const ItemCard = memo(function ItemCard({
           <TvShowCard
             title={item.title}
             poster={item.poster}
-            progressStatus={item.progressStatus}
             hideTitleAndAuthor={hideTitleAndAuthor}
             onAspectRatioChange={onPinnedAspectRatioChange}
           />
         );
       case 'game':
         return (
-          <GameCard
-            title={item.title}
-            cover={item.cover}
-            hideTitleAndAuthor={hideTitleAndAuthor}
-            progressStatus={item.progressStatus}
-          />
+          <GameCard title={item.title} cover={item.cover} hideTitleAndAuthor={hideTitleAndAuthor} />
         );
     }
   }, [
@@ -259,7 +245,6 @@ export const ItemCard = memo(function ItemCard({
     compactTikTokThumbnail,
     fixedHeight,
     hideTitleAndAuthor,
-    hideProgressStatus,
     interactiveTweetLongPress,
     interactiveTweetPress,
     item,

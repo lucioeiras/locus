@@ -7,7 +7,6 @@ import {
   Download,
   Upload,
   FileText,
-  Gamepad2,
   FolderPlus,
   Share2,
   Mic,
@@ -38,10 +37,6 @@ type CardActionsProps = {
   onTranscribeAudio?: () => void;
   isTranscribingAudio?: boolean;
   showTranscribeAudio?: boolean;
-  showLogPlay?: boolean;
-  onLogPlay?: () => void;
-  showLogReading?: boolean;
-  onLogReading?: () => void;
 };
 
 export function CardActions({
@@ -61,10 +56,6 @@ export function CardActions({
   onTranscribeAudio,
   isTranscribingAudio = false,
   showTranscribeAudio,
-  showLogPlay = false,
-  onLogPlay,
-  showLogReading = false,
-  onLogReading,
 }: CardActionsProps) {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
@@ -189,28 +180,6 @@ export function CardActions({
             accessibilityLabel: 'Open PDF',
             icon: <FileText size={24} color={themeColors.gray13} strokeWidth={2} />,
             onPress: onOpenPdf,
-          },
-        ]
-      : []),
-    ...(showLogPlay && onLogPlay
-      ? [
-          {
-            accessibilityLabel: translate('Log play'),
-            icon: <Gamepad2 size={24} strokeWidth={2} />,
-            onPress: onLogPlay,
-            variant: 'primary' as const,
-            backgroundColor: themeColors.amber3,
-          },
-        ]
-      : []),
-    ...(showLogReading && onLogReading
-      ? [
-          {
-            accessibilityLabel: 'Log reading',
-            icon: <BookOpenText size={24} strokeWidth={2} />,
-            onPress: onLogReading,
-            variant: 'primary' as const,
-            backgroundColor: themeColors.amber3,
           },
         ]
       : []),

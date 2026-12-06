@@ -1,66 +1,15 @@
-import { useAppTheme, type ThemeColors } from '@/lib/theme';
+import { useAppTheme } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
-import { RefreshCw, Bookmark, CircleCheck, Clock, Ban, Tv } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Tv } from 'lucide-react-native';
+import { Text, View } from 'react-native';
 
-import { CardReview } from '@/components/card/CardReview';
-import type { MediaProgressStatus, TvShowSeason } from '@/lib/library/types';
+import type { TvShowSeason } from '@/lib/library/types';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 
-const STATUSES: MediaProgressStatus[] = ['want', 'in-progress', 'completed', 'abandoned'];
-
-const LABELS: Record<MediaProgressStatus, string> = {
-  want: 'Want to watch',
-  'in-progress': 'Watching',
-  completed: 'Watched',
-  abandoned: 'Abandoned',
-};
-
-const STATUS_TAGS = (themeColors: ThemeColors) =>
-  ({
-    want: {
-      Icon: Bookmark,
-      color: themeColors.blue1,
-    },
-    'in-progress': {
-      Icon: Clock,
-      color: themeColors.amber1,
-    },
-    completed: {
-      Icon: CircleCheck,
-      color: themeColors.green1,
-    },
-    abandoned: {
-      Icon: Ban,
-      color: themeColors.gray8,
-    },
-  }) as const;
-
-export function TvShowSeasons({
-  seasons,
-  onChange,
-}: {
-  seasons: TvShowSeason[];
-  onChange: (seasons: TvShowSeason[]) => void;
-}) {
+export function TvShowSeasons({ seasons }: { seasons: TvShowSeason[] }) {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
-  const [draft, setDraft] = useState(seasons);
-
-  useEffect(() => {
-    const timer = setTimeout(() => onChange(draft), 300);
-    return () => clearTimeout(timer);
-  }, [draft, onChange]);
-
-  const updateSeason = (seasonNumber: number, update: Partial<TvShowSeason>) => {
-    setDraft((current) =>
-      current.map((season) =>
-        season.seasonNumber === seasonNumber ? { ...season, ...update } : season
-      )
-    );
-  };
 
   return (
     <View className="gap-6 border-b border-gray4 px-6 py-6">
@@ -71,12 +20,8 @@ export function TvShowSeasons({
         </Text>
       </View>
 
-      {draft.length > 0 ? (
-        draft.map((season, index) => {
-          const status = season.progressStatus ?? 'want';
-          const nextStatus = STATUSES[(STATUSES.indexOf(status) + 1) % STATUSES.length];
-          const statusTag = STATUS_TAGS(themeColors)[status];
-          const StatusIcon = statusTag.Icon;
+      {seasons.length > 0 ? (
+        seasons.map((season, index) => {
           const metadata = [
             season.episodeCount ? `${season.episodeCount} ${translate('episodes')}` : null,
             season.airDate ? season.airDate.slice(0, 4) : null,
@@ -85,77 +30,29 @@ export function TvShowSeasons({
           return (
             <View
               key={`${season.seasonNumber}-${season.tmdbId ?? ''}`}
-              className={`gap-3 ${index > 0 ? 'border-t border-gray4 pt-4' : ''}`}
+              className={`flex-row gap-3 ${index > 0 ? 'border-t border-gray4 pt-4' : ''}`}
             >
-              <View className="flex-row gap-3">
-                {season.poster ? (
-                  <ExpoImage
-                    source={{ uri: season.poster }}
-                    accessibilityLabel={`${season.name} poster`}
-                    contentFit="cover"
-                    style={{
-                      width: 42,
-                      height: 63,
-                      borderRadius: 6,
-                      backgroundColor: themeColors.gray3,
-                    }}
-                  />
-                ) : (
-                  <View className="h-[63px] w-[42px] rounded-md bg-gray3" />
-                )}
-                <View className="flex-1 justify-center gap-3">
-                  <View className="flex-row items-center justify-between gap-3">
-                    <View className="flex-1 gap-1">
-                      <Text className="font-sans-medium text-base text-gray12">{season.name}</Text>
-                      {metadata.length > 0 && (
-                        <Text className="font-sans text-xs text-gray7">{metadata.join(' · ')}</Text>
-                      )}
-                    </View>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={translate('Change status: %{status}, %{title}', {
-                        status: translate(LABELS[status]),
-                        title: season.name,
-                      })}
-                      onPress={() =>
-                        updateSeason(season.seasonNumber, {
-                          progressStatus: nextStatus,
-                        })
-                      }
-                      className="flex-row items-center gap-1 rounded-full px-2.5 py-1 active:opacity-70"
-                      style={{ backgroundColor: `${statusTag.color}26` }}
-                      hitSlop={4}
-                    >
-                      <StatusIcon size={12} color={statusTag.color} strokeWidth={2} />
-                      <Text
-                        className="font-sans-medium text-xs"
-                        style={{ color: statusTag.color }}
-                        numberOfLines={1}
-                      >
-                        {translate(LABELS[status])}
-                      </Text>
-                      <RefreshCw size={10} color={statusTag.color} />
-                    </Pressable>
-                  </View>
-                </View>
-              </View>
-              {status === 'completed' && (
-                <CardReview
-                  compact
-                  rating={season.review?.rating ?? null}
-                  comments={season.review?.comments ?? ''}
-                  onRatingChange={(rating) =>
-                    updateSeason(season.seasonNumber, {
-                      review: { ...season.review, rating },
-                    })
-                  }
-                  onCommentsChange={(comments) =>
-                    updateSeason(season.seasonNumber, {
-                      review: { ...season.review, comments },
-                    })
-                  }
+              {season.poster ? (
+                <ExpoImage
+                  source={{ uri: season.poster }}
+                  accessibilityLabel={`${season.name} poster`}
+                  contentFit="cover"
+                  style={{
+                    width: 42,
+                    height: 63,
+                    borderRadius: 6,
+                    backgroundColor: themeColors.gray3,
+                  }}
                 />
+              ) : (
+                <View className="h-[63px] w-[42px] rounded-md bg-gray3" />
               )}
+              <View className="flex-1 justify-center gap-1">
+                <Text className="font-sans-medium text-base text-gray12">{season.name}</Text>
+                {metadata.length > 0 && (
+                  <Text className="font-sans text-xs text-gray7">{metadata.join(' · ')}</Text>
+                )}
+              </View>
             </View>
           );
         })

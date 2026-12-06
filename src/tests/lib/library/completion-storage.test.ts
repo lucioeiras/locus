@@ -63,7 +63,6 @@ const original = {
   version: 1,
   createdAt: '2026-01-01T12:00:00.000Z',
   updatedAt: '2026-01-01T12:00:00.000Z',
-  progressStatus: 'want',
 };
 const read = () => JSON.parse(mockFiles.get('book.json')!);
 
@@ -153,26 +152,23 @@ it('saves selected article text as a note with its source, including quoted pass
   expect(JSON.parse(mockFiles.get(`${note.id}.json`)!)).toEqual(note);
   expect(mockFiles.get(`${note.id}.md`)).toBe(text);
 });
-it('persists completion, keeps it across edits, clears it when reopened, and timestamps recompletion', async () => {
-  await updateItemInLibrary(source, 'book', { progressStatus: 'completed' });
-  expect(read().completedAt).toBe('2026-02-01T12:00:00.000Z');
-  jest.setSystemTime(new Date('2026-03-01T12:00:00.000Z'));
-  await updateItemInLibrary(source, 'book', { note: 'review' });
-  expect(read().completedAt).toBe('2026-02-01T12:00:00.000Z');
-  await updateItemInLibrary(source, 'book', { progressStatus: 'in-progress' });
-  expect(read().completedAt).toBeUndefined();
-  await updateItemInLibrary(source, 'book', { progressStatus: 'completed' });
-  expect(read().completedAt).toBe('2026-03-01T12:00:00.000Z');
-});
-it('records automatic reading-log completion in the same update', async () => {
-  await updateItemInLibrary(source, 'book', {
-    progressStatus: 'completed',
-    readingLogs: [
-      { id: 'log', page: 100, date: '2026-02-01', createdAt: '2026-02-01T12:00:00.000Z' },
-    ],
-  });
-  expect(read().completedAt).toBe('2026-02-01T12:00:00.000Z');
-  expect(read().readingLogs).toHaveLength(1);
+it('drops legacy tracking fields from a card when it is edited for another reason', async () => {
+  mockFiles.set(
+    'book.json',
+    JSON.stringify({
+      ...original,
+      progressStatus: 'completed',
+      completedAt: '2026-01-05T12:00:00.000Z',
+      review: { rating: 5, comments: 'Great' },
+      readingLogs: [{ id: 'log', page: 100, date: '2026-02-01', createdAt: original.createdAt }],
+    })
+  );
+  await updateItemInLibrary(source, 'book', { note: 'edit' });
+  const saved = read();
+  expect(saved.note).toBe('edit');
+  for (const key of ['progressStatus', 'completedAt', 'review', 'readingLogs']) {
+    expect(saved).not.toHaveProperty(key);
+  }
 });
 it('preserves the current reading content version when saving extracted article content', async () => {
   mockFiles.set(
@@ -200,51 +196,58 @@ it('preserves the current reading content version when saving extracted article 
   expect(savedArticle.readingContent).toBeUndefined();
   expect(savedArticle.readingContentFile).toBe('article.md');
 });
-it('creates TV shows with independent want-to-watch statuses for every season', async () => {
+it('creates TV shows with seasons as information only', async () => {
   mockFiles.clear();
   const show = await addTvShowItemToLibrary(source, {
     tmdbId: 9,
     title: 'Example show',
     poster: 'poster.jpg',
     seasons: [
-      { seasonNumber: 0, name: 'Specials', progressStatus: 'completed' },
-      { seasonNumber: 1, name: 'Season 1', progressStatus: 'abandoned' },
+      { seasonNumber: 0, name: 'Specials', episodeCount: 2 },
+      { seasonNumber: 1, name: 'Season 1' },
     ],
   });
-  expect(show.progressStatus).toBe('want');
-  expect(show.seasons.map((season) => season.progressStatus)).toEqual(['want', 'want']);
+  expect(show).not.toHaveProperty('progressStatus');
   const saved = [...mockFiles.values()]
     .map((value) => JSON.parse(value))
     .find((item) => item.type === 'tvshow');
-  expect(saved).toMatchObject({
-    type: 'tvshow',
-    tmdbId: 9,
-    seasons: [
-      { seasonNumber: 0, progressStatus: 'want' },
-      { seasonNumber: 1, progressStatus: 'want' },
-    ],
-  });
+  expect(saved).not.toHaveProperty('progressStatus');
+  expect(saved.seasons).toEqual([
+    { seasonNumber: 0, name: 'Specials', episodeCount: 2 },
+    { seasonNumber: 1, name: 'Season 1' },
+  ]);
 });
-it('leaves legacy completed cards undated when edited', async () => {
-  mockFiles.set('book.json', JSON.stringify({ ...original, progressStatus: 'completed' }));
-  await updateItemInLibrary(source, 'book', { note: 'edit' });
-  expect(read().completedAt).toBeUndefined();
-});
-it('preserves valid completion dates and discards malformed or incompatible ones', () => {
-  const completed = { ...original, progressStatus: 'completed' };
-  expect(parseItem({ ...completed, completedAt: '2026-02-01T12:00:00.000Z' })).toHaveProperty(
-    'completedAt'
+it('drops legacy season statuses and reviews when a TV show is edited', async () => {
+  mockFiles.set(
+    'show.json',
+    JSON.stringify({
+      ...original,
+      id: 'show',
+      type: 'tvshow',
+      tmdbId: 9,
+      poster: 'poster.jpg',
+      progressStatus: 'in-progress',
+      seasons: [
+        {
+          seasonNumber: 1,
+          name: 'Season 1',
+          progressStatus: 'completed',
+          completedAt: '2026-01-05T12:00:00.000Z',
+          review: { rating: 4 },
+        },
+      ],
+    })
   );
-  for (const completedAt of [42, '', 'invalid', '2026-02-31T12:00:00.000Z', '2026-02-01'])
-    expect(parseItem({ ...completed, completedAt })).not.toHaveProperty('completedAt');
-  expect(parseItem({ ...original, completedAt: '2026-02-01T12:00:00.000Z' })).not.toHaveProperty(
-    'completedAt'
-  );
+  await updateItemInLibrary(source, 'show', { tags: ['tv'] });
+  const saved = JSON.parse(mockFiles.get('show.json')!);
+  expect(saved).not.toHaveProperty('progressStatus');
+  expect(saved.seasons).toEqual([{ seasonNumber: 1, name: 'Season 1' }]);
+  expect(saved.tags).toEqual(['tv']);
 });
 it('rejects missing cards without changing the existing JSON', async () => {
-  await expect(
-    updateItemInLibrary(source, 'missing', { progressStatus: 'completed' })
-  ).rejects.toThrow('not found');
+  await expect(updateItemInLibrary(source, 'missing', { note: 'edit' })).rejects.toThrow(
+    'not found'
+  );
   expect(read()).toEqual(original);
 });
 
@@ -264,24 +267,27 @@ it('rolls back earlier card writes when a later batch update fails', async () =>
   expect(mockFiles).toEqual(before);
 });
 
-it('persists multiple play logs through status changes and removal without deleting linked notes', async () => {
-  const logs = [
-    { id: 'first', date: '2026-02-01', createdAt: '2026-02-01T10:00:00Z', noteId: 'note' },
-    { id: 'second', date: '2026-02-01', createdAt: '2026-02-01T12:00:00Z' },
-  ];
+it('drops play logs on edit but keeps the notes that were linked to them', async () => {
   mockFiles.set(
     'game.json',
-    JSON.stringify({ ...original, id: 'game', type: 'game', cover: 'cover.jpg' })
+    JSON.stringify({
+      ...original,
+      id: 'game',
+      type: 'game',
+      cover: 'cover.jpg',
+      playLogs: [
+        { id: 'first', date: '2026-02-01', createdAt: original.createdAt, noteId: 'note' },
+      ],
+    })
   );
   mockFiles.set(
     'note.json',
     JSON.stringify({ ...original, id: 'note', type: 'note', text: 'Moment', linkedItemId: 'game' })
   );
-  await updateItemInLibrary(source, 'game', { playLogs: logs, progressStatus: 'in-progress' });
-  await updateItemInLibrary(source, 'game', { progressStatus: 'completed' });
-  expect(parseItem(JSON.parse(mockFiles.get('game.json')!))).toMatchObject({ playLogs: logs });
-  await updateItemInLibrary(source, 'game', { playLogs: [logs[1]] });
-  expect(mockFiles.has('note.json')).toBe(true);
-  await updateItemInLibrary(source, 'game', { progressStatus: 'in-progress' });
-  expect(parseItem(JSON.parse(mockFiles.get('game.json')!))).toMatchObject({ playLogs: [logs[1]] });
+  await updateItemInLibrary(source, 'game', { tags: ['rpg'] });
+  expect(JSON.parse(mockFiles.get('game.json')!)).not.toHaveProperty('playLogs');
+  expect(parseItem(JSON.parse(mockFiles.get('note.json')!))).toMatchObject({
+    type: 'note',
+    linkedItemId: 'game',
+  });
 });

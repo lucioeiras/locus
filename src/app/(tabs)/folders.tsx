@@ -87,7 +87,7 @@ export default function OrganizeScreen() {
     }, [source, sourceId])
   );
 
-  const openFolder = (kind: 'status' | 'tag', key: string) => {
+  const openFolder = (kind: 'tag', key: string) => {
     setSearchQuery('');
     clearSearchTag();
     router.navigate({

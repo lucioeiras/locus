@@ -3,28 +3,20 @@ import { Image as ExpoImage } from 'expo-image';
 import { cssInterop } from 'nativewind';
 import { Text, View } from 'react-native';
 
-import type { ArticleItem } from '@/lib/library/types';
-
-import { ProgressStatus } from './ProgressStatus';
-
 cssInterop(ExpoImage, { className: 'style' });
 
 type ArticleCardProps = {
   articleTitle: string;
   thumbnail: string;
   origin: string;
-  progressStatus?: ArticleItem['progressStatus'];
   compactHeight?: number;
-  hideProgressStatus?: boolean;
 };
 
 export const ArticleCard = ({
   articleTitle,
   thumbnail,
   origin,
-  progressStatus,
   compactHeight,
-  hideProgressStatus = false,
 }: ArticleCardProps) => {
   const compact = compactHeight !== undefined;
 
@@ -63,11 +55,6 @@ export const ArticleCard = ({
           </>
         )}
       </View>
-      {!compact && !hideProgressStatus && (
-        <View className="my-2.5">
-          <ProgressStatus type="article" status={progressStatus} />
-        </View>
-      )}
     </View>
   );
 };

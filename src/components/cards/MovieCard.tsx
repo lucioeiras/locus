@@ -6,10 +6,6 @@ import { cssInterop } from 'nativewind';
 import { memo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { MediaProgressStatus } from '@/lib/library/types';
-
-import { ProgressStatus } from './ProgressStatus';
-
 cssInterop(ExpoImage, { className: 'style' });
 
 type MovieCardProps = {
@@ -20,7 +16,6 @@ type MovieCardProps = {
   voteAverage?: number;
   genres?: string[];
   runtime?: number;
-  progressStatus?: MediaProgressStatus;
   onAspectRatioChange?: (ratio: number) => void;
 };
 
@@ -60,7 +55,6 @@ export const MovieCard = ({
   releaseYear,
   genres,
   runtime,
-  progressStatus,
   onAspectRatioChange,
 }: MovieCardProps) => {
   const [aspectRatio, setAspectRatio] = useState(2 / 3);
@@ -112,8 +106,6 @@ export const MovieCard = ({
           >
             {cleanTitle}
           </Text>
-
-          <ProgressStatus type="movie" status={progressStatus} />
         </View>
       )}
     </View>

@@ -2,13 +2,12 @@ import { assertRequestActive } from '@/lib/cancellation';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 
-import { parseItem } from './parse';
+import { LEGACY_TRACKING_FIELDS, parseItem } from './parse';
 import { coordinateLibraryOperation } from './operations';
 import { mapLimited, mapSettledLimited } from './concurrency';
 import { createReloadCoordinator } from './reloads';
 import { parseArticleMarkdown, serializeArticleMarkdown } from './articleMarkdown';
 import { articleContentId, articleSummaryText } from './articleSummary';
-import { TRACKABLE_TYPES } from './activity';
 import { normalizeRelatedIds } from './related';
 import { parseAudioWaveform } from './audioWaveform';
 import { isQuoteText } from './quotes';
@@ -1061,7 +1060,6 @@ export const addLinkItemToLibrary = queuedLibraryOperation(async function addLin
         id,
         version: SCHEMA_VERSION,
         type: 'youtube',
-        progressStatus: 'want',
         url: metadata.url,
         title: metadata.title,
         thumbnail: metadata.thumbnail,
@@ -1116,7 +1114,6 @@ export const addLinkItemToLibrary = queuedLibraryOperation(async function addLin
         id,
         version: SCHEMA_VERSION,
         type: 'article',
-        progressStatus: 'want',
         url: metadata.url,
         title: metadata.title,
         origin: metadata.origin,
@@ -1204,7 +1201,6 @@ export const addBookItemToLibrary = queuedLibraryOperation(async function addBoo
     id,
     version: SCHEMA_VERSION,
     type: 'book',
-    progressStatus: 'want',
     isbn: book.isbn,
     title: book.title,
     authors: book.authors,
@@ -1342,7 +1338,6 @@ export const addMovieItemToLibrary = queuedLibraryOperation(async function addMo
     id,
     version: SCHEMA_VERSION,
     type: 'movie',
-    progressStatus: 'want',
     tmdbId: movie.tmdbId,
     title: movie.title.trim(),
     poster: movie.poster,
@@ -1406,11 +1401,10 @@ export const addTvShowItemToLibrary = queuedLibraryOperation(async function addT
     id,
     version: SCHEMA_VERSION,
     type: 'tvshow',
-    progressStatus: 'want',
     tmdbId: show.tmdbId,
     title: show.title.trim(),
     poster: show.poster,
-    seasons: show.seasons.map((season) => ({ ...season, progressStatus: 'want' as const })),
+    seasons: show.seasons,
     ...(show.originalTitle ? { originalTitle: show.originalTitle } : {}),
     ...(show.backdrop ? { backdrop: show.backdrop } : {}),
     ...(show.firstAirDate ? { firstAirDate: show.firstAirDate } : {}),
@@ -1470,7 +1464,6 @@ export const addGameItemToLibrary = queuedLibraryOperation(async function addGam
     id,
     version: SCHEMA_VERSION,
     type: 'game',
-    progressStatus: 'want',
     title: game.title.trim(),
     cover: game.cover,
     ...(typeof game.rawgId === 'number' ? { rawgId: game.rawgId } : {}),
@@ -2019,11 +2012,17 @@ async function updateItemUnqueued(
     updatedAt: now,
   };
 
-  if (TRACKABLE_TYPES.includes(rawItem.type)) {
-    if (updatedRaw.progressStatus !== 'completed') delete updatedRaw.completedAt;
-    else if (rawItem.progressStatus !== 'completed') updatedRaw.completedAt = now;
-    else if (rawItem.completedAt !== undefined) updatedRaw.completedAt = rawItem.completedAt;
-    else delete updatedRaw.completedAt;
+  for (const key of LEGACY_TRACKING_FIELDS) delete updatedRaw[key];
+  if (rawItem.type === 'tvshow' && Array.isArray(updatedRaw.seasons)) {
+    updatedRaw.seasons = updatedRaw.seasons.map((season: Record<string, unknown>) => {
+      const {
+        progressStatus: _status,
+        completedAt: _completedAt,
+        review: _review,
+        ...rest
+      } = season;
+      return rest;
+    });
   }
 
   if (rawItem.type === 'note' && typeof updatedRaw.text === 'string') {

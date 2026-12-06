@@ -25,10 +25,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GameLogs } from '@/components/games/GameLogs';
-import { saveGameLog } from '@/lib/library/gameLogs';
-import { BookLogs } from '@/components/books/BookLogs';
-import { getProgressLabel } from '@/components/cards/ProgressStatus';
 import { AddToFolderModal } from '@/components/modals/AddToFolderModal';
 import { NewNoteModal } from '@/components/modals/NewNoteModal';
 import { SourcePicker } from '@/components/SourcePicker';
@@ -38,17 +34,9 @@ import { useLibrary } from '@/hooks/useLibrary';
 import { loadTagAISettings } from '@/lib/ai/tagSettings';
 import { transcribeAudio } from '@/lib/ai/transcribeAudio';
 import { isLinkableItem } from '@/lib/library/links';
-import { archiveUpdates, shouldAskToArchiveAfterCompletion } from '@/lib/library/archive';
 import { getRelatedItems } from '@/lib/library/related';
 import { getLibraryFolders, getSourceId } from '@/lib/library/storage';
-import {
-  MEDIA_PROGRESS_STATUSES,
-  type BookReadingLog,
-  type GamePlayLog,
-  type LibraryItem,
-  type LibraryItemType,
-  type MediaProgressStatus,
-} from '@/lib/library/types';
+import type { LibraryItem, LibraryItemType } from '@/lib/library/types';
 import { CardActions } from './CardActions';
 import { ArticleReaderModal } from './ArticleReaderModal';
 import { ArticleAISummary } from './ArticleAISummary';
@@ -57,7 +45,6 @@ import { CardInfo } from './CardInfo';
 import { CardMediaDetails } from './CardMediaDetails';
 import { CardPdfReader } from './CardPdfReader';
 import { CardPreview } from './CardPreview';
-import { CardReview } from './CardReview';
 import { TvShowSeasons } from './TvShowSeasons';
 import { RelatedCardsPicker } from './RelatedCardsPicker';
 import { RelatedCardsSection } from './RelatedCardsSection';
@@ -73,54 +60,6 @@ function isLinkType(type: LibraryItem['type']): boolean {
     type === 'tweet' ||
     type === 'reddit'
   );
-}
-
-type TrackableItemType = 'book' | 'movie' | 'tvshow' | 'game' | 'article' | 'youtube';
-
-function isTrackableItem(
-  item: LibraryItem
-): item is Extract<LibraryItem, { type: TrackableItemType }> {
-  return (
-    item.type === 'book' ||
-    item.type === 'movie' ||
-    item.type === 'tvshow' ||
-    item.type === 'game' ||
-    item.type === 'article' ||
-    item.type === 'youtube'
-  );
-}
-
-function getAllowedProgressStatuses(type: TrackableItemType): readonly MediaProgressStatus[] {
-  return type === 'article' || type === 'youtube'
-    ? MEDIA_PROGRESS_STATUSES.slice(0, -1)
-    : MEDIA_PROGRESS_STATUSES;
-}
-
-function getCurrentProgressStatus(
-  type: TrackableItemType,
-  status?: MediaProgressStatus
-): MediaProgressStatus {
-  return status && getAllowedProgressStatuses(type).includes(status) ? status : 'want';
-}
-
-function getNextProgressStatus(
-  type: TrackableItemType,
-  status: MediaProgressStatus
-): MediaProgressStatus {
-  const allowedStatuses = getAllowedProgressStatuses(type);
-  const currentIndex = allowedStatuses.indexOf(status);
-  return allowedStatuses[(currentIndex + 1) % allowedStatuses.length];
-}
-
-function getProgressTone(status: MediaProgressStatus): 'blue' | 'amber' | 'emerald' | 'zinc' {
-  const tones = {
-    want: 'blue',
-    'in-progress': 'amber',
-    completed: 'emerald',
-    abandoned: 'zinc',
-  } as const;
-
-  return tones[status];
 }
 
 type CardDetailContentProps = {
@@ -213,39 +152,6 @@ export function CardDetailContent({
     item.type === 'quote' ? decodeHTML(item.author || '') : ''
   );
   const [tags, setTags] = useState<string[]>(item.tags || []);
-  const [progressStatus, setProgressStatus] = useState<MediaProgressStatus>(
-    isTrackableItem(item) ? getCurrentProgressStatus(item.type, item.progressStatus) : 'want'
-  );
-  const [gameLogRequest, setGameLogRequest] = useState(0);
-  const [bookLogRequest, setBookLogRequest] = useState(0);
-  const [reviewRating, setReviewRating] = useState(
-    item.type === 'book' || item.type === 'movie' || item.type === 'game'
-      ? (item.review?.rating ?? null)
-      : null
-  );
-  const [reviewComments, setReviewComments] = useState(
-    item.type === 'book' || item.type === 'movie' || item.type === 'game'
-      ? (item.review?.comments ?? '')
-      : ''
-  );
-  useEffect(() => {
-    if (
-      (item.type !== 'book' && item.type !== 'movie' && item.type !== 'game') ||
-      progressStatus !== 'completed' ||
-      reviewRating === null
-    ) {
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      const comments = reviewComments.trim();
-      updateItem(item.id, {
-        review: { rating: reviewRating, ...(comments ? { comments } : {}) },
-      }).catch((e) => console.warn('Failed to save review', e));
-    }, 350);
-
-    return () => clearTimeout(timer);
-  }, [item.id, item.type, progressStatus, reviewRating, reviewComments, updateItem]);
   const [tagInput, setTagInput] = useState('');
   const [note, setNote] = useState(item.note || '');
   const [transcript, setTranscript] = useState(
@@ -511,148 +417,6 @@ export function CardDetailContent({
     } catch (e) {
       console.warn('Failed to remove tag', e);
     }
-  };
-
-  const saveProgressStatus = async (nextStatus: MediaProgressStatus, archive: boolean) => {
-    setProgressStatus(nextStatus);
-    try {
-      await updateItem(item.id, {
-        progressStatus: nextStatus,
-        ...(archive ? archiveUpdates(item, new Date().toISOString()) : {}),
-      });
-    } catch (e) {
-      setProgressStatus(progressStatus);
-      console.warn('Failed to update progress status', e);
-    }
-  };
-
-  const handleProgressStatusPress = () => {
-    if (!isTrackableItem(item)) return;
-
-    const nextStatus = getNextProgressStatus(item.type, progressStatus);
-    if (shouldAskToArchiveAfterCompletion(nextStatus, Boolean(item.archivedAt))) {
-      Alert.alert(translate('Completed'), translate('Would you like to archive this card?'), [
-        {
-          text: translate('Keep on board'),
-          onPress: () => void saveProgressStatus(nextStatus, false),
-        },
-        {
-          text: translate('Archive card'),
-          onPress: () => void saveProgressStatus(nextStatus, true),
-        },
-      ]);
-      return;
-    }
-    void saveProgressStatus(nextStatus, false);
-  };
-
-  const handleSaveGameLog = async (date: string, note: string, existingLog?: GamePlayLog) => {
-    if (item.type !== 'game') return;
-    await saveGameLog({ ...item, progressStatus }, date, note, existingLog, {
-      items: libraryItems,
-      addNote: (text, gameId) =>
-        addTextItem(text, undefined, { linkedItemId: gameId, forceNote: true }),
-      updateItem,
-      deleteItem,
-    });
-  };
-
-  const handleDeleteGameLog = async (log: GamePlayLog) => {
-    if (item.type !== 'game') return;
-    await updateItem(item.id, {
-      playLogs: (item.playLogs ?? []).filter((entry) => entry.id !== log.id),
-    });
-  };
-
-  const handleSaveReadingLog = async (
-    date: string,
-    page: number,
-    noteText: string,
-    totalPages?: number,
-    existingLog?: BookReadingLog
-  ) => {
-    if (item.type !== 'book') return;
-    let noteId: string | undefined;
-    let createdNoteId: string | undefined;
-    let updatedNoteText: string | undefined;
-    try {
-      const previousNote = existingLog?.noteId
-        ? libraryItems.find(
-            (candidate): candidate is Extract<LibraryItem, { type: 'note' | 'quote' }> =>
-              (candidate.type === 'note' || candidate.type === 'quote') &&
-              candidate.id === existingLog.noteId
-          )
-        : undefined;
-
-      if (existingLog?.noteId && previousNote && noteText) {
-        noteId = existingLog.noteId;
-        updatedNoteText = previousNote.text;
-        await updateItem(existingLog.noteId, {
-          text: noteText,
-        } as Partial<LibraryItem>);
-      } else if (noteText) {
-        const createdNote = await addTextItem(noteText, undefined, {
-          linkedItemId: item.id,
-          forceNote: true,
-        });
-        noteId = createdNote.id;
-        createdNoteId = createdNote.id;
-      }
-
-      const updatedLog: BookReadingLog = existingLog
-        ? { ...existingLog, date, page, noteId }
-        : {
-            id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-            date,
-            page,
-            createdAt: new Date().toISOString(),
-            ...(noteId ? { noteId } : {}),
-          };
-      const readingLogs = existingLog
-        ? (item.readingLogs ?? []).some((log) => log.id === existingLog.id)
-          ? (item.readingLogs ?? []).map((log) => (log.id === existingLog.id ? updatedLog : log))
-          : [...(item.readingLogs ?? []), updatedLog]
-        : [...(item.readingLogs ?? []), updatedLog];
-      const effectivePageCount = totalPages ?? item.pageCount;
-      const reachedEnd =
-        effectivePageCount !== undefined && effectivePageCount > 0 && page >= effectivePageCount;
-
-      await updateItem(item.id, {
-        ...(totalPages ? { pageCount: totalPages } : {}),
-        ...(reachedEnd ? { progressStatus: 'completed' } : {}),
-        readingLogs,
-      });
-      if (reachedEnd) setProgressStatus('completed');
-
-      if (existingLog?.noteId && !noteId && previousNote) {
-        await deleteItem(existingLog.noteId).catch((error) => {
-          console.warn('Failed to remove reading log note', error);
-        });
-      }
-    } catch (error) {
-      if (createdNoteId) {
-        try {
-          await deleteItem(createdNoteId);
-        } catch (cleanupError) {
-          console.warn('Failed to remove note after reading log error', cleanupError);
-        }
-      }
-      if (existingLog?.noteId && updatedNoteText !== undefined) {
-        await updateItem(existingLog.noteId, {
-          text: updatedNoteText,
-        } as Partial<LibraryItem>).catch((rollbackError) =>
-          console.warn('Failed to restore reading log note', rollbackError)
-        );
-      }
-      throw error;
-    }
-  };
-
-  const handleDeleteReadingLog = async (logToDelete: BookReadingLog) => {
-    if (item.type !== 'book') return;
-    await updateItem(item.id, {
-      readingLogs: (item.readingLogs ?? []).filter((log) => log.id !== logToDelete.id),
-    });
   };
 
   const handleCardTextChange = (newText: string) => {
@@ -1090,17 +854,6 @@ export function CardDetailContent({
               folderTags={folderTags}
               cardType={item.type}
               onCardTypePress={onSelectType}
-              priorityTag={
-                isTrackableItem(item)
-                  ? {
-                      label: getProgressLabel(item.type, progressStatus),
-                      tone: getProgressTone(progressStatus),
-                      icon: progressStatus,
-                      onPress: handleProgressStatusPress,
-                      accessibilityLabel: `${getProgressLabel(item.type, progressStatus)}. Tap to change progress status`,
-                    }
-                  : undefined
-              }
               tagInput={tagInput}
               onTagInputChange={setTagInput}
               inputRef={tagInputRef}
@@ -1173,65 +926,7 @@ export function CardDetailContent({
               </View>
             )}
 
-            {item.type === 'game' &&
-              (progressStatus === 'in-progress' ||
-                (progressStatus === 'completed' && !!item.playLogs?.length)) && (
-                <GameLogs
-                  key={gameLogRequest}
-                  game={{ ...item, progressStatus }}
-                  openOnMount={gameLogRequest > 0}
-                  onSave={handleSaveGameLog}
-                  onDelete={handleDeleteGameLog}
-                  getNoteText={(id) => {
-                    const note = libraryItems.find((entry) => entry.id === id);
-                    return note?.type === 'note' || note?.type === 'quote' ? note.text : undefined;
-                  }}
-                />
-              )}
-
-            {item.type === 'book' &&
-              (progressStatus === 'in-progress' ||
-                (progressStatus === 'completed' && (item.readingLogs?.length ?? 0) > 0)) && (
-                <BookLogs
-                  key={bookLogRequest}
-                  book={item}
-                  readOnly={progressStatus === 'completed'}
-                  openOnMount={bookLogRequest > 0}
-                  onSave={handleSaveReadingLog}
-                  onDelete={handleDeleteReadingLog}
-                  getNoteText={(noteId) => {
-                    const linkedNote = libraryItems.find(
-                      (candidate) =>
-                        (candidate.type === 'note' || candidate.type === 'quote') &&
-                        candidate.id === noteId
-                    );
-                    return linkedNote && (linkedNote.type === 'note' || linkedNote.type === 'quote')
-                      ? linkedNote.text
-                      : undefined;
-                  }}
-                />
-              )}
-
-            {(item.type === 'book' || item.type === 'movie' || item.type === 'game') &&
-              progressStatus === 'completed' && (
-                <CardReview
-                  rating={reviewRating}
-                  comments={reviewComments}
-                  onRatingChange={setReviewRating}
-                  onCommentsChange={setReviewComments}
-                />
-              )}
-
-            {item.type === 'tvshow' && (
-              <TvShowSeasons
-                seasons={item.seasons}
-                onChange={(seasons) => {
-                  updateItem(item.id, { seasons }).catch((e) =>
-                    console.warn('Failed to save season progress', e)
-                  );
-                }}
-              />
-            )}
+            {item.type === 'tvshow' && <TvShowSeasons seasons={item.seasons} />}
 
             {/* Notes Section */}
             <View
@@ -1310,10 +1005,6 @@ export function CardDetailContent({
           onTranscribeAudio={handleTranscribeAudioManually}
           isTranscribingAudio={isTranscribingAudio}
           showTranscribeAudio={item.type === 'audio' && !transcript.trim()}
-          showLogPlay={item.type === 'game' && progressStatus === 'in-progress'}
-          onLogPlay={() => setGameLogRequest((request) => request + 1)}
-          showLogReading={item.type === 'book' && progressStatus === 'in-progress'}
-          onLogReading={() => setBookLogRequest((request) => request + 1)}
         />
       </KeyboardAvoidingView>
 

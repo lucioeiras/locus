@@ -1,37 +1,33 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { render } from '@testing-library/react-native';
 
 import { TvShowSeasons } from '@/components/card/TvShowSeasons';
 
 describe('TvShowSeasons', () => {
-  it('cycles each season status and only enables its review when watched', async () => {
-    jest.useFakeTimers();
-    const onChange = jest.fn();
-    const { getByLabelText, getByText, queryByText } = await render(
+  it('lists seasons as information only, without status or review controls', async () => {
+    const { getByLabelText, getByText, queryByText, queryByRole } = await render(
       <TvShowSeasons
         seasons={[
           {
             seasonNumber: 1,
             name: 'Season 1',
             poster: 'https://example.com/season-1.jpg',
-            progressStatus: 'want',
+            episodeCount: 10,
+            airDate: '2020-05-01',
           },
+          { seasonNumber: 2, name: 'Season 2' },
         ]}
-        onChange={onChange}
       />
     );
     expect(getByLabelText('Season 1 poster')).toBeTruthy();
+    expect(getByText('10 episodes · 2020')).toBeTruthy();
+    expect(getByText('Season 2')).toBeTruthy();
+    expect(queryByText('Want to watch')).toBeNull();
     expect(queryByText('My review')).toBeNull();
-    await fireEvent.press(getByLabelText('Change status: Want to watch, Season 1'));
-    expect(getByText('Watching')).toBeTruthy();
-    await fireEvent.press(getByLabelText('Change status: Watching, Season 1'));
-    expect(queryByText('My review')).toBeNull();
-    expect(getByLabelText('0.5 out of 5 stars')).toBeTruthy();
-    await fireEvent.press(getByLabelText('Change status: Watched, Season 1'));
-    expect(queryByText('My review')).toBeNull();
-    jest.runOnlyPendingTimers();
-    expect(onChange).toHaveBeenLastCalledWith([
-      expect.objectContaining({ seasonNumber: 1, progressStatus: 'abandoned' }),
-    ]);
-    jest.useRealTimers();
+    expect(queryByRole('button')).toBeNull();
+  });
+
+  it('shows an empty message when TMDB lists no seasons', async () => {
+    const { getByText } = await render(<TvShowSeasons seasons={[]} />);
+    expect(getByText('No seasons listed by TMDB.')).toBeTruthy();
   });
 });
