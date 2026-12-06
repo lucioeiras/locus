@@ -28,10 +28,7 @@ export function TvShowSeasons({ seasons }: { seasons: TvShowSeason[] }) {
           ].filter(Boolean);
 
           return (
-            <View
-              key={`${season.seasonNumber}-${season.tmdbId ?? ''}`}
-              className="flex-row gap-3"
-            >
+            <View key={`${season.seasonNumber}-${season.tmdbId ?? ''}`} className="flex-row gap-3">
               {season.poster ? (
                 <ExpoImage
                   source={{ uri: season.poster }}
