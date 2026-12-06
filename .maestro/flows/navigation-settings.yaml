@@ -19,9 +19,8 @@ name: Navigate tabs and inspect settings
 - tapOn: 'E2E Library'
 - assertVisible: 'Start your collection here'
 - tapOn: 'Folders'
-- assertVisible: 'Want to'
 - tapOn: 'Profile'
-- assertVisible: 'Saved cards'
+- assertVisible: 'Added cards'
 - tapOn: 'Settings'
 - assertVisible: 'Appearance'
 - scrollUntilVisible:

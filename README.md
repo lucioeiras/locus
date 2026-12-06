@@ -1,6 +1,6 @@
 # Locus
 
-**Locus** é uma biblioteca pessoal para guardar e organizar o que você quer ler, assistir, jogar, ouvir ou consultar depois. O app reúne notas, links e mídias em um board pesquisável, com tags, pastas e arquivos que ficam sob controle do usuário.
+**Locus** é uma biblioteca pessoal para salvar e organizar o que você quer guardar ou consultar depois. O app reúne notas, links e mídias em um board pesquisável, com tags, pastas e arquivos que ficam sob controle do usuário.
 
 O aplicativo é desenvolvido com Expo, React Native, TypeScript e Expo Router. A biblioteca pode ficar no armazenamento local do app ou em uma pasta escolhida pelo usuário; cada item é salvo como JSON e imagens e PDFs ficam em diretórios próprios junto aos dados.
 
@@ -8,9 +8,9 @@ O aplicativo é desenvolvido com Expo, React Native, TypeScript e Expo Router. A
 
 - **Captura de conteúdo:** notas, citações, tarefas, links, artigos, vídeos do YouTube, publicações do X/Twitter e Reddit, imagens, PDFs, livros, músicas, filmes, séries e jogos.
 - **Board e busca:** grade de cartões, pesquisa de texto, filtros por tipo e tag, seleção de vários itens, exclusão com opção de restaurar e visualização dos detalhes.
-- **Perfil e atividade:** estatísticas da biblioteca aberta, calendário de adições com filtro do board por dia e visualização mensal com capas dos cards concluídos, filtrada por ano e tipo. O calendário de atividade reúne registros de leitura e sessão de jogo, com filtros para todos, livros ou jogos, e destaca as maiores sequências de dias consecutivos do ano. Configurações ficam acessíveis pelo perfil. A data de conclusão é registrada ao entrar em Completed; cards antigos sem essa data ficam fora do gráfico, com aviso.
-- **Organização:** tags manuais e sugestões automáticas, pastas personalizadas e pastas por andamento — “Want to”, “In progress”, “Completed” e “Abandoned” — para itens compatíveis.
-- **Acompanhamento e avaliações:** progresso de leitura, filmes, temporadas de séries e jogos; avaliações e comentários; registro de páginas lidas em livros e diário de jogos com data e notas opcionais, permitindo várias entradas por dia.
+- **Perfil:** calendário mensal e heatmap anual dos cards adicionados; tocar em um dia abre o board filtrado pelos cards salvos naquele dia. Configurações ficam acessíveis pelo perfil.
+- **Organização:** tags manuais e sugestões automáticas e pastas personalizadas.
+- **Revisar:** aba para passar pelos cards não arquivados e decidir, arrastando, quais manter e quais apagar.
 - **Metadados:** leitura de metadados de links, consulta de livros por ISBN, busca de música no iTunes, letras via LRCLIB, filmes via TMDB e jogos via RAWG.
 - **Conteúdo relacionado:** vincule itens da biblioteca entre si.
 - **Notas visuais:** o editor Milkdown/Crepe mostra formatação e imagens enquanto você escreve, sem alternar entre código e prévia. Inserir imagem fica nas opções de formatação; imagens da área de transferência usam o comando Colar do dispositivo ou Ctrl/Cmd+V no navegador. No iOS e Android, os anexos ficam em `images/`, com referências relativas no Markdown. Na web, os dados são incorporados ao texto. Os cards do board continuam usando renderização nativa. A persistência web mantém as limitações do armazenamento atual do app.
@@ -30,12 +30,13 @@ O aplicativo é desenvolvido com Expo, React Native, TypeScript e Expo Router. A
 | YouTube | URL, título e miniatura |
 | X/Twitter e Reddit | Texto e dados da publicação, com imagens quando disponíveis |
 | Imagem e PDF | Arquivo importado, título e observações |
-| Livro | ISBN, autores, capa, dados editoriais, progresso, avaliações e diário de leitura |
+| Livro | ISBN, autores, capa e dados editoriais |
 | Música | Faixa ou álbum, artista, capa e prévia quando disponível |
-| Filme | Dados do catálogo TMDB, andamento, avaliação e comentários |
-| Jogo | Dados do catálogo RAWG, plataformas, andamento, avaliação e diário de sessão de jogo |
+| Filme | Dados do catálogo TMDB: pôster, sinopse, elenco e direção |
+| Série | Dados do catálogo TMDB e lista de temporadas |
+| Jogo | Dados do catálogo RAWG, plataformas, gêneros e desenvolvedoras |
 
-Em jogos com status **Playing**, a ação de registrar sessão de jogo salva uma data e uma nota opcional. É possível registrar várias entradas no mesmo dia e editar ou excluir cada uma pelo calendário do jogo. Após concluir o jogo, o histórico continua disponível para edição e exclusão. Excluir um registro preserva sua nota vinculada na biblioteca. O calendário de atividade do perfil combina leitura e sessão de jogo; os filtros recalculam a sequência de dias conforme o tipo selecionado.
+Os cards de mídia são só informação: o Locus não acompanha andamento, avaliações nem registros de leitura ou de jogo. Bibliotecas antigas podem ter `progressStatus`, `completedAt`, `review`, `readingLogs`, `playLogs` e status por temporada nos JSONs. Esses campos são ignorados ao carregar e removidos quando o card é salvo de novo. Notas que estavam vinculadas a registros continuam na biblioteca como notas normais.
 
 Os metadados externos dependem da disponibilidade dos serviços e, em alguns casos, de chaves de API. Os itens já salvos continuam disponíveis na biblioteca local.
 
