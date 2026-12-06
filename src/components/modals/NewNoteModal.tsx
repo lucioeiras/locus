@@ -611,19 +611,7 @@ export function NewNoteModal({
                     onRemove={() => setLinkedItemId(undefined)}
                     containerClassName="px-8 py-6"
                   />
-                ) : (
-                  <Pressable
-                    onPress={() => setIsLinkPickerOpen(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel={translate('Add source')}
-                    className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5"
-                  >
-                    <Bookmark size={20} color={themeColors.gray13} />
-                    <Text className="font-sans-semibold text-lg text-gray13">
-                      <LocalizedText>Add source</LocalizedText>
-                    </Text>
-                  </Pressable>
-                )}
+                ) : null}
                 {relatedSection}
               </ScrollView>
             )}
@@ -650,6 +638,13 @@ export function NewNoteModal({
             }
           >
             {view === 'info' && relatedAction}
+            {view === 'info' && !lyricsSong && !(linkedItem && isLinkableItem(linkedItem)) && (
+              <Button
+                accessibilityLabel={translate('Add source')}
+                onPress={() => setIsLinkPickerOpen(true)}
+                icon={<Bookmark size={20} color={themeColors.gray13} />}
+              />
+            )}
             {view === 'editor' && isFormattingOpen ? (
               <>
                 <Button
