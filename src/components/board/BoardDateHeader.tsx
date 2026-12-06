@@ -11,11 +11,11 @@ export function BoardDateHeader({ header }: { header: BoardDateHeaderRow }) {
   const label = formatDateHeader(header, { language, now: new Date() });
 
   return (
-    <View className="px-2 pb-3 pt-2">
+    <View className="px-2 pb-5 pt-6">
       <Text
         accessibilityRole="header"
         numberOfLines={1}
-        className="font-sans-medium text-base text-gray11"
+        className="text-center font-sans-medium text-base text-gray11"
       >
         {label}
       </Text>
