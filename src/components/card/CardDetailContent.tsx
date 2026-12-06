@@ -742,10 +742,7 @@ export function CardDetailContent({
             />
 
             {/* Actions pill, centered on the boundary between preview and info */}
-            <View
-              className="z-10"
-              style={{ marginTop: -CARD_ACTIONS_PILL_HEIGHT / 2 }}
-            >
+            <View className="z-10" style={{ marginTop: -CARD_ACTIONS_PILL_HEIGHT / 2 }}>
               <CardActions
                 item={item}
                 onEditNote={() => {
