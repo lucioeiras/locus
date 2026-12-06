@@ -1,5 +1,6 @@
 import { useBoardSelection } from '@/hooks/useBoardSelection';
 import { useBoardFilters } from '@/hooks/useBoardFilters';
+import { useBoardDateGrouping } from '@/hooks/useBoardDateGrouping';
 import { getSourceId } from '@/lib/library/storage';
 import { useBoardCapture } from '@/hooks/useBoardCapture';
 import { useAppTheme } from '@/lib/theme';
@@ -176,6 +177,7 @@ export default function BoardScreen() {
     activityToken,
     sourceKey: getSourceId(source),
   });
+  const { dateGrouping, setDateGrouping } = useBoardDateGrouping();
   const [archiveRetentionDays, setArchiveRetentionDays] = useState<ArchiveRetentionDays>(0);
   useEffect(() => {
     AsyncStorage.getItem(ARCHIVE_RETENTION_STORAGE_KEY)
@@ -714,6 +716,8 @@ export default function BoardScreen() {
           {state.status === 'ready' && (
             <BoardFilters
               top={headerTop}
+              dateGrouping={dateGrouping}
+              onSelectDateGrouping={setDateGrouping}
               selectedType={activeType}
               onSelectType={handleTypeFilter}
               showArchived={showArchived}
