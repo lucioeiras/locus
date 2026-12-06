@@ -651,7 +651,7 @@ export function NewNoteModal({
                 : undefined
             }
           >
-            {relatedAction}
+            {view === 'info' && relatedAction}
             {view === 'editor' && isFormattingOpen ? (
               <>
                 <Button
