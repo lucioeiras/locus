@@ -877,7 +877,7 @@ export function CardDetailContent({
             )}
 
             {item.type === 'quote' && (
-              <View className="py-6 px-6 gap-4">
+              <View className="py-6 px-6 gap-2">
                 <View className="flex-row items-center gap-2">
                   <User size={14} color={themeColors.gray11} strokeWidth={2} />
                   <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
@@ -895,7 +895,7 @@ export function CardDetailContent({
                   scrollEnabled={false}
                   submitBehavior="blurAndSubmit"
                   textAlignVertical="top"
-                  className="w-full font-sans text-base text-gray12 leading-relaxed"
+                  className="w-full font-sans text-2xl text-gray12 leading-snug"
                   style={{ borderWidth: 0, backgroundColor: 'transparent' }}
                   underlineColorAndroid="transparent"
                   accessibilityLabel={translate('Author')}
