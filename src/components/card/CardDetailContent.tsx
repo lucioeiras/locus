@@ -877,8 +877,13 @@ export function CardDetailContent({
             )}
 
             {item.type === 'quote' && (
-              <View className="flex-row items-center gap-4 py-5 px-6">
-                <User size={20} color={themeColors.gray11} />
+              <View className="py-6 px-6 gap-4">
+                <View className="flex-row items-center gap-2">
+                  <User size={14} color={themeColors.gray11} strokeWidth={2} />
+                  <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
+                    <LocalizedText>Author</LocalizedText>
+                  </Text>
+                </View>
 
                 <TextInput
                   value={quoteAuthor}
@@ -886,9 +891,14 @@ export function CardDetailContent({
                   onBlur={handleSaveQuoteAuthor}
                   placeholder={translate('Add an author...')}
                   placeholderTextColor={themeColors.gray7}
-                  className="flex-1 font-sans text-xl text-gray12 leading-tight"
+                  multiline
+                  scrollEnabled={false}
+                  submitBehavior="blurAndSubmit"
+                  textAlignVertical="top"
+                  className="w-full font-sans text-base text-gray12 leading-relaxed"
                   style={{ borderWidth: 0, backgroundColor: 'transparent' }}
                   underlineColorAndroid="transparent"
+                  accessibilityLabel={translate('Author')}
                 />
               </View>
             )}
