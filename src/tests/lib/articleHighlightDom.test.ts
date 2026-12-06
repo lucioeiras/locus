@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import { offsetsFromRange, rangeFromOffsets } from '@/lib/articleHighlightDom';
+import { offsetsFromRange, rangeFromOffsets, selectHighlightAt } from '@/lib/articleHighlightDom';
 
 let root: HTMLDivElement;
 
@@ -58,5 +58,31 @@ describe('rangeFromOffsets', () => {
 
   it('returns null for offsets past the text', () => {
     expect(rangeFromOffsets(root, 20, 30)).toBeNull();
+  });
+});
+
+describe('selectHighlightAt', () => {
+  const highlights = [
+    { id: 'h1', color: 'yellow' as const, start: 1, end: 7, text: 'b cd\nE', createdAt: '' },
+  ];
+
+  it('selects the whole highlight when a mark is tapped', () => {
+    root.querySelector('strong')!.innerHTML = '<mark data-highlight-id="h1">cd</mark>';
+    const mark = root.querySelector('mark')!;
+    expect(selectHighlightAt(root, mark.firstChild!, highlights)).toBe(true);
+    expect(offsetsFromRange(root, document.getSelection()!.getRangeAt(0))).toEqual({
+      start: 1,
+      end: 7,
+    });
+  });
+
+  it('ignores taps outside highlights and while text is selected', () => {
+    expect(selectHighlightAt(root, root.querySelector('h1')!, highlights)).toBe(false);
+    root.querySelector('strong')!.innerHTML = '<mark data-highlight-id="h1">cd</mark>';
+    const selection = document.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(rangeFromOffsets(root, 0, 2)!);
+    expect(selectHighlightAt(root, root.querySelector('mark')!, highlights)).toBe(false);
+    expect(selection.toString()).toBe('Ab');
   });
 });

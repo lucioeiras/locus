@@ -56,3 +56,22 @@ export function rangeFromOffsets(root: HTMLElement, start: number, end: number):
   range.setEnd(last.node, Math.min(last.length, end - last.start));
   return range;
 }
+
+/** A tap on a painted highlight selects all of it, so it can be saved as a note. */
+export function selectHighlightAt(
+  root: HTMLElement,
+  target: Node,
+  highlights: readonly { id: string; start: number; end: number }[]
+): boolean {
+  const element = target instanceof Element ? target : target.parentElement;
+  const mark = element?.closest<HTMLElement>('mark[data-highlight-id]');
+  if (!mark || !root.contains(mark)) return false;
+  const selection = root.ownerDocument.getSelection();
+  if (!selection || !selection.isCollapsed) return false;
+  const highlight = highlights.find((entry) => entry.id === mark.dataset.highlightId);
+  const range = highlight && rangeFromOffsets(root, highlight.start, highlight.end);
+  if (!range) return false;
+  selection.removeAllRanges();
+  selection.addRange(range);
+  return true;
+}
