@@ -38,7 +38,7 @@ it.each(['light', 'dark'] as const)(
     await view.rerender(
       <TypeFilterButton label="Books" icon={BookOpen} selected onPress={onPress} />
     );
-    expect(view.getByTestId('book-icon').props.color).toBe(palettes[theme].gray1);
+    expect(view.getByTestId('book-icon').props.color).toBe(palettes[theme].gray2);
     expect(view.getByLabelText('Books').props.accessibilityState.selected).toBe(true);
     expect(view.getByTestId('book-icon').props.weight).toBeUndefined();
     expect(view.getByTestId('book-icon').props.strokeWidth).toBe(2);

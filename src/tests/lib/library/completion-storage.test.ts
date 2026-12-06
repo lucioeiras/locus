@@ -179,7 +179,7 @@ it('preserves the current reading content version when saving extracted article 
       title: 'Article',
       url: 'https://example.com/article',
       origin: 'example.com',
-      thumbnail: '',
+      thumbnail: 'https://example.com/thumbnail.jpg',
       version: 1,
       createdAt: '2026-01-01T12:00:00.000Z',
       updatedAt: '2026-01-01T12:00:00.000Z',

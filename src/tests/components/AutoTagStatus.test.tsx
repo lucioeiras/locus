@@ -26,10 +26,15 @@ it('does not animate when reduced motion is enabled and stops when it becomes en
   const view = await render(<AutoTagStatus status="generating" />);
   expect(loop).not.toHaveBeenCalled();
   const calls = subscription.mock.calls as unknown as [string, (enabled: boolean) => void][];
-  const listener = calls.find(([event]) => event === 'reduceMotionChanged')?.[1];
-  await act(() => listener?.(false));
+  // Other subscribers (or a re-run effect) can register before the indicator's current
+  // listener, so notify every reduce motion listener like the system would.
+  const listeners = calls
+    .filter(([event]) => event === 'reduceMotionChanged')
+    .map(([, listener]) => listener);
+  expect(listeners.length).toBeGreaterThan(0);
+  await act(() => listeners.forEach((listener) => listener(false)));
   await waitFor(() => expect(start).toHaveBeenCalledTimes(1));
-  await act(() => listener?.(true));
+  await act(() => listeners.forEach((listener) => listener(true)));
   expect(stop).toHaveBeenCalledTimes(1);
   await view.unmount();
 });

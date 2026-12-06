@@ -17,9 +17,15 @@ jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
+// The related cards picker in add forms reads library state and search.
+const mockRelatedCardsLibrary = {
+  state: { status: 'loading' as const },
+  searchItems: () => [],
+  setRelatedItems: () => Promise.resolve(),
+};
 jest.mock('@/hooks/useLibrary', () => {
   const hooks = {
-    useLibrary: () => ({ addVideo: mockAddVideo, getTags: () => [] }),
+    useLibrary: () => ({ ...mockRelatedCardsLibrary, addVideo: mockAddVideo, getTags: () => [] }),
   };
   return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
 });

@@ -26,6 +26,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
 }));
 jest.mock('@/lib/theme', () => ({
+  ThemeScope: ({ children }: { children: React.ReactNode }) => children,
   useAppTheme: jest.fn(() => ({
     colors: jest.requireActual('@/lib/theme/palette').palettes.light,
   })),

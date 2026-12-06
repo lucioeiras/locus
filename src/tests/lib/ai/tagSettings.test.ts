@@ -9,9 +9,9 @@ import {
 } from '@/lib/ai/tagSettings';
 
 jest.mock('expo-secure-store', () => ({
-  setItemAsync: jest.fn(),
-  getItemAsync: jest.fn(),
-  deleteItemAsync: jest.fn(),
+  setItemAsync: jest.fn(() => Promise.resolve()),
+  getItemAsync: jest.fn(() => Promise.resolve(null)),
+  deleteItemAsync: jest.fn(() => Promise.resolve()),
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 7,
 }));
 beforeEach(async () => {

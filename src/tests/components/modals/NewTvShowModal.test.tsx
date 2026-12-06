@@ -7,9 +7,19 @@ const mockAddTvShowItem = jest.fn();
 const mockSearch = jest.fn();
 const mockDetails = jest.fn();
 
+// The related cards picker in add forms reads library state and search.
+const mockRelatedCardsLibrary = {
+  state: { status: 'loading' as const },
+  searchItems: () => [],
+  setRelatedItems: () => Promise.resolve(),
+};
 jest.mock('@/hooks/useLibrary', () => {
   const hooks = {
-    useLibrary: () => ({ addTvShowItem: mockAddTvShowItem, getTags: () => [] }),
+    useLibrary: () => ({
+      ...mockRelatedCardsLibrary,
+      addTvShowItem: mockAddTvShowItem,
+      getTags: () => [],
+    }),
   };
   return { ...hooks, useLibraryData: hooks.useLibrary, useLibrarySearchActions: hooks.useLibrary };
 });
