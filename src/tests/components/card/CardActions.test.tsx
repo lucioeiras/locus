@@ -24,6 +24,24 @@ const makeActions = () => ({
 });
 
 describe('CardActions', () => {
+  it('renders the actions as buttons inside a single pill', async () => {
+    const actions = makeActions();
+    const item: LibraryItem = { ...base, id: 'note', type: 'note', text: 'Body' };
+    const { getByTestId, getAllByRole } = await render(<CardActions item={item} {...actions} />);
+
+    expect(getByTestId('card-actions-pill')).toBeTruthy();
+    expect(getAllByRole('button').map((button) => button.props.accessibilityLabel)).toEqual([
+      'Delete',
+      'Add to folder',
+      'Manage related cards',
+      'Add source',
+      'Copy',
+      'Edit note',
+    ]);
+    await fireEvent.press(getAllByRole('button')[0]);
+    expect(actions.onDelete).toHaveBeenCalledTimes(1);
+  });
+
   it.each(ITEM_TYPES)('offers related cards for %s', async (type) => {
     const actions = makeActions();
     const item = { ...base, id: type, type } as LibraryItem;

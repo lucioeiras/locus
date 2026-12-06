@@ -16,7 +16,7 @@ export function CardMediaDetails({ item }: { item: LibraryItem }) {
     <>
       {/* Movie Overview Section */}
       {item.type === 'movie' && Boolean(item.overview) && (
-        <View className="py-6 px-6 border-b border-gray4 gap-3">
+        <View className="py-6 px-6 gap-3">
           <View className="flex-row items-center gap-2">
             <Clapperboard size={14} color={themeColors.gray11} strokeWidth={2} />
             <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
@@ -30,7 +30,7 @@ export function CardMediaDetails({ item }: { item: LibraryItem }) {
       )}
 
       {item.type === 'tvshow' && Boolean(item.overview) && (
-        <View className="py-6 px-6 border-b border-gray4 gap-3">
+        <View className="py-6 px-6 gap-3">
           <View className="flex-row items-center gap-2">
             <Clapperboard size={14} color={themeColors.gray11} strokeWidth={2} />
             <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
@@ -45,7 +45,7 @@ export function CardMediaDetails({ item }: { item: LibraryItem }) {
 
       {/* Movie Cast Section */}
       {item.type === 'movie' && (item.cast?.length ?? 0) > 0 && (
-        <View className="py-6 px-6 border-b border-gray4 gap-3">
+        <View className="py-6 px-6 gap-3">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
               <Users size={14} color={themeColors.gray11} strokeWidth={2} />
@@ -107,7 +107,7 @@ export function CardMediaDetails({ item }: { item: LibraryItem }) {
 
       {/* Game Overview Section */}
       {item.type === 'game' && (
-        <View className="py-6 px-6 border-b border-gray4 gap-3">
+        <View className="py-6 px-6 gap-3">
           <View className="flex-row items-center gap-2">
             <Gamepad2 size={14} color={themeColors.gray11} strokeWidth={2} />
             <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">

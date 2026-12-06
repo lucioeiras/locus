@@ -127,7 +127,7 @@ export function ArticleAISummary({ article, libraryKey, loadContent }: Props) {
 
   if (!validSummary && status === 'idle') return null;
   return (
-    <View testID="article-ai-summary" className="py-6 px-6 border-b border-gray4 gap-5">
+    <View testID="article-ai-summary" className="py-6 px-6 gap-5">
       <View className="flex-row items-center gap-2">
         <Sparkles size={16} color={colors.gray11} />
         <Text

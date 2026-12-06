@@ -6,7 +6,7 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { openExternalLink } from '@/lib/linkOpening';
-import { Bookmark, SquarePen, Captions, Type, User } from 'lucide-react-native';
+import { Bookmark, SquarePen, Captions, User } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -37,7 +37,8 @@ import { isLinkableItem } from '@/lib/library/links';
 import { getRelatedItems } from '@/lib/library/related';
 import { getLibraryFolders, getSourceId } from '@/lib/library/storage';
 import type { LibraryItem, LibraryItemType } from '@/lib/library/types';
-import { CardActions } from './CardActions';
+import { ActionFooter } from '@/components/ActionFooter';
+import { CARD_ACTIONS_PILL_HEIGHT, CardActions } from './CardActions';
 import { ArticleReaderModal } from './ArticleReaderModal';
 import { ArticleAISummary } from './ArticleAISummary';
 import { useArticleContent } from '@/hooks/useArticleContent';
@@ -730,7 +731,7 @@ export function CardDetailContent({
               section2Y.current = e.nativeEvent.layout.y;
             }}
             className="w-full flex-1 bg-gray2 border-t border-gray4"
-            style={{ paddingBottom: 140 }}
+            style={{ paddingBottom: Math.max(insets.bottom, 12) + 48 }}
           >
             <Pressable
               onPress={() => {
@@ -739,10 +740,47 @@ export function CardDetailContent({
               }}
               style={StyleSheet.absoluteFill}
             />
+            {/* Extends the info background past the end so iOS bounce never reveals the blur */}
+            <View
+              pointerEvents="none"
+              className="bg-gray2"
+              style={{ position: 'absolute', top: '100%', left: 0, right: 0, height: 1000 }}
+            />
+
+            {/* Actions pill, centered on the boundary between preview and info */}
+            <View className="z-10" style={{ marginTop: -CARD_ACTIONS_PILL_HEIGHT / 2 }}>
+              <CardActions
+                item={item}
+                onEditNote={() => {
+                  if (item.type === 'note') setIsNoteEditorOpen(true);
+                }}
+                onDelete={handleDelete}
+                onAddToFolder={() => {
+                  Keyboard.dismiss();
+                  setIsFolderPickerOpen(true);
+                }}
+                onManageRelatedCards={() => {
+                  Keyboard.dismiss();
+                  setIsRelatedPickerOpen(true);
+                }}
+                onAddSource={() => {
+                  Keyboard.dismiss();
+                  setIsLinkPickerOpen(true);
+                }}
+                onDownload={handleDownload}
+                onCopy={handleCopy}
+                onShare={handleShare}
+                onOpenLink={handleOpenLink}
+                onOpenReadingMode={() => setIsArticleReaderOpen(true)}
+                onOpenPdf={handleOpenPdf}
+                onTranscribeAudio={handleTranscribeAudioManually}
+                isTranscribingAudio={isTranscribingAudio}
+                showTranscribeAudio={item.type === 'audio' && !transcript.trim()}
+              />
+            </View>
 
             {/* Title Section */}
-            <View className="flex-row items-center gap-4 py-5 px-6 border-b border-gray4">
-              <Type size={20} color={themeColors.gray10} />
+            <View className="pt-6 pb-4 px-6">
               <TextInput
                 value={title}
                 onChangeText={setTitle}
@@ -751,6 +789,9 @@ export function CardDetailContent({
                   if (isEditingTags) setIsEditingTags(false);
                 }}
                 onBlur={handleSaveTitle}
+                multiline
+                scrollEnabled={false}
+                submitBehavior="submit"
                 returnKeyType="next"
                 onSubmitEditing={() =>
                   item.type === 'audio'
@@ -759,8 +800,8 @@ export function CardDetailContent({
                 }
                 placeholder={translate('Add a title here...')}
                 placeholderTextColor={themeColors.gray7}
-                className="flex-1 font-sans text-xl text-gray13 leading-tight"
-                style={{ borderWidth: 0, backgroundColor: 'transparent' }}
+                className="w-full font-sans-bold text-3xl text-gray13 text-center leading-tight"
+                style={{ borderWidth: 0, backgroundColor: 'transparent', textAlign: 'center' }}
                 underlineColorAndroid="transparent"
               />
             </View>
@@ -770,7 +811,7 @@ export function CardDetailContent({
                 onLayout={(event) => {
                   transcriptY.current = event.nativeEvent.layout.y;
                 }}
-                className="py-6 px-6 border-b border-gray4 gap-4"
+                className="py-6 px-6 gap-4"
               >
                 <View className="flex-row items-center gap-2">
                   <Captions size={14} color={themeColors.gray11} />
@@ -822,7 +863,7 @@ export function CardDetailContent({
             )}
 
             {item.type === 'quote' && (
-              <View className="flex-row items-center gap-4 py-5 px-6 border-b border-gray4">
+              <View className="flex-row items-center gap-4 py-5 px-6">
                 <User size={20} color={themeColors.gray11} />
 
                 <TextInput
@@ -848,7 +889,7 @@ export function CardDetailContent({
             )}
             {/* Tags section */}
             <TagsBox
-              containerClassName="py-6 px-6 border-b border-gray4 gap-4"
+              containerClassName="py-6 px-6 gap-4"
               tags={tags}
               autoTags={item.autoTags}
               folderTags={folderTags}
@@ -905,7 +946,7 @@ export function CardDetailContent({
 
             {/* Note source section */}
             {isNoteOrQuote && linkedContent && isLinkableItem(linkedContent) && (
-              <View className="py-6 px-6 border-b border-gray4 gap-5">
+              <View className="py-6 px-6 gap-5">
                 <View className="flex-row items-center gap-2">
                   <Bookmark size={16} color={themeColors.gray11} />
                   <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
@@ -933,7 +974,7 @@ export function CardDetailContent({
               onLayout={(e) => {
                 notesY.current = e.nativeEvent.layout.y;
               }}
-              className="py-6 px-6 border-b border-gray4 gap-4"
+              className="py-6 px-6 gap-4"
             >
               <View className="flex-row items-center gap-2">
                 <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
@@ -977,35 +1018,8 @@ export function CardDetailContent({
           </View>
         </ScrollView>
 
-        <CardActions
-          item={item}
-          bottomInset={insets.bottom}
-          onEditNote={() => {
-            if (item.type === 'note') setIsNoteEditorOpen(true);
-          }}
-          onDelete={handleDelete}
-          onAddToFolder={() => {
-            Keyboard.dismiss();
-            setIsFolderPickerOpen(true);
-          }}
-          onManageRelatedCards={() => {
-            Keyboard.dismiss();
-            setIsRelatedPickerOpen(true);
-          }}
-          onAddSource={() => {
-            Keyboard.dismiss();
-            setIsLinkPickerOpen(true);
-          }}
-          onDownload={handleDownload}
-          onCopy={handleCopy}
-          onShare={handleShare}
-          onOpenLink={handleOpenLink}
-          onOpenReadingMode={() => setIsArticleReaderOpen(true)}
-          onOpenPdf={handleOpenPdf}
-          onTranscribeAudio={handleTranscribeAudioManually}
-          isTranscribingAudio={isTranscribingAudio}
-          showTranscribeAudio={item.type === 'audio' && !transcript.trim()}
-        />
+        {/* Floating only to offer "hide keyboard" while typing. */}
+        <ActionFooter bottomInset={insets.bottom} overlay />
       </KeyboardAvoidingView>
 
       {item.type === 'article' && (

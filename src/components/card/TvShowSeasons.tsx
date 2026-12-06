@@ -12,7 +12,7 @@ export function TvShowSeasons({ seasons }: { seasons: TvShowSeason[] }) {
   useLocalization();
 
   return (
-    <View className="gap-6 border-b border-gray4 px-6 py-6">
+    <View className="gap-6 px-6 py-6">
       <View className="flex-row items-center gap-2">
         <Tv size={15} color={themeColors.gray11} strokeWidth={2} />
         <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
@@ -21,17 +21,14 @@ export function TvShowSeasons({ seasons }: { seasons: TvShowSeason[] }) {
       </View>
 
       {seasons.length > 0 ? (
-        seasons.map((season, index) => {
+        seasons.map((season) => {
           const metadata = [
             season.episodeCount ? `${season.episodeCount} ${translate('episodes')}` : null,
             season.airDate ? season.airDate.slice(0, 4) : null,
           ].filter(Boolean);
 
           return (
-            <View
-              key={`${season.seasonNumber}-${season.tmdbId ?? ''}`}
-              className={`flex-row gap-3 ${index > 0 ? 'border-t border-gray4 pt-4' : ''}`}
-            >
+            <View key={`${season.seasonNumber}-${season.tmdbId ?? ''}`} className="flex-row gap-3">
               {season.poster ? (
                 <ExpoImage
                   source={{ uri: season.poster }}

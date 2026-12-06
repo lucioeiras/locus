@@ -65,7 +65,7 @@ export function CardPreview({
   }, [handleOpenImage, item]);
   return (
     <View
-      className={`w-full px-6 py-8 min-h-[300px] relative ${
+      className={`w-full px-6 pt-8 pb-16 min-h-[300px] relative ${
         item.type === 'note' ? 'items-start justify-start' : 'items-center justify-center'
       }`}
     >
