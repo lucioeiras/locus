@@ -36,7 +36,7 @@ export function LinkOpeningSettings() {
   };
 
   return (
-    <View className="gap-4 border-b border-gray4 px-8 py-6">
+    <View className="gap-4 px-8 py-6">
       <View className="flex-row items-center gap-2">
         <ExternalLink size={16} color={colors.gray11} />
         <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">

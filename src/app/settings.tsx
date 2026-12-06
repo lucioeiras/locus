@@ -154,7 +154,7 @@ export default function SettingsScreen() {
           </Text>
         </View>
 
-        <View className="gap-4 border-b border-gray4 px-8 pt-0 pb-6">
+        <View className="gap-4 px-8 pt-0 pb-6">
           <View className="flex-row items-center gap-2">
             <Circle size={16} color={themeColors.gray11} />
             <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
@@ -292,7 +292,7 @@ export default function SettingsScreen() {
           />
         )}
 
-        <View className="gap-4 border-b border-gray4 px-8 py-6">
+        <View className="gap-4 px-8 py-6">
           <View className="flex-row items-center gap-2">
             <Trash2 size={16} color={themeColors.gray11} />
             <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
@@ -333,7 +333,7 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        <View className="gap-4 border-b border-gray4 px-8 py-6">
+        <View className="gap-4 px-8 py-6">
           <View className="flex-row items-center gap-2">
             <Languages size={16} color={themeColors.gray11} />
             <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
@@ -372,7 +372,7 @@ export default function SettingsScreen() {
 
         {aiMode !== null && aiMode !== 'off' && (
           <>
-            <View className="gap-4 border-t border-gray4 px-8 pt-6">
+            <View className="gap-4 px-8 pt-6">
               <View className="flex-row items-center gap-2">
                 <Mic size={16} color={themeColors.gray11} />
                 <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">

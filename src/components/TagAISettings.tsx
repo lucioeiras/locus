@@ -107,13 +107,13 @@ export function TagAISettings({
   );
   if (Platform.OS === 'web')
     return (
-      <View className="gap-4 border-b border-gray4 px-8 py-6">
+      <View className="gap-4 px-8 py-6">
         {heading}
         {localModelControls}
       </View>
     );
   return (
-    <View className="gap-4 border-b border-gray4 px-8 py-6">
+    <View className="gap-4 px-8 py-6">
       {heading}
       <View
         accessibilityRole="radiogroup"

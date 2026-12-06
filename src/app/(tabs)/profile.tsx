@@ -83,7 +83,7 @@ export default function ProfileScreen() {
                 </Text>
               )}
 
-              <View className="border-t border-gray4 px-8 py-6">
+              <View className="px-8 py-6">
                 <Text className="mb-2 font-sans-semibold text-sm uppercase tracking-wider text-gray11">
                   <LocalizedText>Added cards</LocalizedText>
                 </Text>
