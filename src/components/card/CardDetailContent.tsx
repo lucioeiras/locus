@@ -152,6 +152,7 @@ export function CardDetailContent({
         : '';
   const initialText = 'text' in item && typeof item.text === 'string' ? decodeHTML(item.text) : '';
   const [title, setTitle] = useState(initialTitle);
+  const [isTitleFocused, setIsTitleFocused] = useState(false);
   const [quoteAuthor, setQuoteAuthor] = useState(
     item.type === 'quote' ? decodeHTML(item.author || '') : ''
   );
@@ -792,10 +793,14 @@ export function CardDetailContent({
                 value={title}
                 onChangeText={setTitle}
                 onFocus={() => {
+                  setIsTitleFocused(true);
                   scrollToTitle();
                   if (isEditingTags) setIsEditingTags(false);
                 }}
-                onBlur={handleSaveTitle}
+                onBlur={() => {
+                  setIsTitleFocused(false);
+                  void handleSaveTitle();
+                }}
                 multiline
                 scrollEnabled={false}
                 submitBehavior="submit"
@@ -805,9 +810,11 @@ export function CardDetailContent({
                     ? transcriptInputRef.current?.focus()
                     : tagInputRef.current?.focus()
                 }
-                placeholder={translate('Add a title here...')}
+                // Hidden while focused so the centered caret doesn't sit on top of it
+                placeholder={isTitleFocused ? '' : translate('Add a title here...')}
                 placeholderTextColor={themeColors.gray7}
-                className="w-full font-sans-bold text-3xl text-gray13 text-center leading-tight"
+                // RN can't style the placeholder alone, so an empty title uses the regular weight
+                className={`w-full ${title ? 'font-sans-bold' : 'font-sans'} text-3xl text-gray13 text-center leading-tight`}
                 style={{ borderWidth: 0, backgroundColor: 'transparent', textAlign: 'center' }}
                 underlineColorAndroid="transparent"
               />
