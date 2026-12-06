@@ -93,6 +93,8 @@ export type TagsBoxProps = {
   title?: string;
   /** Container className */
   containerClassName?: string;
+  /** Draws the tags and input inside a filled rounded field (add modals). */
+  filled?: boolean;
   /** Optional className alias */
   className?: string;
   /** Whether to show the X remove icon on tag pills */
@@ -144,6 +146,7 @@ export function TagsBox({
   title,
   className,
   containerClassName,
+  filled = false,
   showRemoveIcon = true,
   editable = true,
   onSubmitEditing,
@@ -281,7 +284,7 @@ export function TagsBox({
   return (
     <View onLayout={onLayout} className={baseContainerClass}>
       {/* Header */}
-      <View className="flex-row items-center gap-2">
+      <View className={`flex-row items-center gap-2 ${filled ? 'px-2' : ''}`}>
         <Tag size={14} color={themeColors.gray11} strokeWidth={2} />
         <Text className="shrink font-sans-semibold text-sm tracking-wider uppercase text-gray11">
           {title ?? `Tags${tags.length > 0 ? ` (${tags.length})` : ''}`}
@@ -300,7 +303,7 @@ export function TagsBox({
             effectiveInputRef.current?.focus();
           }
         }}
-        className="w-full flex-row flex-wrap gap-y-3 items-center gap-2 min-h-[28px]"
+        className={`w-full flex-row flex-wrap gap-y-3 items-center gap-2 min-h-[28px] ${filled ? 'rounded-2xl bg-gray3 px-4 py-3' : ''}`}
       >
         {priorityTag && PriorityTagIcon ? (
           <Pressable

@@ -533,8 +533,8 @@ export function NewNoteModal({
                 showsVerticalScrollIndicator={false}
               >
                 {/* Header */}
-                <View className="gap-3 px-8 py-8">
-                  <Text className="font-sans text-base text-gray9 leading-relaxed">
+                <View className="px-10 pb-6">
+                  <Text className="text-center font-sans text-sm leading-relaxed text-gray9">
                     {isQuote
                       ? 'Add an author, title and tags to organize this quote on your board.'
                       : 'Add a title and tags to organize this note on your board.'}
@@ -542,7 +542,7 @@ export function NewNoteModal({
                 </View>
 
                 {/* Title Section */}
-                <View className="flex-row items-center gap-4 py-5 px-8">
+                <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
                   <Type size={20} color={themeColors.gray10} />
 
                   <TextInput
@@ -556,14 +556,14 @@ export function NewNoteModal({
                     onSubmitEditing={() => {
                       (isQuote ? authorInputRef : tagsInputRef).current?.focus();
                     }}
-                    className="w-full font-sans text-xl text-gray13 leading-tight"
+                    className="w-full font-sans text-lg text-gray13 leading-tight"
                     style={styles.borderlessInput}
                     underlineColorAndroid="transparent"
                   />
                 </View>
 
                 {isQuote && (
-                  <View className="flex-row items-center gap-4 py-5 px-8">
+                  <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
                     <User size={20} color={themeColors.gray10} />
                     <TextInput
                       ref={authorInputRef}
@@ -573,7 +573,7 @@ export function NewNoteModal({
                       placeholderTextColor={themeColors.gray7}
                       returnKeyType="next"
                       onSubmitEditing={() => tagsInputRef.current?.focus()}
-                      className="flex-1 font-sans text-xl text-gray13 leading-tight"
+                      className="flex-1 font-sans text-lg text-gray13 leading-tight"
                       style={styles.borderlessInput}
                       underlineColorAndroid="transparent"
                     />
@@ -583,7 +583,8 @@ export function NewNoteModal({
                 {/* Tags Section */}
                 <TagsBox
                   generationStatus={tagStatus}
-                  containerClassName="py-6 px-8 gap-4"
+                  containerClassName="py-5 px-6 gap-3"
+                  filled
                   tags={tags}
                   autoTags={autoTags}
                   onTagsChange={setTags}
@@ -617,7 +618,7 @@ export function NewNoteModal({
                     onPress={() => setIsLinkPickerOpen(true)}
                     accessibilityRole="button"
                     accessibilityLabel={translate('Add source')}
-                    className="flex-row items-center gap-4 py-5 px-8"
+                    className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5"
                   >
                     <Bookmark size={20} color={themeColors.gray13} />
                     <Text className="font-sans-semibold text-lg text-gray13">
@@ -768,7 +769,7 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 68,
+      paddingTop: 64,
       paddingBottom: 128,
     },
     borderlessInput: {

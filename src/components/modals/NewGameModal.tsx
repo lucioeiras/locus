@@ -379,15 +379,15 @@ export function NewGameModal({
           >
             {typePicker && <View style={{ marginBottom: 20 }}>{typePicker}</View>}
             {/* Header */}
-            <View className="gap-3 px-8 py-8 pt-0">
-              <Text className="font-sans text-base text-gray9 leading-relaxed">
+            <View className="px-10 pb-6">
+              <Text className="text-center font-sans text-sm leading-relaxed text-gray9">
                 <LocalizedText>Search games from RAWG to add them to your library.</LocalizedText>
               </Text>
             </View>
 
             {/* Selected Game Banner or Search Input */}
             {selectedGame ? (
-              <View className="px-8 py-6 flex-row items-center gap-6">
+              <View className="mx-6 mb-3 flex-row items-center gap-4 rounded-2xl bg-gray3 p-4">
                 <View className="w-24 h-16 rounded-lg bg-gray4 overflow-hidden items-center justify-center">
                   {selectedGame.background_image ? (
                     <ExpoImage
@@ -423,7 +423,7 @@ export function NewGameModal({
                 </Pressable>
               </View>
             ) : (
-              <View className="flex-row items-center gap-4 py-5 px-8">
+              <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
                 <Search size={20} color={themeColors.gray10} />
 
                 <TextInput
@@ -436,7 +436,7 @@ export function NewGameModal({
                   autoCorrect={false}
                   returnKeyType="search"
                   onSubmitEditing={() => executeSearch(searchQuery)}
-                  className="flex-1 font-sans text-xl text-gray13 leading-tight"
+                  className="flex-1 font-sans text-lg text-gray13 leading-tight"
                   style={styles.borderlessInput}
                   underlineColorAndroid="transparent"
                   clearButtonMode="never"
@@ -527,7 +527,8 @@ export function NewGameModal({
               <View>
                 <TagsBox
                   generationStatus={tagStatus}
-                  containerClassName="py-6 px-8 gap-4"
+                  containerClassName="py-5 px-6 gap-3"
+                  filled
                   tags={tags}
                   autoTags={autoTags}
                   onTagsChange={setTags}
@@ -542,15 +543,18 @@ export function NewGameModal({
                   }}
                 />
 
-                <View className="py-6 px-8 gap-4">
-                  <View className="flex-row items-center gap-2">
+                <View className="py-5 px-6 gap-3">
+                  <View className="flex-row items-center gap-2 px-2">
                     <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
                     <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                       <LocalizedText>Note</LocalizedText>
                     </Text>
                   </View>
 
-                  <Pressable onPress={() => noteInputRef.current?.focus()} className="w-full">
+                  <Pressable
+                    onPress={() => noteInputRef.current?.focus()}
+                    className="w-full rounded-2xl bg-gray3 px-4 py-3"
+                  >
                     <TextInput
                       ref={noteInputRef}
                       value={note}
@@ -590,7 +594,7 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 68,
+      paddingTop: 64,
       paddingBottom: 120,
     },
     borderlessInput: {

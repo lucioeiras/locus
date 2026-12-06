@@ -453,7 +453,7 @@ export function NewImageModal({
             </View>
 
             {/* Title Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8">
+            <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
               <Type size={20} color={themeColors.gray10} />
 
               <TextInput
@@ -466,7 +466,7 @@ export function NewImageModal({
                 onSubmitEditing={() => {
                   tagsInputRef.current?.focus();
                 }}
-                className="w-full font-sans text-xl text-gray13 leading-tight"
+                className="w-full font-sans text-lg text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
               />
@@ -475,7 +475,8 @@ export function NewImageModal({
             {/* Tags section */}
             <TagsBox
               generationStatus={tagStatus}
-              containerClassName="py-6 px-8 gap-4"
+              containerClassName="py-5 px-6 gap-3"
+              filled
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}
@@ -493,15 +494,18 @@ export function NewImageModal({
             />
 
             {/* Notes section */}
-            <View className="flex-1 py-6 px-8 gap-4">
-              <View className="flex-row items-center gap-2">
+            <View className="flex-1 py-5 px-6 gap-3">
+              <View className="flex-row items-center gap-2 px-2">
                 <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
                 <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Note</LocalizedText>
                 </Text>
               </View>
 
-              <Pressable onPress={() => noteInputRef.current?.focus()} className="w-full">
+              <Pressable
+                onPress={() => noteInputRef.current?.focus()}
+                className="w-full rounded-2xl bg-gray3 px-4 py-3"
+              >
                 <TextInput
                   ref={noteInputRef}
                   value={note}
@@ -581,7 +585,7 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 68,
+      paddingTop: 64,
       paddingBottom: 160,
     },
     borderlessInput: {
