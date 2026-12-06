@@ -72,7 +72,7 @@ export function CardActions({
   const actions = [
     {
       accessibilityLabel: 'Delete',
-      icon: <Trash2 size={22} color="#EF4444" />,
+      icon: <Trash2 size={22} color={themeColors.gray13} />,
       onPress: onDelete,
     },
     {

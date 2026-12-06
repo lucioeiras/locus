@@ -452,6 +452,7 @@ const portugueseCatalog = {
   'Add a title to this video': 'Adicione um título a este vídeo',
   'Add an author to this quote': 'Adicione um autor a esta citação',
   'Add an author...': 'Adicione um autor...',
+  Author: 'Autor',
   'Add notes about this card...': 'Adicione notas sobre este cartão...',
   'Add personal thoughts or notes about this TV show...':
     'Adicione suas impressões ou notas sobre esta série...',
