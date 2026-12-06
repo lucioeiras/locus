@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionFooter } from '@/components/ActionFooter';
 import { Button } from '@/components/Button';
+import { ScreenHeader, SCREEN_HEADER_HEIGHT } from '@/components/ScreenHeader';
 import { formatDuration, searchITunesMusic, type MusicMetadata } from '@/lib/music/itunes';
 import { getSongLyrics } from '@/lib/music/lyrics';
 import { LocalizedText } from '@/components/LocalizedText';
@@ -168,49 +169,39 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 bg-gray2"
-        style={{ paddingTop: Math.max(insets.top, 16) }}
+        style={{ paddingTop: insets.top + SCREEN_HEADER_HEIGHT + 12 }}
       >
-        <View className="flex-row items-center px-6 py-5">
-          <Pressable
-            onPress={
-              song
-                ? () => {
-                    setSong(null);
-                    setLyrics('');
-                    setSelection(null);
-                  }
-                : handleClose
-            }
-            className="w-10 h-10 justify-center"
-            accessibilityRole="button"
-            accessibilityLabel={translate(song ? 'Back to song search' : 'Close lyrics picker')}
-          >
-            {song ? (
-              <ArrowLeft size={24} color={themeColors.gray13} />
-            ) : (
-              <X size={24} color={themeColors.gray13} />
-            )}
-          </Pressable>
-          <View className="flex-1 items-center px-2 gap-0.5">
-            <Text className="font-sans-semibold text-lg text-gray13">
-              {translate(song ? 'Select lyrics' : 'Find a song')}
-            </Text>
-            {song && (
-              <Text className="font-sans text-xs text-gray9">
-                {selectedCount
-                  ? translate(selectedCount === 1 ? '1 line selected' : '%{count} lines selected', {
-                      count: selectedCount,
-                    })
-                  : translate('Tap a line to select it')}
-              </Text>
-            )}
-          </View>
-          <View className="w-10" />
-        </View>
+        <ScreenHeader
+          top={insets.top}
+          blur={false}
+          title={translate(song ? 'Select lyrics' : 'Find a song')}
+          left={
+            <Button
+              size="small"
+              accessibilityLabel={translate(song ? 'Back to song search' : 'Close lyrics picker')}
+              onPress={
+                song
+                  ? () => {
+                      setSong(null);
+                      setLyrics('');
+                      setSelection(null);
+                    }
+                  : handleClose
+              }
+              icon={
+                song ? (
+                  <ArrowLeft size={20} color={themeColors.gray13} />
+                ) : (
+                  <X size={20} color={themeColors.gray13} />
+                )
+              }
+            />
+          }
+        />
 
         {song ? (
           <>
-            <View className="flex-row items-center gap-4 px-8 py-5">
+            <View className="mx-6 flex-row items-center gap-4 rounded-2xl bg-gray3 p-4">
               {song.cover ? (
                 <ExpoImage
                   source={{ uri: song.cover }}
@@ -231,12 +222,19 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                 </Text>
               </View>
             </View>
+            <Text className="px-8 pt-4 text-center font-sans text-sm text-gray9">
+              {selectedCount
+                ? translate(selectedCount === 1 ? '1 line selected' : '%{count} lines selected', {
+                    count: selectedCount,
+                  })
+                : translate('Tap a line to select it')}
+            </Text>
             <ScrollView
               className="flex-1"
               contentContainerStyle={{
                 paddingHorizontal: 10,
-                paddingTop: 22,
-                paddingBottom: 32,
+                paddingTop: 12,
+                paddingBottom: 140,
               }}
               showsVerticalScrollIndicator={false}
             >
@@ -266,7 +264,7 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                 )
               )}
             </ScrollView>
-            <ActionFooter bottomInset={insets.bottom}>
+            <ActionFooter bottomInset={insets.bottom} overlay>
               <Button
                 accessibilityLabel={translate('Add selected lyrics to note')}
                 variant="primary"
@@ -285,17 +283,14 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
           </>
         ) : (
           <>
-            <View className="px-8 py-6 gap-2">
-              <Text className="font-sans-semibold text-2xl text-gray13">
-                <LocalizedText>Song lyrics</LocalizedText>
-              </Text>
-              <Text className="font-sans text-base text-gray9">
+            <View className="px-10 pb-6">
+              <Text className="text-center font-sans text-sm leading-relaxed text-gray9">
                 <LocalizedText>
                   Search the iTunes catalog, then choose a passage for your note.
                 </LocalizedText>
               </Text>
             </View>
-            <View className="flex-row items-center gap-4 px-8 py-5">
+            <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
               <Search size={20} color={themeColors.gray10} />
               <TextInput
                 ref={searchInputRef}
@@ -306,7 +301,7 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="search"
-                className="flex-1 font-sans text-xl text-gray13 leading-tight"
+                className="flex-1 font-sans text-lg text-gray13 leading-tight"
               />
               {searching ? <ActivityIndicator size="small" color={themeColors.gray9} /> : null}
             </View>

@@ -15,9 +15,7 @@ import {
   type LinkableItem,
 } from '@/lib/library/links';
 import type { LibraryItem } from '@/lib/library/types';
-import { ActionFooter } from './ActionFooter';
-import { ProgressiveBlur } from './effects/ProgressiveBlur';
-import { LocalizedText } from '@/components/LocalizedText';
+import { ScreenHeader, SCREEN_HEADER_HEIGHT } from '@/components/ScreenHeader';
 import { translate, useLocalization } from '@/lib/i18n';
 
 type Props = {
@@ -70,16 +68,26 @@ export function SourcePicker({ visible, items, selectedId, onSelect, onClose }: 
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 bg-gray2" style={{ paddingTop: insets.top + 16 }}>
-        {/* Header */}
-        <View className="flex-row items-center justify-between px-6 mb-5">
-          <Text className="font-sans-semibold text-2xl text-gray13">
-            <LocalizedText>Select source</LocalizedText>
-          </Text>
-        </View>
+      <View
+        className="flex-1 bg-gray2"
+        style={{ paddingTop: insets.top + SCREEN_HEADER_HEIGHT + 12 }}
+      >
+        <ScreenHeader
+          top={insets.top}
+          blur={false}
+          title={translate('Select source')}
+          left={
+            <Button
+              size="small"
+              accessibilityLabel={translate('Close')}
+              icon={<X size={20} color={themeColors.gray13} />}
+              onPress={onClose}
+            />
+          }
+        />
 
         {/* Search Bar */}
-        <View className="flex-row items-center gap-4 px-6 mb-4 py-5">
+        <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
           <Search size={20} color={themeColors.gray11} />
           <TextInput
             ref={inputRef}
@@ -87,7 +95,7 @@ export function SourcePicker({ visible, items, selectedId, onSelect, onClose }: 
             onChangeText={setQuery}
             placeholder={translate('Search your library')}
             placeholderTextColor={themeColors.gray7}
-            className="flex-1 font-sans text-xl text-gray13 leading-tight"
+            className="flex-1 font-sans text-lg text-gray13 leading-tight"
             autoCorrect={false}
             autoCapitalize="none"
             clearButtonMode="never"
@@ -123,26 +131,6 @@ export function SourcePicker({ visible, items, selectedId, onSelect, onClose }: 
             </Text>
           }
         />
-
-        <ProgressiveBlur
-          height={190}
-          intensity={55}
-          darkLayerOpacity={0.75}
-          includeBottomInset={false}
-        />
-
-        <ActionFooter bottomInset={insets.bottom} overlay>
-          <View className="items-center gap-3">
-            <View className="flex-row items-center gap-2">
-              <Button
-                accessibilityLabel={translate('Cancel related cards')}
-                icon={<X size={24} color={themeColors.gray13} strokeWidth={2} />}
-                onPress={onClose}
-                text={translate('Cancel')}
-              />
-            </View>
-          </View>
-        </ActionFooter>
       </View>
     </Modal>
   );
@@ -152,7 +140,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     paddingHorizontal: 4,
     paddingTop: 8,
-    paddingBottom: 120,
+    paddingBottom: 40,
   },
   cardWrapper: {
     width: '100%',

@@ -55,6 +55,7 @@ export function ScreenHeader({
   left,
   right,
   blurTarget,
+  blur = true,
   testID,
 }: {
   top: number;
@@ -62,11 +63,13 @@ export function ScreenHeader({
   left?: ReactNode;
   right?: ReactNode;
   blurTarget?: RefObject<View | null>;
+  /** Set to false when nothing scrolls under the header (fixed content below it). */
+  blur?: boolean;
   testID?: string;
 }) {
   return (
     <>
-      <ScreenHeaderBackdrop top={top} blurTarget={blurTarget} />
+      {blur && <ScreenHeaderBackdrop top={top} blurTarget={blurTarget} />}
       <View
         testID={testID}
         pointerEvents="box-none"

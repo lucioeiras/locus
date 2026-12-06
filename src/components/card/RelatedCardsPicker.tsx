@@ -3,12 +3,11 @@ import { useAppTheme } from '@/lib/theme';
 import { FlashList } from '@shopify/flash-list';
 import { Check, Search, X } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ActionFooter } from '@/components/ActionFooter';
 import { Button } from '@/components/Button';
-import { ProgressiveBlur } from '@/components/effects/ProgressiveBlur';
+import { ScreenHeader, SCREEN_HEADER_HEIGHT } from '@/components/ScreenHeader';
 import type { LibraryItem } from '@/lib/library/types';
 import { RelatedCardTile } from './RelatedCardTile';
 import { LocalizedText } from '@/components/LocalizedText';
@@ -72,13 +71,43 @@ export function RelatedCardsPicker({
 
   return (
     <Modal visible animationType="slide" onRequestClose={close}>
-      <View className="flex-1 bg-gray2" style={{ paddingTop: insets.top + 16 }}>
-        <View className="flex-row items-center justify-between px-6 mb-5">
-          <Text className="font-sans-semibold text-2xl text-gray13">
-            <LocalizedText>Select related cards</LocalizedText>
-          </Text>
-        </View>
-        <View className="flex-row items-center gap-4 px-6 mb-4 py-5">
+      <View
+        className="flex-1 bg-gray2"
+        style={{ paddingTop: insets.top + SCREEN_HEADER_HEIGHT + 12 }}
+      >
+        <ScreenHeader
+          top={insets.top}
+          blur={false}
+          title={translate('Select related cards')}
+          left={
+            <Button
+              size="small"
+              accessibilityLabel={translate('Cancel related cards')}
+              icon={<X size={20} color={themeColors.gray13} />}
+              disabled={saving}
+              onPress={close}
+            />
+          }
+          right={
+            <Button
+              size="small"
+              accessibilityLabel={translate('Save related cards')}
+              icon={
+                saving ? (
+                  <ActivityIndicator size={20} color={themeColors.gray1} />
+                ) : (
+                  <Check size={20} color={themeColors.gray1} strokeWidth={2} />
+                )
+              }
+              variant="primary"
+              disabled={saving}
+              onPress={() => {
+                void save();
+              }}
+            />
+          }
+        />
+        <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
           <Search size={20} color={themeColors.gray11} />
           <TextInput
             value={query}
@@ -86,7 +115,7 @@ export function RelatedCardsPicker({
             placeholder={translate('Search your library')}
             accessibilityLabel={translate('Search related cards')}
             placeholderTextColor={themeColors.gray7}
-            className="flex-1 font-sans text-xl text-gray13 leading-tight"
+            className="flex-1 font-sans text-lg text-gray13 leading-tight"
             autoCorrect={false}
             autoCapitalize="none"
           />
@@ -101,6 +130,21 @@ export function RelatedCardsPicker({
             </Pressable>
           )}
         </View>
+        <Text className="px-8 pb-3 text-center font-sans-medium text-sm text-gray13">
+          <Text className="font-sans-bold">
+            {selectedIdsToSave.length}
+            {'  '}
+          </Text>
+          <Text className="font-sans-semibold text-gray9">
+            <LocalizedText>selected</LocalizedText>
+          </Text>
+          {saving && (
+            <Text accessibilityLabel={translate('Saving related cards')}>
+              {'  '}
+              <LocalizedText>Saving…</LocalizedText>
+            </Text>
+          )}
+        </Text>
         {error && (
           <Text accessibilityRole="alert" className="px-6 pb-4 font-sans text-sm text-red1">
             {error}
@@ -114,7 +158,10 @@ export function RelatedCardsPicker({
           extraData={{ selected, saving }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerStyle={{ paddingHorizontal: 4, paddingBottom: 180 }}
+          contentContainerStyle={{
+            paddingHorizontal: 4,
+            paddingBottom: Math.max(insets.bottom, 16) + 24,
+          }}
           renderItem={({ item }) => (
             <RelatedCardTile
               item={item}
@@ -136,48 +183,6 @@ export function RelatedCardsPicker({
             </Text>
           }
         />
-        <ProgressiveBlur
-          height={190}
-          intensity={55}
-          darkLayerOpacity={0.75}
-          includeBottomInset={false}
-        />
-        <ActionFooter bottomInset={insets.bottom} overlay>
-          <View className="items-center gap-3">
-            <View className="flex-row items-center gap-2">
-              <Button
-                accessibilityLabel={translate('Cancel related cards')}
-                icon={<X size={24} color={themeColors.gray13} strokeWidth={2} />}
-                disabled={saving}
-                onPress={close}
-              />
-              <Button
-                accessibilityLabel={translate('Save related cards')}
-                icon={<Check size={24} color={themeColors.gray13} strokeWidth={2} />}
-                variant="primary"
-                disabled={saving}
-                onPress={() => {
-                  void save();
-                }}
-              />
-            </View>
-            <Text className="font-sans-medium text-base text-gray13">
-              <Text className="font-sans-bold">
-                {selectedIdsToSave.length}
-                {'  '}
-              </Text>
-              <Text className="font-sans-semibold text-gray9">
-                <LocalizedText>selected</LocalizedText>
-              </Text>
-              {saving && (
-                <Text accessibilityLabel={translate('Saving related cards')}>
-                  {'  '}
-                  <LocalizedText>Saving…</LocalizedText>
-                </Text>
-              )}
-            </Text>
-          </View>
-        </ActionFooter>
       </View>
     </Modal>
   );
