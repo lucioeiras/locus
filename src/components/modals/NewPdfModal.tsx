@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionFooter } from '@/components/ActionFooter';
 import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
+import { ModalHeaderTitle } from '@/components/ModalHeaderTitle';
 import { Button } from '@/components/Button';
 import { PdfPreview } from '@/components/PdfPreview';
 import { TagsBox } from '@/components/TagsBox';
@@ -279,6 +280,9 @@ export function NewPdfModal({
               }
             />
           </ModalSaveButton>
+          <ModalHeaderTitle>
+            <LocalizedText>Add a new PDF</LocalizedText>
+          </ModalHeaderTitle>
           <ScrollView
             className="flex-1 w-full"
             contentContainerStyle={styles.scrollContent}
@@ -286,27 +290,24 @@ export function NewPdfModal({
             showsVerticalScrollIndicator={false}
           >
             {/* Header */}
-            <View className="flex-row px-8 py-8 pt-0 gap-8 items-center max-h-48 border-b border-gray4">
-              <View className="w-20 h-24 bg-gray13 border border-gray4 rounded-sm shadow-md overflow-hidden items-center justify-center">
+            <View className="items-center gap-4 px-10 pb-6">
+              <View className="w-28 h-36 bg-gray13 rounded-lg shadow-md overflow-hidden items-center justify-center">
                 {pdfAsset?.uri ? (
                   <PdfPreview uri={pdfAsset.uri} />
                 ) : (
-                  <FileText size={36} color="#ef4444" strokeWidth={2} />
+                  <FileText size={40} color="#ef4444" strokeWidth={2} />
                 )}
               </View>
-
-              <View className="flex-1 gap-2">
-                <Text className="font-sans-semibold text-2xl text-gray13">
-                  <LocalizedText>Add a new PDF</LocalizedText>
-                </Text>
-                <Text className="font-sans text-base text-gray9 leading-relaxed" numberOfLines={2}>
-                  {pdfAsset?.fileName || translate('PDF Document')}
-                </Text>
-              </View>
+              <Text
+                className="text-center font-sans text-sm leading-relaxed text-gray9"
+                numberOfLines={2}
+              >
+                {pdfAsset?.fileName || translate('PDF Document')}
+              </Text>
             </View>
 
             {/* Title Input */}
-            <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+            <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
               <Type size={20} color={themeColors.gray10} />
 
               <TextInput
@@ -319,7 +320,7 @@ export function NewPdfModal({
                 onSubmitEditing={() => {
                   tagsInputRef.current?.focus();
                 }}
-                className="w-full font-sans text-xl text-gray13 leading-tight"
+                className="w-full font-sans text-lg text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
               />
@@ -328,7 +329,8 @@ export function NewPdfModal({
             {/* Tags section */}
             <TagsBox
               generationStatus={tagStatus}
-              containerClassName="py-6 px-8 border-b border-gray4 gap-4"
+              containerClassName="py-5 px-6 gap-3"
+              filled
               tags={tags}
               autoTags={autoTags}
               onTagsChange={setTags}
@@ -346,15 +348,18 @@ export function NewPdfModal({
             />
 
             {/* Notes section */}
-            <View className="flex-1 py-6 px-8 gap-4">
-              <View className="flex-row items-center gap-2">
+            <View className="flex-1 py-5 px-6 gap-3">
+              <View className="flex-row items-center gap-2 px-2">
                 <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
                 <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
                   <LocalizedText>Note</LocalizedText>
                 </Text>
               </View>
 
-              <Pressable onPress={() => noteInputRef.current?.focus()} className="w-full">
+              <Pressable
+                onPress={() => noteInputRef.current?.focus()}
+                className="w-full rounded-2xl bg-gray3 px-4 py-3"
+              >
                 <TextInput
                   ref={noteInputRef}
                   value={note}
@@ -374,7 +379,7 @@ export function NewPdfModal({
           {relatedPicker}
 
           {/* Action buttons at the bottom */}
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom}>
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay>
             {relatedAction}
           </ActionFooter>
         </View>
@@ -392,8 +397,8 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 56,
-      paddingBottom: 40,
+      paddingTop: 64,
+      paddingBottom: 160,
     },
     borderlessInput: {
       borderWidth: 0,

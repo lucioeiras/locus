@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionFooter } from '@/components/ActionFooter';
 import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
+import { ModalHeaderTitle } from '@/components/ModalHeaderTitle';
 import { Button } from '@/components/Button';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
@@ -93,24 +94,24 @@ export function NewFolderModal({ visible, onClose, onCreate }: NewFolderModalPro
               }
             />
           </ModalSaveButton>
+          <ModalHeaderTitle>
+            <LocalizedText>Create a new folder</LocalizedText>
+          </ModalHeaderTitle>
           <ScrollView
             className="flex-1 w-full"
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <View className="gap-3 px-8 py-8 pt-0">
-              <Text className="font-sans-semibold text-2xl text-gray13">
-                <LocalizedText>Create a new folder</LocalizedText>
-              </Text>
-              <Text className="font-sans text-base text-gray9 leading-relaxed">
+            <View className="px-10 pb-6">
+              <Text className="text-center font-sans text-sm leading-relaxed text-gray9">
                 <LocalizedText>
                   Add the folder name as a tag to any card to place it here.
                 </LocalizedText>
               </Text>
             </View>
 
-            <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+            <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
               <Folder size={20} color={themeColors.gray10} />
               <TextInput
                 autoFocus
@@ -122,7 +123,7 @@ export function NewFolderModal({ visible, onClose, onCreate }: NewFolderModalPro
                 placeholder={translate('Folder name')}
                 placeholderTextColor={themeColors.gray7}
                 accessibilityLabel={translate('Folder name')}
-                className="flex-1 font-sans text-xl text-gray13 leading-tight"
+                className="flex-1 font-sans text-lg text-gray13 leading-tight"
                 style={styles.borderlessInput}
                 underlineColorAndroid="transparent"
               />
@@ -140,7 +141,7 @@ export function NewFolderModal({ visible, onClose, onCreate }: NewFolderModalPro
             </View>
           </ScrollView>
 
-          <ActionFooter buttonSize="small" bottomInset={insets.bottom} />
+          <ActionFooter buttonSize="small" bottomInset={insets.bottom} overlay />
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -156,8 +157,8 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 56,
-      paddingBottom: 40,
+      paddingTop: 64,
+      paddingBottom: 160,
     },
     borderlessInput: {
       borderWidth: 0,

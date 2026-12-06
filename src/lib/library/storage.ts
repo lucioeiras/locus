@@ -973,6 +973,7 @@ export const addTextItemToLibrary = queuedLibraryOperation(async function addTex
     linkedItemId?: string;
     forceNote?: boolean;
     author?: string;
+    note?: string;
   }
 ): Promise<NoteItem | QuoteItem> {
   const root = getLibraryDirectory(source);
@@ -999,6 +1000,7 @@ export const addTextItemToLibrary = queuedLibraryOperation(async function addTex
     ...(options?.tags && options.tags.length > 0 ? { tags: options.tags } : {}),
     ...(options?.autoTags && options.autoTags.length > 0 ? { autoTags: options.autoTags } : {}),
     ...(options?.linkedItemId ? { linkedItemId: options.linkedItemId } : {}),
+    ...(options?.note?.trim() ? { note: options.note.trim() } : {}),
     createdAt: now,
     updatedAt: now,
   };

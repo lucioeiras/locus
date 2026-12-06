@@ -11,6 +11,9 @@ const mockNavigate = jest.fn(),
   mockRefresh = jest.fn();
 let mockState: LibraryState;
 let mockSource = { kind: 'local', name: 'First library' };
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+}));
 jest.mock('expo-router', () => ({
   router: {
     navigate: (...args: unknown[]) => mockNavigate(...args),
@@ -66,7 +69,7 @@ beforeEach(() => {
 });
 it('shows only the added-cards calendar and heatmap, and opens settings', async () => {
   await render(<ProfileScreen />);
-  expect(screen.getByText('Test library')).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Profile' })).toBeTruthy();
   expect(screen.getByText('Added cards')).toBeTruthy();
   expect(screen.getAllByText('Annual additions').length).toBeGreaterThan(0);
   expect(screen.queryByText('Completed cards')).toBeNull();

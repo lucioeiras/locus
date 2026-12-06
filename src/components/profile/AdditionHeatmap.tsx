@@ -43,7 +43,7 @@ export function AdditionHeatmap({
     ? ['#242427', '#1e3a5f', '#24558a', '#347bb5', '#73b9ed']
     : ['#e9e9ed', '#dbeafe', '#93c5fd', '#3b82f6', '#1e40af'];
   return (
-    <View className="border-t border-gray4 px-8 py-6" style={{ zIndex: 2 }}>
+    <View className="px-8 py-6" style={{ zIndex: 2 }}>
       <View className="mb-3 flex-row items-center justify-between gap-3" style={{ zIndex: 2 }}>
         <Text className="min-w-0 flex-1 font-sans-semibold text-sm uppercase tracking-wider text-gray11">
           {translate('Annual additions')}

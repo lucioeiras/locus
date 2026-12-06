@@ -186,7 +186,7 @@ export function ReviewCardsSettings({
   const failedCount = visibleResult?.failed ?? visibleProgress?.failed ?? 0;
   const canRun = state.status === 'ready' && count > 0 && (mode !== 'local' || localReady);
   return (
-    <View className="gap-4 border-b border-gray4 px-8 py-6">
+    <View className="gap-4 px-8 py-6">
       <View className="flex-row items-center gap-2">
         <RefreshCw size={16} color={colors.gray11} />
         <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
@@ -317,7 +317,7 @@ export function ReviewCardsSettings({
           {visibleFailures.map((failure, index) => (
             <View
               key={`${failure.itemId}-${index}`}
-              className="gap-2 rounded-xl border border-gray6 px-3 py-3"
+              className="gap-2 rounded-xl bg-gray3 px-3 py-3"
             >
               <Pressable
                 accessibilityRole="link"

@@ -40,6 +40,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionFooter } from '@/components/ActionFooter';
 import { ModalCloseButton } from '@/components/ModalCloseButton';
 import { ModalSaveButton } from '@/components/ModalSaveButton';
+import { ModalHeaderTitle } from '@/components/ModalHeaderTitle';
 import { Button } from '@/components/Button';
 import { MusicLyricsPicker } from '@/components/modals/MusicLyricsPicker';
 import { NoteRichTextInput } from '@/components/modals/NoteRichTextInput';
@@ -59,7 +60,6 @@ import type { NoteItem, QuoteItem } from '@/lib/library/types';
 import type { MusicMetadata } from '@/lib/music/itunes';
 import type { NoteLineType } from '@/lib/noteFormatting';
 import { generateAutoTags } from '@/lib/tags/autoTags';
-import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
 import * as ImagePicker from 'expo-image-picker';
 import { saveNoteImage } from '@/lib/library/noteImages';
@@ -105,6 +105,8 @@ export function NewNoteModal({
   const [text, setText] = useState(editingItem?.text ?? initialText ?? '');
   const [title, setTitle] = useState(editingItem?.title ?? '');
   const [author, setAuthor] = useState('');
+  const [cardNote, setCardNote] = useState(editingItem?.note ?? '');
+  const cardNoteInputRef = useRef<TextInput>(null);
   const [tags, setTags] = useState<string[]>(editingItem?.tags ?? []);
   const [tagInput, setTagInput] = useState('');
   const [saving, setSaving] = useState(false);
@@ -149,6 +151,7 @@ export function NewNoteModal({
     setText('');
     setTitle('');
     setAuthor('');
+    setCardNote('');
     setTags([]);
     setAutoTags([]);
     autoTagsRef.current = [];
@@ -217,6 +220,7 @@ export function NewNoteModal({
             tags: finalTags.length > 0 ? finalTags : undefined,
             autoTags: savedAutoTags.length > 0 ? savedAutoTags : undefined,
             linkedItemId: musicId,
+            note: cardNote.trim() || undefined,
           })) as NoteItem | QuoteItem)
         : await addTextItem(trimmed, title.trim() || undefined, {
             tags: finalTags.length > 0 ? finalTags : undefined,
@@ -224,10 +228,12 @@ export function NewNoteModal({
             linkedItemId: musicId,
             forceNote: Boolean(lyricsSong),
             author: isQuoteText(trimmed) && !lyricsSong ? author.trim() || undefined : undefined,
+            note: cardNote.trim() || undefined,
           });
       setText('');
       setTitle('');
       setAuthor('');
+      setCardNote('');
       setTags([]);
       setAutoTags([]);
       autoTagsRef.current = [];
@@ -353,6 +359,7 @@ export function NewNoteModal({
     (isQuote && author.trim()) ||
     tags.length > 0 ||
     tagInput.trim() ||
+    cardNote.trim() ||
     linkedItemId ||
     lyricsSong
   );
@@ -463,7 +470,7 @@ export function NewNoteModal({
             <Text
               accessibilityLiveRegion="polite"
               className="absolute left-24 right-24 text-center font-sans text-sm text-gray9"
-              style={{ top: insets.top + 12 }}
+              style={{ top: insets.top + 20, zIndex: 31 }}
             >
               {shareProgress}
             </Text>
@@ -488,6 +495,9 @@ export function NewNoteModal({
               }
             />
           </ModalSaveButton>
+          <ModalHeaderTitle>
+            {shareProgress ? null : translate(isQuote ? 'Add quote' : 'Add note')}
+          </ModalHeaderTitle>
           {/* Keep the WebView measured while the information pane covers it. */}
           <View style={{ flex: 1 }}>
             <View
@@ -527,19 +537,18 @@ export function NewNoteModal({
                 showsVerticalScrollIndicator={false}
               >
                 {/* Header */}
-                <View className="gap-3 px-8 py-8">
-                  <Text className="font-sans-semibold text-2xl text-gray13">
-                    {isQuote ? 'Quote info' : 'Note info'}
-                  </Text>
-                  <Text className="font-sans text-base text-gray9 leading-relaxed">
-                    {isQuote
-                      ? 'Add an author, title and tags to organize this quote on your board.'
-                      : 'Add a title and tags to organize this note on your board.'}
+                <View className="px-10 pb-6">
+                  <Text className="text-center font-sans text-sm leading-relaxed text-gray9">
+                    {translate(
+                      isQuote
+                        ? 'Add an author, title and tags to organize this quote on your board.'
+                        : 'Add a title and tags to organize this note on your board.'
+                    )}
                   </Text>
                 </View>
 
                 {/* Title Section */}
-                <View className="flex-row items-center gap-4 py-5 px-8 border-t border-b border-gray4">
+                <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
                   <Type size={20} color={themeColors.gray10} />
 
                   <TextInput
@@ -553,14 +562,14 @@ export function NewNoteModal({
                     onSubmitEditing={() => {
                       (isQuote ? authorInputRef : tagsInputRef).current?.focus();
                     }}
-                    className="w-full font-sans text-xl text-gray13 leading-tight"
+                    className="w-full font-sans text-lg text-gray13 leading-tight"
                     style={styles.borderlessInput}
                     underlineColorAndroid="transparent"
                   />
                 </View>
 
                 {isQuote && (
-                  <View className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4">
+                  <View className="mx-6 mb-3 flex-row items-center gap-3 rounded-2xl bg-gray3 px-4 py-3.5">
                     <User size={20} color={themeColors.gray10} />
                     <TextInput
                       ref={authorInputRef}
@@ -570,7 +579,7 @@ export function NewNoteModal({
                       placeholderTextColor={themeColors.gray7}
                       returnKeyType="next"
                       onSubmitEditing={() => tagsInputRef.current?.focus()}
-                      className="flex-1 font-sans text-xl text-gray13 leading-tight"
+                      className="flex-1 font-sans text-lg text-gray13 leading-tight"
                       style={styles.borderlessInput}
                       underlineColorAndroid="transparent"
                     />
@@ -580,7 +589,8 @@ export function NewNoteModal({
                 {/* Tags Section */}
                 <TagsBox
                   generationStatus={tagStatus}
-                  containerClassName="py-6 px-8 border-b border-gray4 gap-4"
+                  containerClassName="py-5 px-6 gap-3"
+                  filled
                   tags={tags}
                   autoTags={autoTags}
                   onTagsChange={setTags}
@@ -588,40 +598,55 @@ export function NewNoteModal({
                   tagInput={tagInput}
                   onTagInputChange={setTagInput}
                   inputRef={tagsInputRef}
-                  onSubmitEditing={handleSave}
+                  onSubmitEditing={() => cardNoteInputRef.current?.focus()}
                   onRemoveTag={(removed) => {
                     rememberRemovedTag(removed);
                     autoTagsRef.current = autoTagsRef.current.filter((t) => t !== removed);
                   }}
                 />
 
+                {/* Notes section: context about the card that is not part of its content */}
+                <View className="py-5 px-6 gap-3">
+                  <View className="flex-row items-center gap-2 px-2">
+                    <SquarePen size={14} color={themeColors.gray11} strokeWidth={2} />
+                    <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
+                      {translate('Note')}
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => cardNoteInputRef.current?.focus()}
+                    className="w-full rounded-2xl bg-gray3 px-4 py-3"
+                  >
+                    <TextInput
+                      ref={cardNoteInputRef}
+                      value={cardNote}
+                      onChangeText={setCardNote}
+                      placeholder={translate('Add notes about this card...')}
+                      placeholderTextColor={themeColors.gray7}
+                      multiline
+                      textAlignVertical="top"
+                      className="w-full font-sans text-base text-gray12 leading-relaxed min-h-[96px]"
+                      style={styles.borderlessInput}
+                      underlineColorAndroid="transparent"
+                    />
+                  </Pressable>
+                </View>
+
                 {lyricsSong ? (
                   <SourcePreview
                     pendingMusic={lyricsSong}
                     onChange={() => setIsLyricsPickerOpen(true)}
                     onRemove={() => setLyricsSong(null)}
-                    containerClassName="px-8 py-6 border-b border-gray4"
+                    containerClassName="px-8 py-6"
                   />
                 ) : linkedItem && isLinkableItem(linkedItem) ? (
                   <SourcePreview
                     item={linkedItem}
                     onChange={() => setIsLinkPickerOpen(true)}
                     onRemove={() => setLinkedItemId(undefined)}
-                    containerClassName="px-8 py-6 border-b border-gray4"
+                    containerClassName="px-8 py-6"
                   />
-                ) : (
-                  <Pressable
-                    onPress={() => setIsLinkPickerOpen(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel={translate('Add source')}
-                    className="flex-row items-center gap-4 py-5 px-8 border-b border-gray4"
-                  >
-                    <Bookmark size={20} color={themeColors.gray13} />
-                    <Text className="font-sans-semibold text-lg text-gray13">
-                      <LocalizedText>Add source</LocalizedText>
-                    </Text>
-                  </Pressable>
-                )}
+                ) : null}
                 {relatedSection}
               </ScrollView>
             )}
@@ -647,7 +672,14 @@ export function NewNoteModal({
                 : undefined
             }
           >
-            {relatedAction}
+            {view === 'info' && relatedAction}
+            {view === 'info' && !lyricsSong && !(linkedItem && isLinkableItem(linkedItem)) && (
+              <Button
+                accessibilityLabel={translate('Add source')}
+                onPress={() => setIsLinkPickerOpen(true)}
+                icon={<Bookmark size={20} color={themeColors.gray13} />}
+              />
+            )}
             {view === 'editor' && isFormattingOpen ? (
               <>
                 <Button
@@ -765,7 +797,7 @@ const createStyles = (themeColors: ThemeColors) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingTop: 56,
+      paddingTop: 64,
       paddingBottom: 128,
     },
     borderlessInput: {

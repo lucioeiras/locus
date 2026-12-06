@@ -34,7 +34,7 @@ export function useNewRelatedCards(visible: boolean, enabled = true) {
   });
   const section =
     enabled && selectedItems.length > 0 ? (
-      <View className="py-6 border-t border-gray4 gap-6" testID="new-related-cards-section">
+      <View className="py-6 gap-6" testID="new-related-cards-section">
         <View className="flex-row items-center gap-2 px-6">
           <Share2 size={16} color={colors.gray11} />
           <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
