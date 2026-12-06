@@ -1,9 +1,18 @@
 'use dom';
 
-import { useEffect, useRef, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, type Ref } from 'react';
 import { useDOMImperativeHandle, type DOMProps, type DOMImperativeFactory } from 'expo/dom';
 import { Asset } from 'expo-asset';
-import type { ArticleReadingBlock, ArticleReadingInline } from '@/lib/library/types';
+import type { ArticleReadingBlock } from '@/lib/library/types';
+import {
+  isHighlightColor,
+  readerPlainText,
+  type ArticleHighlight,
+  type HighlightColor,
+} from '@/lib/articleHighlights';
+import { offsetsFromRange, selectHighlightAt } from '@/lib/articleHighlightDom';
+import { readerTopPadding } from '@/lib/articleReaderLayout';
+import { ArticleReaderBlocks } from './ArticleReaderBlocks';
 import type { ArticleReaderPreferences } from '@/lib/articleReaderPreferences';
 import type { ThemeColors } from '@/lib/theme';
 import './ArticleReaderContent.css';
@@ -15,7 +24,11 @@ const sansFont = Asset.fromModule(
 
 export type ArticleReaderContentHandle = {
   save(...args: Parameters<DOMImperativeFactory[string]>): void;
+  /** Paints the current selection; the color is the first argument. */
+  highlight(...args: Parameters<DOMImperativeFactory[string]>): void;
 };
+
+export type NewArticleHighlight = Pick<ArticleHighlight, 'start' | 'end' | 'text' | 'color'>;
 
 export type ArticleReaderContentProps = {
   ref?: Ref<ArticleReaderContentHandle>;
@@ -23,46 +36,20 @@ export type ArticleReaderContentProps = {
   title: string;
   metadata: string;
   blocks: ArticleReadingBlock[];
+  /** Already re-anchored to `blocks`. */
+  highlights: ArticleHighlight[];
+  isDark: boolean;
   preferences: ArticleReaderPreferences;
   colors: ThemeColors;
+  /** Safe-area inset: the reader fills the screen, so text starts below the status bar. */
+  topPadding: number;
   bottomPadding: number;
   onSelectionStateChange: (state: ReaderSelectionState) => Promise<void>;
   onReady: () => Promise<void>;
   onSaveSelection: (text: string) => Promise<void>;
+  onCreateHighlight: (highlight: NewArticleHighlight) => Promise<void>;
   onOpenLink: (url: string) => Promise<void>;
 };
-
-function renderInline(
-  nodes: ArticleReadingInline[],
-  onOpenLink: ArticleReaderContentProps['onOpenLink'],
-  linkColor: string
-): ReactNode {
-  return nodes.map((node, index) => {
-    if (node.type === 'text') return node.text;
-    const children = renderInline(node.children, onOpenLink, linkColor);
-    if (node.type === 'strong') return <strong key={index}>{children}</strong>;
-    if (node.type === 'emphasis') return <em key={index}>{children}</em>;
-    if (node.type === 'code') return <code key={index}>{children}</code>;
-    if (node.type === 'link' && /^https?:\/\//i.test(node.href)) {
-      return (
-        <a
-          key={index}
-          href={node.href}
-          style={{ color: linkColor }}
-          onClick={(event) => {
-            event.preventDefault();
-            // A selection ending over a link must not navigate away from the reader.
-            if (!window.getSelection()?.isCollapsed) return;
-            void onOpenLink(node.href);
-          }}
-        >
-          {children}
-        </a>
-      );
-    }
-    return <span key={index}>{children}</span>;
-  });
-}
 
 /** A single browser document gives iOS selection handles across formatted blocks. */
 export default function ArticleReaderContent({
@@ -70,11 +57,15 @@ export default function ArticleReaderContent({
   title,
   metadata,
   blocks,
+  highlights,
+  isDark,
   preferences,
   colors,
+  topPadding,
   bottomPadding,
   onOpenLink,
   onSaveSelection,
+  onCreateHighlight,
   onSelectionStateChange,
   onReady,
 }: ArticleReaderContentProps) {
@@ -82,6 +73,14 @@ export default function ArticleReaderContent({
   const controller = useRef<ReturnType<typeof createReaderSelection> | null>(null);
   const saveRef = useRef(onSaveSelection);
   const stateRef = useRef(onSelectionStateChange);
+  const createHighlightRef = useRef(onCreateHighlight);
+  const highlightsRef = useRef(highlights);
+  const blocksRef = useRef(blocks);
+  useEffect(() => {
+    createHighlightRef.current = onCreateHighlight;
+    highlightsRef.current = highlights;
+    blocksRef.current = blocks;
+  }, [blocks, highlights, onCreateHighlight]);
   useEffect(() => {
     saveRef.current = onSaveSelection;
   }, [onSaveSelection]);
@@ -117,6 +116,19 @@ export default function ArticleReaderContent({
       save() {
         void controller.current?.save();
       },
+      highlight(color) {
+        const root = contentRef.current;
+        const selection = document.getSelection();
+        if (!root || !isHighlightColor(color) || !selection?.rangeCount) return;
+        const offsets = offsetsFromRange(root, selection.getRangeAt(0));
+        if (!offsets) return;
+        const text = readerPlainText(blocksRef.current).slice(offsets.start, offsets.end);
+        if (!text.trim()) return;
+        selection.removeAllRanges();
+        void createHighlightRef
+          .current({ ...offsets, text, color: color as HighlightColor })
+          .catch(() => undefined);
+      },
     }),
     []
   );
@@ -127,7 +139,16 @@ export default function ArticleReaderContent({
       (state) => {
         void stateRef.current(state).catch(() => undefined);
       },
-      (text) => saveRef.current(text)
+      (text) => saveRef.current(text),
+      (range) => {
+        const offsets = contentRef.current && offsetsFromRange(contentRef.current, range);
+        if (!offsets) return null;
+        return (
+          highlightsRef.current.find(
+            (entry) => entry.start === offsets.start && entry.end === offsets.end
+          )?.id ?? null
+        );
+      }
     );
     controller.current = current;
     return () => {
@@ -147,11 +168,19 @@ export default function ArticleReaderContent({
         fontFamily: fontFamily === 'sans' ? 'ReaderSans, sans-serif' : 'Georgia, serif',
         fontSize,
         lineHeight: lineHeight === 'compact' ? 1.6 : lineHeight === 'wide' ? 1.9 : 1.75,
+        paddingTop: readerTopPadding(topPadding),
         paddingBottom: bottomPadding,
       }}
     >
       <style>{`@font-face { font-family: ReaderSans; src: url(${JSON.stringify(sansFont)}); }`}</style>
-      <div ref={contentRef}>
+      <div
+        ref={contentRef}
+        onClick={(event) => {
+          if (contentRef.current) {
+            selectHighlightAt(contentRef.current, event.target as Node, highlightsRef.current);
+          }
+        }}
+      >
         <header>
           <h1
             style={{
@@ -166,54 +195,17 @@ export default function ArticleReaderContent({
             {metadata}
           </p>
         </header>
-        {blocks.map((block, index) => {
-          const children = renderInline(block.children, onOpenLink, colors.gray9);
-          if (block.type === 'image') {
-            return block.src && /^https?:\/\//i.test(block.src) ? (
-              <figure key={index}>
-                <img src={block.src} alt={block.alt ?? ''} />
-              </figure>
-            ) : null;
-          }
-          if (block.type === 'heading') {
-            const level = block.level ?? 2;
-            const Heading = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4';
-            return (
-              <Heading
-                key={index}
-                style={{
-                  fontSize: Math.round(({ 1: 30, 2: 25, 3: 21, 4: 19 }[level] * fontSize) / 20),
-                  lineHeight: headingLineHeight,
-                }}
-              >
-                {children}
-              </Heading>
-            );
-          }
-          if (block.type === 'blockquote') {
-            return (
-              <blockquote key={index} style={{ borderColor: colors.gray9 }}>
-                {children}
-              </blockquote>
-            );
-          }
-          if (block.type === 'code') {
-            return (
-              <pre
-                key={index}
-                style={{ backgroundColor: colors.gray4, fontSize: Math.max(13, fontSize - 5) }}
-              >
-                {children}
-              </pre>
-            );
-          }
-          return (
-            <p key={index}>
-              {block.type === 'listItem' ? `${block.ordered ? `${index + 1}.` : '•'} ` : null}
-              {children}
-            </p>
-          );
-        })}
+        <ArticleReaderBlocks
+          blocks={blocks}
+          highlights={highlights}
+          isDark={isDark}
+          linkColor={colors.gray9}
+          quoteBorder={colors.gray9}
+          codeBackground={colors.gray4}
+          fontSize={fontSize}
+          headingLineHeight={headingLineHeight}
+          onOpenLink={onOpenLink}
+        />
       </div>
     </article>
   );

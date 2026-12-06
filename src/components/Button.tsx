@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-export const ButtonSizeContext = createContext<'default' | 'small'>('default');
+export const ButtonSizeContext = createContext<'default' | 'small' | 'medium'>('default');
 
 type ButtonProps = {
   accessibilityLabel: string;
@@ -20,7 +20,8 @@ type ButtonProps = {
   text?: string;
   onPress: () => void;
   disabled?: boolean;
-  size?: 'default' | 'small';
+  /** `medium` sits between `small` and `default`: larger than small, narrow enough for two side by side. */
+  size?: 'default' | 'small' | 'medium';
   variant?: 'primary' | 'secondary';
   backgroundColor?: string;
   selectedColor?: string;
@@ -63,12 +64,14 @@ export function Button({
     selectedColor && selected
       ? themeColors.gray2
       : (contentColor ?? (variant === 'primary' ? themeColors.gray2 : themeColors.gray13));
-  const isSmall = (size ?? inheritedSize) === 'small';
+  const resolvedSize = size ?? inheritedSize;
+  const isSmall = resolvedSize === 'small';
+  const isMedium = resolvedSize === 'medium';
   const iconElement = isValidElement<{ size?: number; color?: string }>(icon) ? icon : undefined;
   const normalizedIcon =
     iconElement && 'size' in iconElement.props
       ? cloneElement(iconElement as ReactElement<{ size?: number; color?: string }>, {
-          size: iconSize ?? (isSmall ? 20 : 24),
+          size: iconSize ?? (isSmall ? 20 : isMedium ? 22 : 24),
           color: foreground,
         })
       : icon;
@@ -91,7 +94,7 @@ export function Button({
         testID={testID}
         onPress={onPress}
         disabled={disabled}
-        className={`flex-row items-center justify-center overflow-hidden rounded-full active:opacity-80 disabled:opacity-50 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : 'px-6 py-4') : isSmall ? 'p-3' : 'p-4'} ${variant === 'secondary' && !(selectedColor && selected) && 'border border-gray4'}`}
+        className={`flex-row items-center justify-center overflow-hidden rounded-full active:opacity-80 disabled:opacity-50 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : isMedium ? 'gap-2' : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : isMedium ? 'px-4 py-4' : 'px-6 py-4') : isSmall ? 'p-3' : isMedium ? 'p-3.5' : 'p-4'} ${variant === 'secondary' && !(selectedColor && selected) && 'border border-gray4'}`}
         style={
           selectedColor && selected
             ? {
@@ -142,7 +145,7 @@ export function Button({
           <Text
             numberOfLines={1}
             style={{ color: foreground }}
-            className={`font-sans-${textWeight} ${isSmall ? 'text-sm' : 'text-lg'}`}
+            className={`font-sans-${textWeight} ${isSmall ? 'text-sm' : isMedium ? 'text-base' : 'text-lg'}`}
           >
             {text}
           </Text>

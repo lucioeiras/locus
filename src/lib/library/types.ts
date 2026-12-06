@@ -1,3 +1,4 @@
+import type { ArticleHighlight } from '@/lib/articleHighlights';
 /**
  * On-disk schema for library items.
  *
@@ -111,6 +112,8 @@ export type ArticleItem = BaseItem & {
   /** Relative companion Markdown file in the library folder. */
   readingContentFile?: string;
   readingContentVersion?: 1 | 2 | 3 | 4 | 5;
+  /** Marker-pen highlights painted in Reading Mode. */
+  readingHighlights?: ArticleHighlight[];
 };
 
 export type ArticleReadingInline =

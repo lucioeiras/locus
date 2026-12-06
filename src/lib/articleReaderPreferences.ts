@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { isHighlightColor, type HighlightColor } from '@/lib/articleHighlights';
 
 export const ARTICLE_READER_PREFERENCES_KEY = '@locus_article_reader_preferences';
 
@@ -6,12 +7,15 @@ export type ArticleReaderPreferences = {
   fontSize: number;
   fontFamily: 'serif' | 'sans';
   lineHeight: 'compact' | 'normal' | 'wide';
+  /** Last marker color used, offered first next time. */
+  highlightColor: HighlightColor;
 };
 
 export const DEFAULT_ARTICLE_READER_PREFERENCES: ArticleReaderPreferences = {
   fontSize: 20,
   fontFamily: 'serif',
   lineHeight: 'normal',
+  highlightColor: 'yellow',
 };
 
 const MIN_FONT_SIZE = 16;
@@ -31,6 +35,7 @@ export function parseArticleReaderPreferences(value: string | null): ArticleRead
         parsed.lineHeight === 'compact' || parsed.lineHeight === 'wide'
           ? parsed.lineHeight
           : 'normal',
+      highlightColor: isHighlightColor(parsed.highlightColor) ? parsed.highlightColor : 'yellow',
     };
   } catch {
     return DEFAULT_ARTICLE_READER_PREFERENCES;

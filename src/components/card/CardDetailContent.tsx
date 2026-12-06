@@ -1058,6 +1058,9 @@ export function CardDetailContent({
             if (!selectedText) throw new Error('Empty selection');
             await addTextItem(selectedText, undefined, { linkedItemId: item.id, forceNote: true });
           }}
+          onSaveHighlights={async (readingHighlights) => {
+            await updateItem(item.id, { readingHighlights });
+          }}
           onSaveContent={async (readingContent, metadata) => {
             await updateItem(item.id, {
               readingContent,

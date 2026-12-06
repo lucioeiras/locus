@@ -81,7 +81,12 @@ it('captures partial text, including formatted text across paragraphs', async ()
   await controller.save();
   expect(save).toHaveBeenCalledWith('matted text\nSecond');
   expect(document.getSelection()?.isCollapsed).toBe(true);
-  expect(changes.mock.lastCall?.[0]).toEqual({ text: '', saving: false, feedback: 'saved' });
+  expect(changes.mock.lastCall?.[0]).toEqual({
+    text: '',
+    saving: false,
+    feedback: 'saved',
+    highlightId: null,
+  });
 });
 
 it('rejects empty, whitespace, outside and crossing selections', async () => {
@@ -149,6 +154,7 @@ it('keeps the selected passage available for retry after failure', async () => {
     text: 'formatted',
     saving: false,
     feedback: 'error',
+    highlightId: null,
   });
   await controller.save();
   expect(save).toHaveBeenCalledTimes(2);
@@ -189,4 +195,17 @@ it('restores a lost selection after a save failure', async () => {
   await pending;
   expect(document.getSelection()?.toString()).toBe('formatted');
   expect(changes.mock.lastCall?.[0].text).toBe('formatted');
+});
+
+it('reports which highlight the selection matches', () => {
+  controller.dispose();
+  const match = jest.fn((range: Range) => (range.toString() === 'formatted' ? 'h1' : null));
+  controller = createReaderSelection(root, changes, save, match);
+  select(root.querySelector('strong')!.firstChild!, 0);
+  expect(changes.mock.lastCall?.[0]).toMatchObject({ text: 'formatted', highlightId: 'h1' });
+  select(root.querySelectorAll('p')[1].firstChild!, 0);
+  expect(changes.mock.lastCall?.[0]).toMatchObject({ highlightId: null });
+  document.getSelection()?.removeAllRanges();
+  document.dispatchEvent(new Event('selectionchange'));
+  expect(changes.mock.lastCall?.[0]).toMatchObject({ text: '', highlightId: null });
 });

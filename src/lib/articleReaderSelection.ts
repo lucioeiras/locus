@@ -2,12 +2,15 @@ export type ReaderSelectionState = {
   text: string;
   saving: boolean;
   feedback: 'saved' | 'error' | null;
+  /** The highlight the selection covers exactly, when it was selected by a tap. */
+  highlightId: string | null;
 };
 
 export const EMPTY_READER_SELECTION: ReaderSelectionState = {
   text: '',
   saving: false,
   feedback: null,
+  highlightId: null,
 };
 
 function sameRange(left: Range | null, right: Range): boolean {
@@ -24,7 +27,8 @@ function sameRange(left: Range | null, right: Range): boolean {
 export function createReaderSelection(
   root: HTMLElement,
   onChange: (state: ReaderSelectionState) => void,
-  onSave: (text: string) => Promise<void>
+  onSave: (text: string) => Promise<void>,
+  matchHighlight?: (range: Range) => string | null
 ) {
   const document = root.ownerDocument;
   let state = { ...EMPTY_READER_SELECTION };
@@ -59,7 +63,12 @@ export function createReaderSelection(
       return;
     revision++;
     range = current?.range ?? null;
-    emit({ text: current?.text ?? '', saving: pending, feedback: null });
+    emit({
+      text: current?.text ?? '',
+      saving: pending,
+      feedback: null,
+      highlightId: current ? (matchHighlight?.(current.range) ?? null) : null,
+    });
   };
   document.addEventListener('selectionchange', selectionChanged);
   emit({ ...EMPTY_READER_SELECTION });
@@ -84,9 +93,14 @@ export function createReaderSelection(
         ) {
           document.getSelection()?.removeAllRanges();
           range = null;
-          emit({ text: '', saving: false, feedback: 'saved' });
+          emit({ text: '', saving: false, feedback: 'saved', highlightId: null });
         } else {
-          emit({ text: current?.text ?? '', saving: false, feedback: 'saved' });
+          emit({
+            text: current?.text ?? '',
+            saving: false,
+            feedback: 'saved',
+            highlightId: current ? (matchHighlight?.(current.range) ?? null) : null,
+          });
         }
       } catch {
         if (disposed) return;
@@ -100,7 +114,7 @@ export function createReaderSelection(
           selection?.removeAllRanges();
           selection?.addRange(savedRange);
           range = savedRange;
-          emit({ text, saving: false, feedback: 'error' });
+          emit({ ...state, text, saving: false, feedback: 'error' });
         } else {
           emit({ ...state, saving: false, feedback: 'error' });
         }

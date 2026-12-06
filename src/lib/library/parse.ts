@@ -1,3 +1,4 @@
+import { parseArticleHighlights } from '@/lib/articleHighlights';
 import { parseArticleSummary } from './articleSummary';
 import { decodeHTML } from 'entities';
 import { validDate } from './activity';
@@ -106,6 +107,9 @@ export function parseItem(raw: unknown): LibraryItem {
     if (summary) item.aiSummary = summary;
     else delete item.aiSummary;
     if (item.readingContentFile !== `${id}.md`) delete item.readingContentFile;
+    const highlights = parseArticleHighlights(item.readingHighlights);
+    if (highlights) item.readingHighlights = highlights;
+    else delete item.readingHighlights;
     if (typeof item.author === 'string' && item.author.trim()) {
       item.author = decodeHTML(item.author.trim().slice(0, 500));
     } else {

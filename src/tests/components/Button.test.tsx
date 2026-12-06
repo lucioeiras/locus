@@ -80,4 +80,22 @@ describe('Button', () => {
     expect(getByRole('button', { name: 'Save' }).props.className).toContain('px-6 py-4');
     expect(getByText('Save').props.className).toContain('text-lg');
   });
+  it('renders the medium text button between small and default', async () => {
+    const TestIcon = ({ size }: { size?: number }) => (
+      <View testID="button-icon" accessibilityLabel={`${size}`} />
+    );
+    const { getByRole, getByText, getByTestId } = await render(
+      <Button
+        accessibilityLabel="Save as note"
+        size="medium"
+        text="Save as note"
+        icon={<TestIcon size={20} />}
+        onPress={jest.fn()}
+      />
+    );
+
+    expect(getByRole('button', { name: 'Save as note' }).props.className).toContain('px-4 py-4');
+    expect(getByText('Save as note').props.className).toContain('text-base');
+    expect(getByTestId('button-icon').props.accessibilityLabel).toBe('22');
+  });
 });

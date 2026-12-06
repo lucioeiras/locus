@@ -240,4 +240,24 @@ describe('related card parsing', () => {
       }).relatedItemIds
     ).toEqual(['other', 'missing']);
   });
+  it('keeps valid article highlights and drops invalid ones', () => {
+    const article = { ...base, type: 'article', url: 'u', title: 't', thumbnail: 'th' };
+    const valid = {
+      id: 'h1',
+      color: 'pink',
+      start: 0,
+      end: 4,
+      text: 'Text',
+      createdAt: base.createdAt,
+    };
+    expect(
+      parseItem({ ...article, readingHighlights: [valid, { ...valid, id: 'h2', color: 'gold' }] })
+    ).toMatchObject({ readingHighlights: [valid] });
+    expect(parseItem({ ...article, readingHighlights: 'x' })).not.toHaveProperty(
+      'readingHighlights'
+    );
+    expect(parseItem({ ...article, readingHighlights: [] })).not.toHaveProperty(
+      'readingHighlights'
+    );
+  });
 });

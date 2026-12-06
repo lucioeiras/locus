@@ -358,6 +358,7 @@ const portugueseCatalog = {
   'Dismiss reading appearance settings': 'Fechar opções de aparência ao tocar fora',
   'Article image': 'Imagem do artigo',
   'Close reader': 'Fechar leitura',
+  'Back to card': 'Voltar ao cartão',
   'Extracting article…': 'Extraindo artigo…',
   'Could not extract this article. Check your connection and try again.':
     'Não foi possível extrair este artigo. Verifique sua conexão e tente novamente.',
@@ -393,6 +394,19 @@ const portugueseCatalog = {
   'Save what matters': 'Salve o que importa',
   'Saving…': 'Salvando…',
   'Save as note': 'Salvar como nota',
+  Highlight: 'Highlight',
+  'Remove highlight': 'Remover highlight',
+  'Highlight colors': 'Cores do highlight',
+  'Could not save highlight. Please try again.':
+    'Não foi possível salvar o highlight. Tente novamente.',
+  Yellow: 'Amarelo',
+  Orange: 'Laranja',
+  Red: 'Vermelho',
+  Pink: 'Rosa',
+  Purple: 'Roxo',
+  Blue: 'Azul',
+  Teal: 'Verde-água',
+  Green: 'Verde',
   'Note saved': 'Nota salva',
   'Search TV shows from The Movie Database (TMDB) to add to your library.':
     'Pesquise séries no The Movie Database (TMDB) para adicioná-las à biblioteca.',
