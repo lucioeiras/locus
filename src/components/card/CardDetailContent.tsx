@@ -69,6 +69,8 @@ type CardDetailContentProps = {
   onSelectTag: (tag: string) => void;
   onSelectFolder: (name: string) => void;
   onSelectType: (type: LibraryItemType, label: string) => void;
+  /** Space covered by the floating status bar/drag handle; content scrolls beneath it. */
+  contentInsetTop?: number;
 };
 
 export function CardDetailContent({
@@ -77,6 +79,7 @@ export function CardDetailContent({
   onSelectTag,
   onSelectFolder,
   onSelectType,
+  contentInsetTop = 0,
 }: CardDetailContentProps) {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
@@ -189,7 +192,7 @@ export function CardDetailContent({
       if (!scrollViewRef.current || !target) return;
       if (target === 'notes') {
         scrollViewRef.current.scrollTo({
-          y: Math.max(0, section2Y.current + notesY.current - 30),
+          y: Math.max(0, section2Y.current + notesY.current - 30 - contentInsetTop),
           animated: true,
         });
         return;
@@ -198,15 +201,15 @@ export function CardDetailContent({
       if (target === 'top') {
         targetY = 0;
       } else if (target === 'title') {
-        targetY = Math.max(0, section2Y.current - 20);
+        targetY = Math.max(0, section2Y.current - 20 - contentInsetTop);
       } else if (target === 'transcript') {
-        targetY = Math.max(0, section2Y.current + transcriptY.current - 30);
+        targetY = Math.max(0, section2Y.current + transcriptY.current - 30 - contentInsetTop);
       } else if (target === 'tags') {
-        targetY = Math.max(0, section2Y.current + tagsY.current - 30);
+        targetY = Math.max(0, section2Y.current + tagsY.current - 30 - contentInsetTop);
       }
       scrollViewRef.current.scrollTo({ y: targetY, animated: true });
     },
-    []
+    [contentInsetTop]
   );
 
   const scrollToTopSection = () => {
@@ -679,14 +682,17 @@ export function CardDetailContent({
     <View className="flex-1 w-full">
       {/* Action Feedback Toast */}
       {actionFeedback && (
-        <View className="absolute top-2 self-center z-50 bg-gray4/90 border border-gray5 px-4 py-2 rounded-full shadow-lg">
+        <View
+          style={{ top: contentInsetTop + 8 }}
+          className="absolute self-center z-50 bg-gray4/90 border border-gray5 px-4 py-2 rounded-full shadow-lg"
+        >
           <Text className="font-sans-medium text-xs text-gray13">{actionFeedback}</Text>
         </View>
       )}
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? Math.max(insets.top, 12) + 24 : 0}
+        keyboardVerticalOffset={0}
         className="flex-1 w-full"
       >
         <ScrollView
@@ -707,6 +713,7 @@ export function CardDetailContent({
           className="flex-1 w-full"
           contentContainerStyle={{
             flexGrow: 1,
+            paddingTop: contentInsetTop,
           }}
         >
           <CardPreview
