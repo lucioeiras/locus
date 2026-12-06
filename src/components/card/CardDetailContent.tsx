@@ -740,6 +740,12 @@ export function CardDetailContent({
               }}
               style={StyleSheet.absoluteFill}
             />
+            {/* Extends the info background past the end so iOS bounce never reveals the blur */}
+            <View
+              pointerEvents="none"
+              className="bg-gray2"
+              style={{ position: 'absolute', top: '100%', left: 0, right: 0, height: 1000 }}
+            />
 
             {/* Actions pill, centered on the boundary between preview and info */}
             <View className="z-10" style={{ marginTop: -CARD_ACTIONS_PILL_HEIGHT / 2 }}>
