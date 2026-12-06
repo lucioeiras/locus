@@ -58,6 +58,7 @@ it('covers the initializing document with the dark canvas until the reader is re
       onClose: jest.fn(),
       onSaveContent: jest.fn(),
       onSaveSelection: jest.fn(),
+      onSaveHighlights: jest.fn(),
     };
     const view = await render(<ArticleReaderModal {...props} visible />);
     expect(view.getByTestId('article-reader-loading').props.style).toEqual(
@@ -86,7 +87,7 @@ it('covers the initializing document with the dark canvas until the reader is re
 it('uses the shared Button with an icon and forwards the press to the reader selection', async () => {
   const saveSelection = jest.fn();
   jest.mocked(ArticleReaderContent).mockImplementation(function ReaderContentMock({ ref }) {
-    useImperativeHandle(ref, () => ({ save: saveSelection }), []);
+    useImperativeHandle(ref, () => ({ save: saveSelection, highlight: jest.fn() }), []);
     return <></>;
   });
   const view = await render(
@@ -96,11 +97,14 @@ it('uses the shared Button with an icon and forwards the press to the reader sel
       onClose={jest.fn()}
       onSaveContent={jest.fn()}
       onSaveSelection={jest.fn()}
+      onSaveHighlights={jest.fn()}
     />
   );
   expect(view.queryByLabelText('Save as note')).toBeNull();
   const notify = jest.mocked(ArticleReaderContent).mock.lastCall![0].onSelectionStateChange;
-  await act(() => notify({ text: 'Selected passage', saving: false, feedback: null }));
+  await act(() =>
+    notify({ text: 'Selected passage', saving: false, feedback: null, highlightId: null })
+  );
   const button = jest
     .mocked(Button)
     .mock.calls.find(([props]) => props.accessibilityLabel === 'Save as note');
@@ -108,15 +112,17 @@ it('uses the shared Button with an icon and forwards the press to the reader sel
   await fireEvent.press(view.getByLabelText('Save as note'));
   expect(saveSelection).toHaveBeenCalledTimes(1);
 
-  await act(() => notify({ text: 'Selected passage', saving: true, feedback: null }));
+  await act(() =>
+    notify({ text: 'Selected passage', saving: true, feedback: null, highlightId: null })
+  );
   expect(view.getByLabelText('Saving…').props.accessibilityState.disabled).toBe(true);
   await fireEvent.press(view.getByLabelText('Saving…'));
   expect(saveSelection).toHaveBeenCalledTimes(1);
 
-  await act(() => notify({ text: '', saving: false, feedback: 'saved' }));
+  await act(() => notify({ text: '', saving: false, feedback: 'saved', highlightId: null }));
   expect(view.getByText('Note saved')).toBeTruthy();
   expect(view.queryByLabelText('Save as note')).toBeNull();
-  await act(() => notify({ text: '', saving: false, feedback: null }));
+  await act(() => notify({ text: '', saving: false, feedback: null, highlightId: null }));
   expect(view.queryByText('Note saved')).toBeNull();
 });
 
@@ -130,6 +136,7 @@ it('forwards the selected passage to persistence without closing the reader', as
       onClose={onClose}
       onSaveContent={jest.fn()}
       onSaveSelection={onSaveSelection}
+      onSaveHighlights={jest.fn()}
     />
   );
   await jest.mocked(ArticleReaderContent).mock.lastCall![0].onSaveSelection('Selected\npassage');
@@ -146,6 +153,7 @@ it('shows the extraction state while uncached content is loading', async () => {
       onClose={jest.fn()}
       onSaveContent={jest.fn()}
       onSaveSelection={jest.fn()}
+      onSaveHighlights={jest.fn()}
     />
   );
   expect(await view.findByText('Extracting article…')).toBeTruthy();
@@ -167,6 +175,7 @@ it.each(['ios', 'android', 'web'] as const)(
         onClose={jest.fn()}
         onSaveContent={jest.fn()}
         onSaveSelection={jest.fn()}
+        onSaveHighlights={jest.fn()}
       />
     );
 
@@ -195,6 +204,7 @@ it('keeps the retry interface available on iOS when no content can be loaded', a
       onClose={jest.fn()}
       onSaveContent={jest.fn()}
       onSaveSelection={jest.fn()}
+      onSaveHighlights={jest.fn()}
     />
   );
 
@@ -210,6 +220,7 @@ it('opens accessible typography controls and applies persistent selections', asy
       onClose={jest.fn()}
       onSaveContent={jest.fn()}
       onSaveSelection={jest.fn()}
+      onSaveHighlights={jest.fn()}
     />
   );
   await fireEvent.press(view.getByLabelText('Reading appearance settings'));
@@ -222,13 +233,19 @@ it('opens accessible typography controls and applies persistent selections', asy
   await waitFor(() =>
     expect(AsyncStorage.setItem).toHaveBeenLastCalledWith(
       ARTICLE_READER_PREFERENCES_KEY,
-      JSON.stringify({ fontSize: 22, fontFamily: 'sans', lineHeight: 'wide' })
+      JSON.stringify({
+        fontSize: 22,
+        fontFamily: 'sans',
+        lineHeight: 'wide',
+        highlightColor: 'yellow',
+      })
     )
   );
   expect(jest.mocked(ArticleReaderContent).mock.lastCall?.[0].preferences).toEqual({
     fontSize: 22,
     fontFamily: 'sans',
     lineHeight: 'wide',
+    highlightColor: 'yellow',
   });
 });
 
@@ -251,6 +268,7 @@ it('does not retry a failed article fetch until the user asks', async () => {
       onClose={jest.fn()}
       onSaveContent={jest.fn()}
       onSaveSelection={jest.fn()}
+      onSaveHighlights={jest.fn()}
     />
   );
 
@@ -260,4 +278,107 @@ it('does not retry a failed article fetch until the user asks', async () => {
 
   await fireEvent.press(view.getByText('Try again'));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+});
+
+describe('highlights', () => {
+  const highlightArticle = {
+    ...(article as ArticleItem),
+    readingContent: [
+      { type: 'paragraph', children: [{ type: 'text', text: 'Readable text here' }] },
+    ] as ArticleReadingBlock[],
+    readingHighlights: [
+      { id: 'h1', color: 'blue', start: 0, end: 8, text: 'Readable', createdAt: '' },
+      { id: 'gone', color: 'pink', start: 40, end: 44, text: 'lost', createdAt: '' },
+    ],
+  } as ArticleItem;
+  let highlight: jest.Mock;
+
+  async function renderReader(onSaveHighlights = jest.fn(async () => {})) {
+    highlight = jest.fn();
+    jest.mocked(ArticleReaderContent).mockImplementation(function ReaderContentMock({ ref }) {
+      useImperativeHandle(ref, () => ({ save: jest.fn(), highlight }), []);
+      return <></>;
+    });
+    const view = await render(
+      <ArticleReaderModal
+        article={highlightArticle}
+        visible
+        onClose={jest.fn()}
+        onSaveContent={jest.fn()}
+        onSaveSelection={jest.fn()}
+        onSaveHighlights={onSaveHighlights}
+      />
+    );
+    const reader = () => jest.mocked(ArticleReaderContent).mock.lastCall![0];
+    return { view, reader, onSaveHighlights };
+  }
+
+  it('passes only anchored highlights to the reader', async () => {
+    const { reader } = await renderReader();
+    expect(reader().highlights.map((entry) => entry.id)).toEqual(['h1']);
+    expect(reader().isDark).toBeFalsy();
+  });
+
+  it('offers Highlight next to Save as note and paints with the chosen color', async () => {
+    const { view, reader, onSaveHighlights } = await renderReader();
+    await act(() =>
+      reader().onSelectionStateChange({
+        text: 'text',
+        saving: false,
+        feedback: null,
+        highlightId: null,
+      })
+    );
+    expect(view.getByLabelText('Save as note')).toBeTruthy();
+    expect(view.queryByLabelText('Pink')).toBeNull();
+    await fireEvent.press(view.getByLabelText('Highlight'));
+    expect(view.getByLabelText('Yellow').props.accessibilityState.selected).toBe(true);
+    expect(view.queryByLabelText('Remove highlight')).toBeNull();
+    await fireEvent.press(view.getByLabelText('Pink'));
+    expect(highlight).toHaveBeenCalledWith('pink');
+
+    await act(() => reader().onCreateHighlight({ start: 9, end: 13, text: 'text', color: 'pink' }));
+    const saved = (
+      onSaveHighlights.mock.lastCall as unknown as [{ id: string; color: string }[]]
+    )[0];
+    expect(saved.map((entry) => entry.color)).toEqual(['blue', 'pink', 'pink']);
+    expect(saved.map((entry) => entry.id)).toEqual(expect.arrayContaining(['h1', 'gone']));
+    expect(reader().highlights.map((entry) => entry.color)).toEqual(['blue', 'pink']);
+    expect(JSON.parse((await AsyncStorage.getItem(ARTICLE_READER_PREFERENCES_KEY))!)).toEqual(
+      expect.objectContaining({ highlightColor: 'pink' })
+    );
+  });
+
+  it('shows the current color and Remove when a highlight is selected', async () => {
+    const { view, reader, onSaveHighlights } = await renderReader();
+    await act(() =>
+      reader().onSelectionStateChange({
+        text: 'Readable',
+        saving: false,
+        feedback: null,
+        highlightId: 'h1',
+      })
+    );
+    expect(view.getByLabelText('Save as note')).toBeTruthy();
+    expect(view.getByLabelText('Blue').props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(view.getByLabelText('Remove highlight'));
+    expect(onSaveHighlights).toHaveBeenLastCalledWith([expect.objectContaining({ id: 'gone' })]);
+    expect(reader().highlights).toEqual([]);
+    expect(view.queryByLabelText('Remove highlight')).toBeNull();
+  });
+
+  it('rolls back and reports when saving highlights fails', async () => {
+    const { view, reader } = await renderReader(
+      jest.fn(async () => {
+        throw new Error('disk');
+      })
+    );
+    await act(() =>
+      reader().onCreateHighlight({ start: 9, end: 13, text: 'text', color: 'green' })
+    );
+    await waitFor(() =>
+      expect(view.getByText('Could not save highlight. Please try again.')).toBeTruthy()
+    );
+    expect(reader().highlights.map((entry) => entry.id)).toEqual(['h1']);
+  });
 });

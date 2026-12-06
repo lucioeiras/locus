@@ -11,8 +11,17 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { X, RotateCw, Settings2, Minus, Plus, FilePlus, Check } from 'lucide-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  X,
+  RotateCw,
+  Settings2,
+  Minus,
+  Plus,
+  FilePlus,
+  Check,
+  Highlighter,
+} from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colorWithAlpha } from '@/lib/theme/palette';
 import type { ArticleItem } from '@/lib/library/types';
@@ -24,7 +33,18 @@ import ArticleReaderDOM from './ArticleReaderDOM.dom';
 import ArticleReaderContent, {
   type ArticleReaderContentHandle,
   type ArticleReaderContentProps,
+  type NewArticleHighlight,
 } from './ArticleReaderContent.dom';
+import { HighlightColorPill } from './HighlightColorPill';
+import {
+  applyHighlight,
+  readerPlainText,
+  reanchorHighlights,
+  removeHighlight,
+  type ArticleHighlight,
+  type HighlightColor,
+} from '@/lib/articleHighlights';
+import { generateId } from '@/lib/library/storage';
 import { EMPTY_READER_SELECTION, type ReaderSelectionState } from '@/lib/articleReaderSelection';
 import type { ArticleReaderExtraction } from './ArticleReaderDOM.dom';
 import {
@@ -40,6 +60,7 @@ type Props = {
   onClose: () => void;
   loadContent?: () => Promise<ArticleReaderExtraction>;
   onSaveSelection: (text: string) => Promise<void>;
+  onSaveHighlights: (highlights: ArticleHighlight[]) => Promise<void>;
   onSaveContent: (
     blocks: ArticleReadingBlock[],
     metadata: Pick<ArticleReaderExtraction, 'author' | 'publishedAt'>
@@ -108,6 +129,7 @@ export function ArticleReaderModal({
   onClose,
   onSaveContent,
   onSaveSelection,
+  onSaveHighlights,
   loadContent,
 }: Props) {
   const { colors, isDark } = useAppTheme();
@@ -136,8 +158,12 @@ export function ArticleReaderModal({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const readerRef = useRef<ArticleReaderContentHandle>(null);
   const [selection, setSelection] = useState(EMPTY_READER_SELECTION);
+  const [highlights, setHighlights] = useState<ArticleHighlight[]>(article.readingHighlights ?? []);
+  const [pickingColor, setPickingColor] = useState(false);
+  const [highlightFailed, setHighlightFailed] = useState(false);
   const handleSelectionStateChange = useCallback(async (state: ReaderSelectionState) => {
     setSelection(state);
+    if (!state.text) setPickingColor(false);
   }, []);
 
   useEffect(() => {
@@ -157,6 +183,59 @@ export function ArticleReaderModal({
       return next;
     });
   }, []);
+
+  const plainText = useMemo(() => readerPlainText(blocks), [blocks]);
+  const anchoredHighlights = useMemo(
+    () => reanchorHighlights(highlights, plainText),
+    [highlights, plainText]
+  );
+  const highlightsRef = useRef(highlights);
+  highlightsRef.current = highlights;
+  const persistHighlights = useCallback(
+    async (next: ArticleHighlight[]) => {
+      const previous = highlightsRef.current;
+      setHighlights(next);
+      setHighlightFailed(false);
+      try {
+        await onSaveHighlights(next);
+      } catch {
+        setHighlights(previous);
+        setHighlightFailed(true);
+      }
+    },
+    [onSaveHighlights]
+  );
+  const handleCreateHighlight = useCallback(
+    async (input: NewArticleHighlight) => {
+      const current = highlightsRef.current;
+      const anchored = reanchorHighlights(current, plainText);
+      // Highlights whose text is missing from this extraction are kept untouched.
+      const unanchored = current.filter((entry) => !anchored.some((a) => a.id === entry.id));
+      const highlight: ArticleHighlight = {
+        ...input,
+        id: generateId(),
+        createdAt: new Date().toISOString(),
+      };
+      setPickingColor(false);
+      await persistHighlights([...applyHighlight(anchored, highlight, plainText), ...unanchored]);
+    },
+    [persistHighlights, plainText]
+  );
+  const selectedHighlight = selection.highlightId
+    ? anchoredHighlights.find((entry) => entry.id === selection.highlightId)
+    : undefined;
+  const handlePickColor = useCallback(
+    (color: HighlightColor) => {
+      updateReaderPreferences({ highlightColor: color });
+      readerRef.current?.highlight(color);
+    },
+    [updateReaderPreferences]
+  );
+  const handleRemoveHighlight = useCallback(() => {
+    if (!selectedHighlight) return;
+    void persistHighlights(removeHighlight(highlightsRef.current, selectedHighlight.id));
+  }, [persistHighlights, selectedHighlight]);
+  const showColorPill = !!selectedHighlight || (pickingColor && !!selection.text);
 
   const loadArticle = useCallback(async () => {
     setFailed(false);
@@ -261,11 +340,14 @@ export function ArticleReaderModal({
               .filter(Boolean)
               .join(' · ')}
             blocks={blocks}
+            highlights={anchoredHighlights}
+            isDark={isDark}
             preferences={readerPreferences}
             colors={colors}
             bottomPadding={Math.max(insets.bottom, 24) + 96}
             onOpenLink={handleOpenLink}
             onSaveSelection={onSaveSelection}
+            onCreateHighlight={handleCreateHighlight}
             onSelectionStateChange={handleSelectionStateChange}
           />
         ) : (
@@ -335,7 +417,26 @@ export function ArticleReaderModal({
             ) : null}
           </ScrollView>
         )}
-        {(selection.text || selection.saving || selection.feedback) && (
+        {showColorPill && (
+          <View
+            pointerEvents="box-none"
+            style={{
+              position: 'absolute',
+              left: 16,
+              right: 16,
+              bottom: Math.max(insets.bottom, 16) + 68,
+              zIndex: 25,
+              alignItems: 'center',
+            }}
+          >
+            <HighlightColorPill
+              selected={selectedHighlight?.color ?? readerPreferences.highlightColor}
+              onSelect={handlePickColor}
+              onRemove={selectedHighlight ? handleRemoveHighlight : undefined}
+            />
+          </View>
+        )}
+        {(selection.text || selection.saving || selection.feedback || highlightFailed) && (
           <View
             pointerEvents="box-none"
             onPointerDown={(event) => {
@@ -352,15 +453,43 @@ export function ArticleReaderModal({
             }}
           >
             {(selection.text || selection.saving) && (
-              <Button
-                size="small"
-                variant="primary"
-                accessibilityLabel={translate(selection.saving ? 'Saving…' : 'Save as note')}
-                text={translate(selection.saving ? 'Saving…' : 'Save as note')}
-                icon={<FilePlus size={20} />}
-                disabled={selection.saving}
-                onPress={() => readerRef.current?.save()}
-              />
+              <View className="flex-row gap-2">
+                <Button
+                  size="small"
+                  variant="primary"
+                  accessibilityLabel={translate(selection.saving ? 'Saving…' : 'Save as note')}
+                  text={translate(selection.saving ? 'Saving…' : 'Save as note')}
+                  icon={<FilePlus size={20} />}
+                  disabled={selection.saving}
+                  onPress={() => readerRef.current?.save()}
+                />
+                {!selectedHighlight && !selection.saving && (
+                  <Button
+                    size="small"
+                    accessibilityLabel={translate('Highlight')}
+                    text={translate('Highlight')}
+                    icon={<Highlighter size={20} />}
+                    selected={pickingColor}
+                    onPress={() => setPickingColor((open) => !open)}
+                  />
+                )}
+              </View>
+            )}
+            {highlightFailed && !selection.feedback && (
+              <View
+                className="mt-2 overflow-hidden rounded-xl px-3 py-2"
+                style={{ backgroundColor: colorWithAlpha(colors.gray2, '33') }}
+              >
+                <BlurView
+                  intensity={48}
+                  tint={isDark ? 'dark' : 'light'}
+                  pointerEvents="none"
+                  style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+                />
+                <Text accessibilityRole="alert" className="shrink font-sans text-gray13">
+                  {translate('Could not save highlight. Please try again.')}
+                </Text>
+              </View>
             )}
             {selection.feedback && (
               <View

@@ -20,12 +20,18 @@ it('uses the defaults for missing or invalid stored values', async () => {
 });
 
 it('saves and reloads preferences while normalizing out-of-range values', async () => {
-  await saveArticleReaderPreferences({ fontSize: 27, fontFamily: 'sans', lineHeight: 'wide' });
+  await saveArticleReaderPreferences({
+    fontSize: 27,
+    fontFamily: 'sans',
+    lineHeight: 'wide',
+    highlightColor: 'blue',
+  });
   expect(AsyncStorage.getItem).toHaveBeenCalledWith(ARTICLE_READER_PREFERENCES_KEY);
   expect(await loadArticleReaderPreferences()).toEqual({
     fontSize: 28,
     fontFamily: 'sans',
     lineHeight: 'wide',
+    highlightColor: 'blue',
   });
   expect(
     parseArticleReaderPreferences(JSON.stringify({ fontSize: 100, fontFamily: 'other' }))
@@ -33,6 +39,7 @@ it('saves and reloads preferences while normalizing out-of-range values', async 
     fontSize: 30,
     fontFamily: 'serif',
     lineHeight: 'normal',
+    highlightColor: 'yellow',
   });
 });
 
@@ -41,6 +48,16 @@ it('keeps the app usable when storage fails', async () => {
   await expect(loadArticleReaderPreferences()).resolves.toEqual(DEFAULT_ARTICLE_READER_PREFERENCES);
   jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('offline storage'));
   await expect(
-    saveArticleReaderPreferences({ fontSize: 22, fontFamily: 'serif', lineHeight: 'compact' })
+    saveArticleReaderPreferences({
+      ...DEFAULT_ARTICLE_READER_PREFERENCES,
+      fontSize: 22,
+      lineHeight: 'compact',
+    })
   ).resolves.toBeUndefined();
+});
+
+it('keeps a valid highlight color and falls back to yellow', () => {
+  expect(parseArticleReaderPreferences('{"highlightColor":"teal"}').highlightColor).toBe('teal');
+  expect(parseArticleReaderPreferences('{"highlightColor":"gold"}').highlightColor).toBe('yellow');
+  expect(DEFAULT_ARTICLE_READER_PREFERENCES.highlightColor).toBe('yellow');
 });
