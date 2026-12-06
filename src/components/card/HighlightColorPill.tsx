@@ -17,6 +17,21 @@ const COLOR_LABELS: Record<HighlightColor, string> = {
   green: 'Green',
 };
 
+const SWATCH = 30;
+const GAP = 6;
+const PADDING = 6;
+
+/** Sized so all swatches plus Remove fit a 375pt-wide iPhone with 16pt margins. */
+export const PILL_METRICS = {
+  swatch: SWATCH,
+  gap: GAP,
+  padding: PADDING,
+  width: (withRemove: boolean) => {
+    const items = HIGHLIGHT_COLORS.length + (withRemove ? 1 : 0);
+    return PADDING * 2 + items * SWATCH + (items - 1) * GAP;
+  },
+};
+
 /** Swatches stay pastel in both themes, so the selection ring is always dark. */
 const RING_COLOR = '#1F2328';
 
@@ -32,8 +47,12 @@ export function HighlightColorPill({ selected, onSelect, onRemove }: Props) {
   return (
     <View
       accessibilityLabel={translate('Highlight colors')}
-      className="flex-row items-center gap-2 self-center overflow-hidden rounded-full p-2"
-      style={{ backgroundColor: colorWithAlpha(colors.gray3, 'CC') }}
+      className="flex-row items-center self-center overflow-hidden rounded-full"
+      style={{
+        gap: GAP,
+        padding: PADDING,
+        backgroundColor: colorWithAlpha(colors.gray3, 'CC'),
+      }}
     >
       <BlurView
         intensity={60}
@@ -51,12 +70,16 @@ export function HighlightColorPill({ selected, onSelect, onRemove }: Props) {
             accessibilityState={{ selected: isSelected }}
             hitSlop={4}
             onPress={() => onSelect(color)}
-            className="h-9 w-9 items-center justify-center rounded-full"
-            style={{ backgroundColor: HIGHLIGHT_SWATCHES[color].light }}
+            className="items-center justify-center rounded-full"
+            style={{
+              width: SWATCH,
+              height: SWATCH,
+              backgroundColor: HIGHLIGHT_SWATCHES[color].light,
+            }}
           >
             {isSelected && (
               <View
-                className="h-5 w-5 rounded-full"
+                className="h-[18px] w-[18px] rounded-full"
                 style={{ borderWidth: 2.5, borderColor: RING_COLOR }}
               />
             )}
@@ -69,7 +92,8 @@ export function HighlightColorPill({ selected, onSelect, onRemove }: Props) {
           accessibilityLabel={translate('Remove highlight')}
           hitSlop={4}
           onPress={onRemove}
-          className="h-9 w-9 items-center justify-center rounded-full"
+          className="items-center justify-center rounded-full"
+          style={{ width: SWATCH, height: SWATCH }}
         >
           <Eraser size={20} color={colors.gray13} />
         </Pressable>

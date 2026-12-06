@@ -38,6 +38,7 @@ import ArticleReaderContent, {
 import { HighlightColorPill } from './HighlightColorPill';
 import {
   applyHighlight,
+  normalizeArticleBlocks,
   readerPlainText,
   reanchorHighlights,
   removeHighlight,
@@ -140,10 +141,15 @@ export function ArticleReaderModal({
   const [sessionBlocks, setBlocks] = useState<ArticleReadingBlock[]>(
     deduplicateArticleImages(article.readingContent ?? [])
   );
-  const blocks =
-    loadContent && article.readingContent?.length
-      ? deduplicateArticleImages(article.readingContent)
-      : sessionBlocks;
+  const savedContent = loadContent ? article.readingContent : undefined;
+  // Highlights anchor to the text as it reads after a reload from the Markdown file.
+  const blocks = useMemo(
+    () =>
+      normalizeArticleBlocks(
+        savedContent?.length ? deduplicateArticleImages(savedContent) : sessionBlocks
+      ),
+    [savedContent, sessionBlocks]
+  );
   const [sessionAuthor, setAuthor] = useState(article.author ?? '');
   const [sessionPublishedAt, setPublishedAt] = useState(article.publishedAt ?? '');
   const author = loadContent ? (article.author ?? sessionAuthor) : sessionAuthor;

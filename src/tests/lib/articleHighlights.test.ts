@@ -6,8 +6,10 @@ import {
   readerPlainText,
   reanchorHighlights,
   removeHighlight,
+  normalizeArticleBlocks,
   type ArticleHighlight,
 } from '@/lib/articleHighlights';
+import { parseArticleMarkdown, serializeArticleMarkdown } from '@/lib/library/articleMarkdown';
 import type { ArticleReadingBlock } from '@/lib/library/types';
 
 const text = (value: string, type: ArticleReadingBlock['type'] = 'paragraph') =>
@@ -145,5 +147,38 @@ describe('colors', () => {
   it('derives a translucent fill per theme', () => {
     expect(highlightFill('yellow', false)).toBe('#FFEFA0B3');
     expect(highlightFill('yellow', true)).toBe('#FACC1559');
+  });
+});
+
+describe('normalizeArticleBlocks', () => {
+  const raw: ArticleReadingBlock[] = [
+    {
+      type: 'paragraph',
+      children: [
+        { type: 'text', text: 'Highlighted across\n      a source line ' },
+        { type: 'strong', children: [{ type: 'text', text: 'break' }] },
+      ],
+    },
+    { type: 'heading', level: 2, children: [{ type: 'text', text: 'Next' }] },
+  ];
+
+  it('gives a fresh extraction the same text it has after reopening', () => {
+    const normalized = normalizeArticleBlocks(raw);
+    const reopened = parseArticleMarkdown(serializeArticleMarkdown(raw));
+    expect(readerPlainText(normalized)).toBe(readerPlainText(reopened));
+    expect(normalizeArticleBlocks(normalized)).toEqual(normalized);
+  });
+
+  it('keeps a highlight made on a fresh extraction anchored after reopening', () => {
+    const plain = readerPlainText(normalizeArticleBlocks(raw));
+    const start = plain.indexOf('across');
+    const highlight = {
+      ...hl('a', 0, 1),
+      start,
+      end: start + 'across a source'.length,
+      text: plain.slice(start, start + 'across a source'.length),
+    };
+    const reopened = readerPlainText(parseArticleMarkdown(serializeArticleMarkdown(raw)));
+    expect(reanchorHighlights([highlight], reopened)).toHaveLength(1);
   });
 });

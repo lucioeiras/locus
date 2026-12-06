@@ -6,6 +6,8 @@ import { useAppTheme } from '@/lib/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ArticleReaderModal } from '@/components/card/ArticleReaderModal';
 import { ARTICLE_READER_PREFERENCES_KEY } from '@/lib/articleReaderPreferences';
+import { readerPlainText } from '@/lib/articleHighlights';
+import { parseArticleMarkdown, serializeArticleMarkdown } from '@/lib/library/articleMarkdown';
 import type { ArticleItem, ArticleReadingBlock } from '@/lib/library/types';
 import { Platform } from 'react-native';
 import ArticleReaderContent from '@/components/card/ArticleReaderContent.dom';
@@ -381,4 +383,33 @@ describe('highlights', () => {
     );
     expect(reader().highlights.map((entry) => entry.id)).toEqual(['h1']);
   });
+});
+
+it('shows fresh extractions with the text they will have after reopening', async () => {
+  const loadContent = jest.fn(async () => ({
+    blocks: [
+      {
+        type: 'paragraph',
+        children: [{ type: 'text', text: 'Line one\n      line two' }],
+      },
+    ] as ArticleReadingBlock[],
+  }));
+  await render(
+    <ArticleReaderModal
+      article={{ ...(article as ArticleItem), readingContent: [] }}
+      loadContent={loadContent as never}
+      visible
+      onClose={jest.fn()}
+      onSaveContent={jest.fn()}
+      onSaveSelection={jest.fn()}
+      onSaveHighlights={jest.fn()}
+    />
+  );
+  await waitFor(() => expect(ArticleReaderContent).toHaveBeenCalled());
+  const { blocks } = jest.mocked(ArticleReaderContent).mock.lastCall![0];
+  const reopened = parseArticleMarkdown(
+    serializeArticleMarkdown(loadContent.mock.calls.length ? (await loadContent()).blocks : [])
+  );
+  expect(readerPlainText(blocks)).toBe(readerPlainText(reopened));
+  expect(readerPlainText(blocks)).not.toContain('\n');
 });

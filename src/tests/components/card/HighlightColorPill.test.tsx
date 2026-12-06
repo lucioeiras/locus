@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { HighlightColorPill } from '@/components/card/HighlightColorPill';
+import { HighlightColorPill, PILL_METRICS } from '@/components/card/HighlightColorPill';
 
 jest.mock('@/lib/theme', () => ({
   useAppTheme: () => ({
@@ -28,4 +28,9 @@ it('offers Remove only when a highlight is selected', async () => {
   );
   await fireEvent.press(view.getByLabelText('Remove highlight'));
   expect(onRemove).toHaveBeenCalledTimes(1);
+});
+
+it('fits with Remove on the narrowest iPhone (375pt minus 16pt margins)', () => {
+  const { width } = PILL_METRICS;
+  expect(width(true)).toBeLessThanOrEqual(375 - 32);
 });

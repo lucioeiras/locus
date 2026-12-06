@@ -1,4 +1,5 @@
 import type { ArticleReadingBlock, ArticleReadingInline } from '@/lib/library/types';
+import { parseArticleMarkdown, serializeArticleMarkdown } from '@/lib/library/articleMarkdown';
 
 export type HighlightColor =
   'yellow' | 'orange' | 'red' | 'pink' | 'purple' | 'blue' | 'teal' | 'green';
@@ -53,6 +54,14 @@ function inlineText(nodes: ArticleReadingInline[]): string {
 
 export function blockText(block: ArticleReadingBlock): string {
   return inlineText(block.children);
+}
+
+/**
+ * Gives freshly extracted blocks the text they will have once reloaded from the
+ * article's Markdown file, so highlight offsets and text match across sessions.
+ */
+export function normalizeArticleBlocks(blocks: ArticleReadingBlock[]): ArticleReadingBlock[] {
+  return blocks.length ? parseArticleMarkdown(serializeArticleMarkdown(blocks)) : blocks;
 }
 
 export function readerPlainText(blocks: ArticleReadingBlock[]): string {
