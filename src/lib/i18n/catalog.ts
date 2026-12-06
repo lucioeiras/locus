@@ -536,6 +536,10 @@ const portugueseCatalog = {
   'Note info': 'Informações da nota',
   'Add note': 'Adicionar nota',
   'Add quote': 'Adicionar citação',
+  'Add an author, title and tags to organize this quote on your board.':
+    'Adicione um autor, título e tags para organizar esta citação no seu mural.',
+  'Add a title and tags to organize this note on your board.':
+    'Adicione um título e tags para organizar esta nota no seu mural.',
   'Note text': 'Texto da nota',
   'Open text formatting': 'Abrir formatação de texto',
   'Permission Denied': 'Permissão negada',

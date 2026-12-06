@@ -531,9 +531,11 @@ export function NewNoteModal({
                 {/* Header */}
                 <View className="px-10 pb-6">
                   <Text className="text-center font-sans text-sm leading-relaxed text-gray9">
-                    {isQuote
-                      ? 'Add an author, title and tags to organize this quote on your board.'
-                      : 'Add a title and tags to organize this note on your board.'}
+                    {translate(
+                      isQuote
+                        ? 'Add an author, title and tags to organize this quote on your board.'
+                        : 'Add a title and tags to organize this note on your board.'
+                    )}
                   </Text>
                 </View>
 
