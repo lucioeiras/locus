@@ -29,7 +29,7 @@ const dark = {
 const light = {
   gray1: colors.white,
   gray2: colors.white,
-  gray3: colors.zinc[200],
+  gray3: colors.zinc[100],
   gray4: colors.zinc[300],
   gray5: colors.zinc[400],
   gray6: colors.zinc[500],
