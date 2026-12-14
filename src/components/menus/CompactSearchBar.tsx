@@ -1,7 +1,8 @@
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
 import { BlurView } from 'expo-blur';
-import { Search, X } from 'lucide-react-native';
+import { Search } from '@keyline-icons/react-native/icons/search';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { type RefObject, useRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 

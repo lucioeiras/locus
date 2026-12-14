@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { Sparkles } from 'lucide-react-native';
+import { Sparkles } from '@keyline-icons/react-native/icons/sparkles';
 import { Button } from '@/components/Button';
 import { LocalizedText } from '@/components/LocalizedText';
 import { useLibrary } from '@/hooks/useLibrary';

@@ -1,27 +1,25 @@
 import { useFocusEffect } from 'expo-router';
-import {
-  Archive,
-  ArrowLeft,
-  CalendarDays,
-  AudioLines,
-  BookOpen,
-  Check,
-  ChevronRight,
-  Clapperboard,
-  Eraser,
-  FileText,
-  Gamepad2,
-  ImageIcon,
-  LinkIcon,
-  ListFilter,
-  Music2,
-  Newspaper,
-  Quote,
-  SquarePen,
-  Tags,
-  Tv,
-  Video,
-} from 'lucide-react-native';
+import { Archive } from '@keyline-icons/react-native/icons/archive';
+import { ArrowLeft } from '@keyline-icons/react-native/icons/arrow-left';
+import { AudioLines } from '@keyline-icons/react-native/icons/audio-lines';
+import { BookOpen } from '@keyline-icons/react-native/icons/book-open';
+import { CalendarDays } from '@keyline-icons/react-native/icons/calendar-days';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { ChevronRight } from '@keyline-icons/react-native/icons/chevron-right';
+import { Clapperboard } from '@keyline-icons/react-native/icons/clapperboard';
+import { EighthNote } from '@keyline-icons/react-native/icons/eighth-note';
+import { Eraser } from '@keyline-icons/react-native/icons/eraser';
+import { FileText } from '@keyline-icons/react-native/icons/file-text';
+import { Gamepad } from '@keyline-icons/react-native/icons/gamepad';
+import { ImageIcon } from '@keyline-icons/react-native/icons/image';
+import { LinkIcon } from '@keyline-icons/react-native/icons/link';
+import { ListFilter } from '@keyline-icons/react-native/icons/list-filter';
+import { Newspaper } from '@keyline-icons/react-native/icons/newspaper';
+import { Quote } from '@keyline-icons/react-native/icons/quote';
+import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
+import { Tags } from '@keyline-icons/react-native/icons/tags';
+import { Tv } from '@keyline-icons/react-native/icons/tv';
+import { Video } from '@keyline-icons/react-native/icons/video';
 import {
   RedditLogoIcon,
   TiktokLogoIcon,
@@ -66,10 +64,10 @@ const CARD_TYPE_ICONS = {
   tweet: TwitterLogoIcon,
   reddit: RedditLogoIcon,
   book: BookOpen,
-  music: Music2,
+  music: EighthNote,
   movie: Clapperboard,
   tvshow: Tv,
-  game: Gamepad2,
+  game: Gamepad,
 } satisfies Record<LibraryItemType, ComponentType<{ size?: number; color?: string }>>;
 
 type FilterPage = 'main' | 'grouping' | 'type';

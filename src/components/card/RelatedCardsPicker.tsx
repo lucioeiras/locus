@@ -1,7 +1,8 @@
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme } from '@/lib/theme';
 import { FlashList } from '@shopify/flash-list';
-import { Check, X } from 'lucide-react-native';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

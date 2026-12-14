@@ -1,7 +1,7 @@
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { translate, useLocalization } from '@/lib/i18n';
 import { Image as ExpoImage, type ImageLoadEventData } from 'expo-image';
-import { X } from 'lucide-react-native';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';

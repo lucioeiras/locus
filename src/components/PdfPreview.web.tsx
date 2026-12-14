@@ -1,4 +1,4 @@
-import { FileText } from 'lucide-react-native';
+import { FileText } from '@keyline-icons/react-native/icons/file-text';
 
 type PdfPreviewProps = {
   uri: string;

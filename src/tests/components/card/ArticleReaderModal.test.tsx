@@ -1,6 +1,6 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { useImperativeHandle } from 'react';
-import { FilePlus } from 'lucide-react-native';
+import { FilePlus } from '@keyline-icons/react-native/icons/file-plus';
 import { Button } from '@/components/Button';
 import { useAppTheme } from '@/lib/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';

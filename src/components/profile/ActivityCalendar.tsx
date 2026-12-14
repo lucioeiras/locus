@@ -1,6 +1,7 @@
 import { useAppTheme } from '@/lib/theme';
 import { localDayKey } from '@/lib/library/activity';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft } from '@keyline-icons/react-native/icons/chevron-left';
+import { ChevronRight } from '@keyline-icons/react-native/icons/chevron-right';
 import { Pressable, Text, View } from 'react-native';
 import { translate, useLocalization } from '@/lib/i18n';
 

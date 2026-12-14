@@ -301,15 +301,15 @@ try {
   assert.equal(menu().querySelectorAll('[role="menuitem"]').length, 12);
   assert.equal(menu().querySelectorAll('.note-slash-icon svg').length, 12);
   assert.equal(
-    menu().querySelector('[aria-label="Text"] svg').getAttribute('data-lucide'),
+    menu().querySelector('[aria-label="Text"] svg').getAttribute('data-icon'),
     'pilcrow'
   );
   assert.equal(
-    menu().querySelector('[aria-label="Insert image"] svg').getAttribute('data-lucide'),
+    menu().querySelector('[aria-label="Insert image"] svg').getAttribute('data-icon'),
     'image-plus'
   );
   assert.equal(
-    menu().querySelector('[aria-label="Add song lyrics"] svg').getAttribute('data-lucide'),
+    menu().querySelector('[aria-label="Add song lyrics"] svg').getAttribute('data-icon'),
     'eighth-note'
   );
   keydown('ArrowDown');

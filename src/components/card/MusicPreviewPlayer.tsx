@@ -1,6 +1,7 @@
 import { useAppTheme } from '@/lib/theme';
 import { useVideoPlayer } from 'expo-video';
-import { Pause, Play } from 'lucide-react-native';
+import { Pause } from '@keyline-icons/react-native/fill/icons/pause';
+import { Play } from '@keyline-icons/react-native/fill/icons/play';
 import { useEffect, useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { translate, useLocalization } from '@/lib/i18n';
@@ -61,9 +62,9 @@ export function MusicPreviewPlayer({
       className="flex-row items-center gap-2.5 px-5 py-2.5 rounded-full bg-rose-600/20 border border-rose-500/40 active:opacity-80 mt-3"
     >
       {isPlaying ? (
-        <Pause size={16} color={themeColors.pink1} fill={themeColors.pink1} />
+        <Pause size={16} color={themeColors.pink1} />
       ) : (
-        <Play size={16} color={themeColors.pink1} fill={themeColors.pink1} />
+        <Play size={16} color={themeColors.pink1} />
       )}
       <Text className="font-sans-medium text-sm text-pink1">
         {translate(isPlaying ? 'Pause preview' : 'Play 30s preview')}

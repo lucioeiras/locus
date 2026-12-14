@@ -2,7 +2,7 @@ import { useAppTheme } from '@/lib/theme';
 import { decodeHTML } from 'entities';
 import { Image as ExpoImage } from 'expo-image';
 import { cssInterop } from 'nativewind';
-import { LinkIcon } from 'lucide-react-native';
+import { LinkIcon } from '@keyline-icons/react-native/icons/link';
 import { Text, View } from 'react-native';
 
 cssInterop(ExpoImage, { className: 'style' });

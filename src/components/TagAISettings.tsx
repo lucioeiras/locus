@@ -1,6 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, Text, TextInput, View } from 'react-native';
-import { Sparkles, KeyRound, Eye, EyeOff, X } from 'lucide-react-native';
+import { Eye } from '@keyline-icons/react-native/icons/eye';
+import { EyeOff } from '@keyline-icons/react-native/icons/eye-off';
+import { KeyRound } from '@keyline-icons/react-native/icons/key-round';
+import { Sparkles } from '@keyline-icons/react-native/icons/sparkles';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { useLocalization } from '@/lib/i18n';
 import { useAppTheme } from '@/lib/theme';
 import { AI_PROVIDERS, type TagAISettings as Settings } from '@/lib/ai/tagSettings';

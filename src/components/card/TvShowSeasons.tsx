@@ -1,6 +1,6 @@
 import { useAppTheme } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
-import { Tv } from 'lucide-react-native';
+import { Tv } from '@keyline-icons/react-native/icons/tv';
 import { Text, View } from 'react-native';
 
 import type { TvShowSeason } from '@/lib/library/types';

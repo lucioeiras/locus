@@ -1,10 +1,10 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { BookOpen } from 'lucide-react-native';
+import { BookOpen } from '@keyline-icons/react-native/icons/book-open';
 import { YoutubeLogoIcon } from 'phosphor-react-native';
 import { TypeFilterButton } from '@/components/menus/TypeFilterButton';
 import { palettes } from '@/lib/theme/palette';
 
-jest.mock('lucide-react-native', () => ({
+jest.mock('@keyline-icons/react-native/icons/book-open', () => ({
   BookOpen: (props: object) =>
     jest
       .requireActual('react')

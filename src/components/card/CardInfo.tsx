@@ -1,24 +1,22 @@
 import { useAppTheme } from '@/lib/theme';
 import { formatDuration } from '@/lib/music/itunes';
 import { decodeHTML } from 'entities';
-import {
-  Barcode,
-  BookOpen,
-  Calendar,
-  CalendarCheck,
-  SquareCheck,
-  Clock,
-  Disc,
-  FileText,
-  Clapperboard,
-  Gamepad2,
-  Info,
-  Joystick,
-  Music2,
-  Star,
-  User,
-  Users,
-} from 'lucide-react-native';
+import { BookOpen } from '@keyline-icons/react-native/icons/book-open';
+import { Calendar } from '@keyline-icons/react-native/icons/calendar';
+import { CalendarCheck } from '@keyline-icons/react-native/icons/calendar-check';
+import { Clapperboard } from '@keyline-icons/react-native/icons/clapperboard';
+import { Clock } from '@keyline-icons/react-native/icons/clock';
+import { Disc } from '@keyline-icons/react-native/icons/disc';
+import { EighthNote } from '@keyline-icons/react-native/icons/eighth-note';
+import { FileText } from '@keyline-icons/react-native/icons/file-text';
+import { Gamepad } from '@keyline-icons/react-native/icons/gamepad';
+import { Info } from '@keyline-icons/react-native/icons/info';
+import { Joystick } from '@keyline-icons/react-native/icons/joystick';
+import { ScanBarcode } from '@keyline-icons/react-native/icons/scan-barcode';
+import { SquareCheck } from '@keyline-icons/react-native/icons/square-check';
+import { Star } from '@keyline-icons/react-native/icons/star';
+import { User } from '@keyline-icons/react-native/icons/user';
+import { Users } from '@keyline-icons/react-native/icons/users';
 import { Text, View } from 'react-native';
 
 import { cleanRawgDescription } from '@/lib/games/rawg';
@@ -195,7 +193,7 @@ export function CardInfo({ item }: { item: LibraryItem }) {
           )}
           {item.genre && (
             <View className="flex-row items-center gap-2.5">
-              <Music2 size={16} color={themeColors.gray9} />
+              <EighthNote size={16} color={themeColors.gray9} />
               <Text className="font-sans text-base text-gray9">{decodeHTML(item.genre)}</Text>
             </View>
           )}
@@ -239,7 +237,7 @@ export function CardInfo({ item }: { item: LibraryItem }) {
           )}
           {!!gameInfo?.platforms?.length && (
             <View className="flex-row items-center gap-2.5">
-              <Gamepad2 size={16} color={themeColors.gray9} />
+              <Gamepad size={16} color={themeColors.gray9} />
               <Text className="flex-1 font-sans text-base text-gray9">
                 {gameInfo.platforms.join(', ')}
               </Text>
@@ -275,7 +273,7 @@ export function CardInfo({ item }: { item: LibraryItem }) {
       {item.type === 'book' && (
         <>
           <View className="flex-row items-center gap-2.5">
-            <Barcode size={16} color={themeColors.gray9} />
+            <ScanBarcode size={16} color={themeColors.gray9} />
             <Text className="font-sans text-base text-gray9">
               <LocalizedText>ISBN </LocalizedText>
               {item.isbn}

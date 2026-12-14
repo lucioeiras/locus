@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Text } from 'react-native';
-import { Sparkles } from 'lucide-react-native';
+import { Sparkles } from '@keyline-icons/react-native/icons/sparkles';
 import { useLocalization } from '@/lib/i18n';
 import { useAppTheme } from '@/lib/theme';
 import type { TagGenerationStatus } from '@/lib/ai/externalTags';

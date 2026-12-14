@@ -1,5 +1,7 @@
 import { useAppTheme } from '@/lib/theme';
-import { ChevronDown, ChevronUp, Check } from 'lucide-react-native';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { ChevronDown } from '@keyline-icons/react-native/icons/chevron-down';
+import { ChevronUp } from '@keyline-icons/react-native/icons/chevron-up';
 import { useState } from 'react';
 import { Pressable, ScrollView, View, Text } from 'react-native';
 import { translate, useLocalization } from '@/lib/i18n';

@@ -7,7 +7,7 @@ import { translate, useLocalization } from '@/lib/i18n';
 import { getLibraryActivity } from '@/lib/library/activity';
 import { useAppTheme } from '@/lib/theme';
 import { router } from 'expo-router';
-import { Settings } from 'lucide-react-native';
+import { Settings } from '@keyline-icons/react-native/icons/settings';
 import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

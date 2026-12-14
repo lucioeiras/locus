@@ -1,6 +1,9 @@
 import { useAppTheme } from '@/lib/theme';
 import { Tabs } from 'expo-router';
-import { CircleUser, Folder, LayoutGrid, RotateCcw } from 'lucide-react-native';
+import { CircleUser } from '@keyline-icons/react-native/icons/circle-user';
+import { Folder } from '@keyline-icons/react-native/icons/folder';
+import { GridSquares } from '@keyline-icons/react-native/icons/grid-squares';
+import { RotateCcw } from '@keyline-icons/react-native/icons/rotate-ccw';
 
 import { ProgressiveBlur } from '@/components/effects/ProgressiveBlur';
 import { FloatingTabOverlayProvider } from '@/components/menus/FloatingTabOverlay';
@@ -40,7 +43,11 @@ export default function TabLayout() {
           options={{
             title: translate('Board'),
             tabBarIcon: ({ color, focused }) => (
-              <LayoutGrid size={iconSize} color={color as string} strokeWidth={focused ? 2 : 1.5} />
+              <GridSquares
+                size={iconSize}
+                color={color as string}
+                strokeWidth={focused ? 2 : 1.5}
+              />
             ),
           }}
         />

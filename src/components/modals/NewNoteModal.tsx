@@ -1,27 +1,25 @@
 import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
-import {
-  ArrowLeft,
-  Bookmark,
-  Check,
-  Info,
-  List,
-  ListChecks,
-  ListOrdered,
-  Music2,
-  SquarePen,
-  Pilcrow,
-  Quote,
-  Bold,
-  Heading1,
-  Heading3,
-  Heading2,
-  Italic,
-  Type,
-  User,
-  ImagePlus,
-} from 'lucide-react-native';
+import { ArrowLeft } from '@keyline-icons/react-native/icons/arrow-left';
+import { Bold } from '@keyline-icons/react-native/icons/bold';
+import { Bookmark } from '@keyline-icons/react-native/icons/bookmark';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { EighthNote } from '@keyline-icons/react-native/icons/eighth-note';
+import { Heading1 } from '@keyline-icons/react-native/icons/heading-1';
+import { Heading2 } from '@keyline-icons/react-native/icons/heading-2';
+import { Heading3 } from '@keyline-icons/react-native/icons/heading-3';
+import { ImagePlus } from '@keyline-icons/react-native/icons/image-plus';
+import { Info } from '@keyline-icons/react-native/icons/info';
+import { Italic } from '@keyline-icons/react-native/icons/italic';
+import { List } from '@keyline-icons/react-native/icons/list';
+import { ListChecks } from '@keyline-icons/react-native/icons/list-checks';
+import { ListOrdered } from '@keyline-icons/react-native/icons/list-ordered';
+import { Pilcrow } from '@keyline-icons/react-native/icons/pilcrow';
+import { Quote } from '@keyline-icons/react-native/icons/quote';
+import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
+import { Type } from '@keyline-icons/react-native/icons/type';
+import { User } from '@keyline-icons/react-native/icons/user';
 import { useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -738,7 +736,7 @@ export function NewNoteModal({
                     onPress={() => void openLyricsPicker()}
                     disabled={busy}
                     icon={
-                      <Music2
+                      <EighthNote
                         size={20}
                         color={lyricsSong ? '#3B82F6' : themeColors.gray13}
                         strokeWidth={2}

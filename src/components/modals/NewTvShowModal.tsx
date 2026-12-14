@@ -2,7 +2,11 @@ import { metadataErrorMessage } from '@/lib/network/metadataRequest';
 import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
-import { Check, Search, SquarePen, Tv, X } from 'lucide-react-native';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { Search } from '@keyline-icons/react-native/icons/search';
+import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
+import { Tv } from '@keyline-icons/react-native/icons/tv';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,

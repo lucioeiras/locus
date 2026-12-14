@@ -1,7 +1,11 @@
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
 import { BlurView } from 'expo-blur';
-import { Calendar, Folder, Hash, Search, X } from 'lucide-react-native';
+import { Calendar } from '@keyline-icons/react-native/icons/calendar';
+import { Folder } from '@keyline-icons/react-native/icons/folder';
+import { Hash } from '@keyline-icons/react-native/icons/hash';
+import { Search } from '@keyline-icons/react-native/icons/search';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { type ReactNode, type RefObject, useRef } from 'react';
 import {
   KeyboardAvoidingView,

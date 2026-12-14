@@ -2,7 +2,7 @@ import { isNoteImageUri, NOTE_IMAGE_PATTERN } from '@/lib/noteImages';
 import { NOTE_BODY_TYPOGRAPHY, NOTE_HEADING_TYPOGRAPHY } from '@/lib/noteTypography';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { openExternalLink } from '@/lib/linkOpening';
-import { Check } from 'lucide-react-native';
+import { Check } from '@keyline-icons/react-native/icons/check';
 import { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { MarkdownNoteImage } from './MarkdownNoteImage';

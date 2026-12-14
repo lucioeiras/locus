@@ -2,7 +2,10 @@ import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { Check, Mic, SquarePen, Type } from 'lucide-react-native';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { Mic } from '@keyline-icons/react-native/icons/mic';
+import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
+import { Type } from '@keyline-icons/react-native/icons/type';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,

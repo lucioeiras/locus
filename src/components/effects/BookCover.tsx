@@ -1,7 +1,7 @@
 import { Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { cssInterop } from 'nativewind';
-import { BookOpen } from 'lucide-react-native';
+import { BookOpen } from '@keyline-icons/react-native/icons/book-open';
 import { useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 

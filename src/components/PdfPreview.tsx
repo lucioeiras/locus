@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
-import { FileText } from 'lucide-react-native';
+import { FileText } from '@keyline-icons/react-native/icons/file-text';
 import type { PdfProps } from 'react-native-pdf';
 
 type PdfPreviewProps = {

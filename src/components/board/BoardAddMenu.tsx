@@ -8,18 +8,16 @@ import {
 } from 'expo-audio';
 import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
-import {
-  BookOpen,
-  Clapperboard,
-  FileText,
-  Gamepad2,
-  Images,
-  LinkIcon,
-  Mic,
-  Music2,
-  SquarePen,
-  Tv,
-} from 'lucide-react-native';
+import { BookOpen } from '@keyline-icons/react-native/icons/book-open';
+import { Clapperboard } from '@keyline-icons/react-native/icons/clapperboard';
+import { EighthNote } from '@keyline-icons/react-native/icons/eighth-note';
+import { FileText } from '@keyline-icons/react-native/icons/file-text';
+import { Gamepad } from '@keyline-icons/react-native/icons/gamepad';
+import { Images } from '@keyline-icons/react-native/icons/images';
+import { LinkIcon } from '@keyline-icons/react-native/icons/link';
+import { Mic } from '@keyline-icons/react-native/icons/mic';
+import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
+import { Tv } from '@keyline-icons/react-native/icons/tv';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import {
   ActivityIndicator,
@@ -42,10 +40,10 @@ import { buildAudioWaveform, normalizeAudioMetering } from '@/lib/library/audioW
 import { useAppTheme } from '@/lib/theme';
 
 const OPTIONS = [
-  { item: 'game', label: 'Game', icon: Gamepad2 },
+  { item: 'game', label: 'Game', icon: Gamepad },
   { item: 'tvshow', label: 'TV Show', icon: Tv },
   { item: 'movie', label: 'Movie', icon: Clapperboard },
-  { item: 'music', label: 'Music', icon: Music2 },
+  { item: 'music', label: 'Music', icon: EighthNote },
   { item: 'book', label: 'Book', icon: BookOpen },
   { item: 'audio', label: 'Record audio', icon: Mic },
   { item: 'pdf', label: 'PDF', icon: FileText },

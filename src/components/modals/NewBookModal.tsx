@@ -1,6 +1,10 @@
 import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
-import { Book, Check, Search, SquarePen, X } from 'lucide-react-native';
+import { Book } from '@keyline-icons/react-native/icons/book';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { Search } from '@keyline-icons/react-native/icons/search';
+import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
