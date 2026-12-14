@@ -25,6 +25,33 @@ jest.mock('@keyline-icons/react-native/icons/rotate-ccw', () => ({
       .requireActual('react')
       .createElement(jest.requireActual('react-native').View, { ...props, testID: 'RotateCcw' }),
 }));
+jest.mock('@keyline-icons/react-native/fill/icons/circle-user', () => ({
+  CircleUser: (props: object) =>
+    jest.requireActual('react').createElement(jest.requireActual('react-native').View, {
+      ...props,
+      testID: 'CircleUserFill',
+    }),
+}));
+jest.mock('@keyline-icons/react-native/fill/icons/folder', () => ({
+  Folder: (props: object) =>
+    jest
+      .requireActual('react')
+      .createElement(jest.requireActual('react-native').View, { ...props, testID: 'FolderFill' }),
+}));
+jest.mock('@keyline-icons/react-native/fill/icons/grid-squares', () => ({
+  GridSquares: (props: object) =>
+    jest.requireActual('react').createElement(jest.requireActual('react-native').View, {
+      ...props,
+      testID: 'GridSquaresFill',
+    }),
+}));
+jest.mock('@keyline-icons/react-native/fill/icons/rotate-ccw', () => ({
+  RotateCcw: (props: object) =>
+    jest.requireActual('react').createElement(jest.requireActual('react-native').View, {
+      ...props,
+      testID: 'RotateCcwFill',
+    }),
+}));
 
 let mockFocused = false;
 let mockColor = '#ffffff';
@@ -52,15 +79,15 @@ jest.mock('@/components/menus/FloatingTabOverlay', () => ({
   FloatingTabOverlayProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
 
-it.each([false, true])('renders Lucide tab icons with focused=%s', async (focused) => {
+it.each([false, true])('renders Keyline tab icons with focused=%s', async (focused) => {
   mockFocused = focused;
-  mockColor = focused ? '#ffffff' : '#a1a1aa';
+  mockColor = focused ? '#ffffff' : '#71717a';
   const view = await render(<TabLayout />);
   for (const name of ['GridSquares', 'Folder', 'RotateCcw', 'CircleUser']) {
-    const icon = view.getByTestId(name);
+    const icon = view.getByTestId(focused ? `${name}Fill` : name);
+    expect(view.queryByTestId(focused ? name : `${name}Fill`)).toBeNull();
     expect(icon.props.size).toBe(28);
     expect(icon.props.color).toBe(mockColor);
     expect(icon.props.strokeWidth).toBe(focused ? 2 : 1.5);
-    expect(icon.props.weight).toBeUndefined();
   }
 });
