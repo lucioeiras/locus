@@ -147,7 +147,7 @@ export function SearchBar({
                 onChangeText={onChangeText}
                 placeholder={translate(filters.length > 0 ? 'Search within...' : placeholder)}
                 accessibilityLabel={translate(placeholder)}
-                placeholderTextColor={isDark ? themeColors.gray9 : themeColors.gray11}
+                placeholderTextColor={themeColors.gray7}
                 className="min-w-0 flex-1 font-sans text-2xl text-gray13 leading-tight"
                 returnKeyType="search"
                 multiline={false}

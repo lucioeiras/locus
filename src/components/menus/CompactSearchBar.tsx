@@ -64,7 +64,7 @@ export function CompactSearchBar({
           onChangeText={onChangeText}
           placeholder={placeholder}
           accessibilityLabel={accessibilityLabel ?? placeholder}
-          placeholderTextColor={isDark ? themeColors.gray9 : themeColors.gray11}
+          placeholderTextColor={themeColors.gray7}
           className="min-w-0 flex-1 font-sans text-lg text-gray13 leading-tight"
           returnKeyType="search"
           autoCorrect={false}
