@@ -43,7 +43,7 @@ export function BoardHeader({
           source={locusLogo}
           contentFit="contain"
           tintColor={colors.gray13}
-          style={{ width: 44, height: 44 }}
+          style={{ width: 52, height: 52 }}
         />
       </View>
     </View>
