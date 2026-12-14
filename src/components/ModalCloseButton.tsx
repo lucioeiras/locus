@@ -1,7 +1,7 @@
 import { Button } from '@/components/Button';
 import { SCREEN_HEADER_OFFSET } from '@/components/ScreenHeader';
 import { translate } from '@/lib/i18n';
-import { X } from 'lucide-react-native';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 

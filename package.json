@@ -8,6 +8,7 @@
     "@config-plugins/react-native-pdf": "^14.0.2",
     "@expo-google-fonts/instrument-sans": "^0.4.2",
     "@expo-google-fonts/instrument-serif": "^0.4.1",
+    "@keyline-icons/react-native": "^3.7.0",
     "@milkdown/crepe": "7.23.0",
     "@milkdown/kit": "7.23.0",
     "@mozilla/readability": "^0.6.0",
@@ -41,7 +42,6 @@
     "expo-web-browser": "~57.0.3",
     "i18n-js": "^4.5.4",
     "llama.rn": "^0.13.0-rc.7",
-    "lucide-react-native": "^1.61.0",
     "nativewind": "^4.2.7",
     "phosphor-react-native": "^3.0.6",
     "react": "19.2.3",
@@ -101,9 +101,13 @@
       "^@/assets/(.*)$": "<rootDir>/assets/$1",
       "^@/(.*)$": "<rootDir>/src/$1",
       "\\.svg$": "<rootDir>/__mocks__/svgMock.tsx",
-      "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js",
       "^whisper\\.rn$": "<rootDir>/node_modules/whisper.rn/lib/commonjs/index.js"
     },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|@keyline-icons))",
+      "/node_modules/react-native-reanimated/plugin/",
+      "/node_modules/@react-native/babel-preset/"
+    ],
     "setupFilesAfterEnv": [
       "<rootDir>/jest.setup.ts"
     ],

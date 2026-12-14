@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { ArrowLeftRight } from 'lucide-react-native';
+import { ArrowLeftRight } from '@keyline-icons/react-native/icons/arrow-left-right';
 import { View } from 'react-native';
 
 import { Button } from '@/components/Button';

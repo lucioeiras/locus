@@ -1,6 +1,7 @@
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme } from '@/lib/theme';
-import { Plus, X } from 'lucide-react-native';
+import { Plus } from '@keyline-icons/react-native/icons/plus';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

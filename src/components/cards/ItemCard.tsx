@@ -1,5 +1,5 @@
 import { useAppTheme } from '@/lib/theme';
-import { Check } from 'lucide-react-native';
+import { Check } from '@keyline-icons/react-native/icons/check';
 import { memo, useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 

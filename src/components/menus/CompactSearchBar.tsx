@@ -1,7 +1,8 @@
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
 import { BlurView } from 'expo-blur';
-import { Search, X } from 'lucide-react-native';
+import { Search } from '@keyline-icons/react-native/icons/search';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { type RefObject, useRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -63,7 +64,7 @@ export function CompactSearchBar({
           onChangeText={onChangeText}
           placeholder={placeholder}
           accessibilityLabel={accessibilityLabel ?? placeholder}
-          placeholderTextColor={isDark ? themeColors.gray9 : themeColors.gray11}
+          placeholderTextColor={themeColors.gray7}
           className="min-w-0 flex-1 font-sans text-lg text-gray13 leading-tight"
           returnKeyType="search"
           autoCorrect={false}

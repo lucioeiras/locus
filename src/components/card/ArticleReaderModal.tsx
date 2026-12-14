@@ -12,16 +12,14 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  RotateCw,
-  Settings2,
-  Minus,
-  Plus,
-  FilePlus,
-  Check,
-  Highlighter,
-} from 'lucide-react-native';
+import { ArrowLeft } from '@keyline-icons/react-native/icons/arrow-left';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { FilePlus } from '@keyline-icons/react-native/icons/file-plus';
+import { Highlighter } from '@keyline-icons/react-native/icons/highlighter';
+import { Minus } from '@keyline-icons/react-native/icons/minus';
+import { Plus } from '@keyline-icons/react-native/icons/plus';
+import { RotateCw } from '@keyline-icons/react-native/icons/rotate-cw';
+import { Sliders2Horizontal } from '@keyline-icons/react-native/icons/sliders-2-horizontal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colorWithAlpha } from '@/lib/theme/palette';
 import type { ArticleItem } from '@/lib/library/types';
@@ -580,7 +578,7 @@ export function ArticleReaderModal({
             )}
             selected={settingsOpen}
             onPress={() => setSettingsOpen((open) => !open)}
-            icon={<Settings2 size={20} />}
+            icon={<Sliders2Horizontal size={20} />}
           />
         </View>
         {settingsOpen && (

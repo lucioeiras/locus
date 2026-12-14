@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Keyboard, Platform, ScrollView, View } from 'react-native';
 import { useEffect, useState } from 'react';
-import { KeyboardOff } from 'lucide-react-native';
+import { KeyboardOff } from '@keyline-icons/react-native/icons/keyboard-off';
 import { Button, ButtonSizeContext } from '@/components/Button';
 import { translate } from '@/lib/i18n';
 

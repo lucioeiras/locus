@@ -1,16 +1,17 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { AudioCard } from '@/components/cards/AudioCard';
 
-jest.mock('lucide-react-native', () => ({
+jest.mock('@keyline-icons/react-native/fill/icons/play', () => ({
   Play: (props: object) =>
     jest
       .requireActual('react')
       .createElement(jest.requireActual('react-native').View, { ...props, testID: 'play-icon' }),
+}));
+jest.mock('@keyline-icons/react-native/fill/icons/pause', () => ({
   Pause: (props: object) =>
-    jest.requireActual('react').createElement(jest.requireActual('react-native').View, {
-      ...props,
-      testID: 'pause-icon',
-    }),
+    jest
+      .requireActual('react')
+      .createElement(jest.requireActual('react-native').View, { ...props, testID: 'pause-icon' }),
 }));
 
 let mockPlaying = false;
@@ -64,18 +65,18 @@ describe('AudioCard', () => {
   });
 });
 
-it('switches between filled Lucide play and pause controls with accessible actions', async () => {
+it('switches between filled Keyline play and pause controls with accessible actions', async () => {
   mockPlaying = false;
   const view = await render(<AudioCard uri="file:///audio.m4a" />);
   const play = view.getByTestId('play-icon');
-  expect(play.props.fill).toBe(play.props.color);
+  expect(play.props.color).toBeTruthy();
   await fireEvent.press(view.getByLabelText('Play audio'));
   expect(mockPlayer.play).toHaveBeenCalled();
 
   mockPlaying = true;
   await view.rerender(<AudioCard uri="file:///audio.m4a" title="Playing" />);
   const pause = view.getByTestId('pause-icon');
-  expect(pause.props.fill).toBe(pause.props.color);
+  expect(pause.props.color).toBeTruthy();
   expect(view.queryByTestId('play-icon')).toBeNull();
   await fireEvent.press(view.getByLabelText('Pause audio'));
   expect(mockPlayer.pause).toHaveBeenCalled();

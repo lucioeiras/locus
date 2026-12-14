@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
-import { Check, Folder, X } from 'lucide-react-native';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { Folder } from '@keyline-icons/react-native/icons/folder';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { useState } from 'react';
 import {
   ActivityIndicator,

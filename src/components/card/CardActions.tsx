@@ -1,18 +1,16 @@
 import { useAppTheme } from '@/lib/theme';
-import {
-  ExternalLink,
-  BookOpenText,
-  Bookmark,
-  Copy,
-  Download,
-  Upload,
-  FileText,
-  FolderPlus,
-  Share2,
-  Mic,
-  SquarePen,
-  Trash2,
-} from 'lucide-react-native';
+import { Bin2 } from '@keyline-icons/react-native/icons/bin-2';
+import { BookOpenText } from '@keyline-icons/react-native/icons/book-open-text';
+import { Bookmark } from '@keyline-icons/react-native/icons/bookmark';
+import { Copy } from '@keyline-icons/react-native/icons/copy';
+import { Download } from '@keyline-icons/react-native/icons/download';
+import { FileText } from '@keyline-icons/react-native/icons/file-text';
+import { FolderPlus } from '@keyline-icons/react-native/icons/folder-plus';
+import { Mic } from '@keyline-icons/react-native/icons/mic';
+import { Share2 } from '@keyline-icons/react-native/icons/share-2';
+import { SquareArrowOutUpRight } from '@keyline-icons/react-native/icons/square-arrow-out-up-right';
+import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
+import { Upload } from '@keyline-icons/react-native/icons/upload';
 
 import { BlurView } from 'expo-blur';
 import { Pressable, View } from 'react-native';
@@ -72,7 +70,7 @@ export function CardActions({
   const actions = [
     {
       accessibilityLabel: 'Delete',
-      icon: <Trash2 size={22} color={themeColors.gray13} />,
+      icon: <Bin2 size={22} color={themeColors.gray13} />,
       onPress: onDelete,
     },
     {
@@ -172,7 +170,7 @@ export function CardActions({
       ? [
           {
             accessibilityLabel: 'Open link',
-            icon: <ExternalLink size={22} color={themeColors.gray13} />,
+            icon: <SquareArrowOutUpRight size={22} color={themeColors.gray13} />,
             onPress: onOpenLink,
           },
         ]

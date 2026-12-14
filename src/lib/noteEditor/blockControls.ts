@@ -292,7 +292,7 @@ export function blockControls(options: {
           });
           menu.append(button);
         };
-        add(options.labels.selectBlock, 'square-dashed-text', () => {
+        add(options.labels.selectBlock, 'text-select', () => {
           preserveScroll(() => {
             view.dispatch(
               view.state.tr.setSelection(NodeSelection.create(view.state.doc, block.from))
@@ -319,7 +319,7 @@ export function blockControls(options: {
           () => move(block.from, blocks[block.index + 1].to),
           block.index === blocks.length - 1
         );
-        add(options.labels.deleteBlock, 'trash-2', () => {
+        add(options.labels.deleteBlock, 'bin-2', () => {
           const tr = deleteNoteBlock(view.state, block.from);
           if (!tr) return;
           view.dispatch(tr);

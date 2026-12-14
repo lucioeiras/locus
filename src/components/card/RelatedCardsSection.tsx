@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { getRelatedItemsForDisplay } from '@/lib/library/related';
 import { isLinkableItem } from '@/lib/library/links';
 import type { LibraryItem } from '@/lib/library/types';
-import { Share2 } from 'lucide-react-native';
+import { Share2 } from '@keyline-icons/react-native/icons/share-2';
 import { RelatedCardTile } from './RelatedCardTile';
 import { LocalizedText } from '@/components/LocalizedText';
 

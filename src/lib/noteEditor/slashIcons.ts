@@ -1,122 +1,20 @@
 /**
- * SVG geometry from lucide-react-native 1.61.0, matching the note footer icons.
- * Kept as DOM SVG data so the editor does not load React Native inside its WebView.
- * Music2 is exported by Lucide as an alias for eighth-note.
+ * SVG geometry from @keyline-icons/react-native 3.7.0 (stroke style), matching the
+ * note footer icons. Kept as DOM SVG data so the editor does not load React Native
+ * inside its WebView.
  *
- * ISC License
- *
- * Copyright (c) 2026 Lucide Icons and Contributors
- *
- * Permission to use, copy, modify, and/or distribute this software for any
- * purpose with or without fee is hereby granted, provided that the above
- * copyright notice and this permission notice appear in all copies.
- *
- * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
- * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
- * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
- * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
- * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
- * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
- * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
- *
- * ---
- *
- * The following Lucide icons are derived from the Feather project:
- *
- * airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
- *
- * The MIT License (MIT) (for the icons listed above)
- *
- * Copyright (c) 2013-present Cole Bemis
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
+ * MIT License. Keyline Icons, https://keylineicons.com
  */
 const icons = {
   pilcrow: [
-    [
-      'path',
-      {
-        d: 'M13 4v16',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M17 4v16',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M19 4H9.5a4.5 4.5 0 0 0 0 9H13',
-      },
-    ],
+    ['path', { d: 'M20 3H9C6.2386 3 4 5.2386 4 8C4 10.7614 6.2386 13 9 13H14M14 3V21M19 3V21' }],
   ],
-  'heading-1': [
-    [
-      'path',
-      {
-        d: 'M4 12h8',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M4 18V6',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M12 18V6',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'm17 12 3-2v8',
-      },
-    ],
-  ],
+  'heading-1': [['path', { d: 'M2 4V20M11 4V20M2 12H11M16.75 15.1L19 13V20M16 20H22' }]],
   'heading-2': [
     [
       'path',
       {
-        d: 'M4 12h8',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M4 18V6',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M12 18V6',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M21 18h-4c0-4 4-3 4-6 0-1.5-2-2.5-4-1',
+        d: 'M2 4V20M11 4V20M2 12H11M17 15C17 13.8954 17.8954 13 19 13C20.1046 13 21 13.8954 21 15C21 15.6037 20.7273 16.1751 20.258 16.5548L17 20H22',
       },
     ],
   ],
@@ -124,31 +22,7 @@ const icons = {
     [
       'path',
       {
-        d: 'M4 12h8',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M4 18V6',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M12 18V6',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M17.5 10.5c1.7-1 3.5 0 3.5 1.5a2 2 0 0 1-2 2',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M17 17.5c2 1.5 4 .3 4-1.5a2 2 0 0 0-2-2',
+        d: 'M2 4V20M11 4V20M2 12H11M17 13H21L18.8564 16C20.0403 16 21 16.8954 21 18C21 19.1046 20.0403 20 18.8564 20C18.0906 20 17.3829 19.6188 17 19',
       },
     ],
   ],
@@ -156,158 +30,41 @@ const icons = {
     [
       'path',
       {
-        d: 'M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8',
+        d: 'M5 21V3H13C15.2091 3 17 4.7909 17 7C17 9.2091 15.2091 11 13 11M5 11H14C16.7614 11 19 13.2386 19 16C19 18.7614 16.7614 21 14 21H5',
+        fill: 'none',
       },
     ],
   ],
-  italic: [
-    [
-      'line',
-      {
-        x1: '19',
-        x2: '10',
-        y1: '4',
-        y2: '4',
-      },
-    ],
-    [
-      'line',
-      {
-        x1: '14',
-        x2: '5',
-        y1: '20',
-        y2: '20',
-      },
-    ],
-    [
-      'line',
-      {
-        x1: '15',
-        x2: '9',
-        y1: '4',
-        y2: '20',
-      },
-    ],
-  ],
+  italic: [['path', { d: 'M10 3H21M3 21H14M16 3L9 21', fill: 'none' }]],
   list: [
     [
       'path',
       {
-        d: 'M3 5h.01',
+        d: 'M5 5C5 5.8284 4.3284 6.5 3.5 6.5C2.6716 6.5 2 5.8284 2 5C2 4.1716 2.6716 3.5 3.5 3.5C4.3284 3.5 5 4.1716 5 5ZM5 12C5 12.8284 4.3284 13.5 3.5 13.5C2.6716 13.5 2 12.8284 2 12C2 11.1716 2.6716 10.5 3.5 10.5C4.3284 10.5 5 11.1716 5 12ZM5 19C5 19.8284 4.3284 20.5 3.5 20.5C2.6716 20.5 2 19.8284 2 19C2 18.1716 2.6716 17.5 3.5 17.5C4.3284 17.5 5 18.1716 5 19Z',
+        fill: 'currentColor',
+        stroke: 'none',
       },
     ],
-    [
-      'path',
-      {
-        d: 'M3 12h.01',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M3 19h.01',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M8 5h13',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M8 12h13',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M8 19h13',
-      },
-    ],
+    ['path', { d: 'M8 5H21M8 12H21M8 19H21', fill: 'none' }],
   ],
   'list-ordered': [
     [
       'path',
       {
-        d: 'M11 5h10',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M11 12h10',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M11 19h10',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M4 4h1v5',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M4 9h2',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02',
+        d: 'M3.5 4.5L5 3L5 8M3 8H7M3 16.3C3 15.5 3.84 15 4.89 15C6.05 15 7 15.7 7 16.7C7 18.6 3 19.9 3 21H7M11 5H21M11 12H21M11 19H21',
+        fill: 'none',
       },
     ],
   ],
   'list-checks': [
-    [
-      'path',
-      {
-        d: 'M13 5h8',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M13 12h8',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M13 19h8',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'm3 17 2 2 4-4',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'm3 7 2 2 4-4',
-      },
-    ],
+    ['path', { d: 'M2 7L4 9L8 5M2 17L4 19L8 15M12 7L22 7M12 17L22 17', fill: 'none' }],
   ],
   quote: [
     [
       'path',
       {
-        d: 'M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z',
+        d: 'M14 14.5C14 11.0341 15.7982 7.8163 18.75 6C18.0009 6.6386 17.5694 7.5735 17.5694 8.5579C17.5694 9.7588 18.21 10.8685 19.25 11.4689C20.3329 12.0941 21 13.2496 21 14.5C21 16.433 19.433 18 17.5 18C15.567 18 14 16.433 14 14.5ZM3 14.5C3 11.0341 4.7982 7.8163 7.75 6C7.0009 6.6386 6.5694 7.5735 6.5694 8.5579C6.5694 9.7588 7.21 10.8685 8.25 11.4689C9.3329 12.0941 10 13.2496 10 14.5C10 16.433 8.433 18 6.5 18C4.567 18 3 16.433 3 14.5Z',
+        fill: 'none',
       },
     ],
   ],
@@ -315,33 +72,15 @@ const icons = {
     [
       'path',
       {
-        d: 'M16 5h6',
+        d: 'M11 3L6 3C4.3431 3 3 4.3431 3 6L3 18C3 19.6569 4.3431 21 6 21L18 21C19.6569 21 21 19.6569 21 18L21 13M3 18L7.9393 13.0607C8.5251 12.4749 9.4749 12.4749 10.0607 13.0607L12.0801 15.0801C12.6079 15.6079 13.4436 15.6673 14.0408 15.2194L15.9592 13.7806C16.5564 13.3327 17.3921 13.3921 17.9199 13.9199L21 17M18 3V9M15 6H21',
       },
     ],
     [
       'path',
       {
-        d: 'M19 2v6',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'm21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21',
-      },
-    ],
-    [
-      'circle',
-      {
-        cx: '9',
-        cy: '9',
-        r: '2',
+        d: 'M9.5 7.5C9.5 8.3284 8.8284 9 8 9C7.1716 9 6.5 8.3284 6.5 7.5C6.5 6.6716 7.1716 6 8 6C8.8284 6 9.5 6.6716 9.5 7.5Z',
+        fill: 'currentColor',
+        stroke: 'none',
       },
     ],
   ],
@@ -349,158 +88,23 @@ const icons = {
     [
       'path',
       {
-        d: 'm19 6-5.2-3.9a.5.5 0 0 0-.8.4V18',
-      },
-    ],
-    [
-      'circle',
-      {
-        cx: '9',
-        cy: '18',
-        r: '4',
+        d: 'M12 18C12 19.6569 10.6569 21 9 21C7.3431 21 6 19.6569 6 18C6 16.3431 7.3431 15 9 15C10.6569 15 12 16.3431 12 18ZM12 18L12 4C12 3.4477 12.4477 3 13 3C13.2652 3 13.5196 3.1054 13.7071 3.2929L17.1213 6.7071C17.6839 7.2697 18 8.0328 18 8.8284L18 11',
       },
     ],
   ],
-
   'grip-vertical': [
     [
-      'circle',
+      'path',
       {
-        cx: '9',
-        cy: '12',
-        r: '1',
-      },
-    ],
-    [
-      'circle',
-      {
-        cx: '9',
-        cy: '5',
-        r: '1',
-      },
-    ],
-    [
-      'circle',
-      {
-        cx: '9',
-        cy: '19',
-        r: '1',
-      },
-    ],
-    [
-      'circle',
-      {
-        cx: '15',
-        cy: '12',
-        r: '1',
-      },
-    ],
-    [
-      'circle',
-      {
-        cx: '15',
-        cy: '5',
-        r: '1',
-      },
-    ],
-    [
-      'circle',
-      {
-        cx: '15',
-        cy: '19',
-        r: '1',
+        d: 'M10 5C10 5.5523 9.5523 6 9 6C8.4477 6 8 5.5523 8 5C8 4.4477 8.4477 4 9 4C9.5523 4 10 4.4477 10 5ZM10 12C10 12.5523 9.5523 13 9 13C8.4477 13 8 12.5523 8 12C8 11.4477 8.4477 11 9 11C9.5523 11 10 11.4477 10 12ZM10 19C10 19.5523 9.5523 20 9 20C8.4477 20 8 19.5523 8 19C8 18.4477 8.4477 18 9 18C9.5523 18 10 18.4477 10 19ZM16 5C16 5.5523 15.5523 6 15 6C14.4477 6 14 5.5523 14 5C14 4.4477 14.4477 4 15 4C15.5523 4 16 4.4477 16 5ZM16 12C16 12.5523 15.5523 13 15 13C14.4477 13 14 12.5523 14 12C14 11.4477 14.4477 11 15 11C15.5523 11 16 11.4477 16 12ZM16 19C16 19.5523 15.5523 20 15 20C14.4477 20 14 19.5523 14 19C14 18.4477 14.4477 18 15 18C15.5523 18 16 18.4477 16 19Z',
       },
     ],
   ],
-  'square-dashed-text': [
+  'text-select': [
     [
       'path',
       {
-        d: 'M14 21h1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M14 3h1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M19 3a2 2 0 0 1 2 2',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M21 14v1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M21 19a2 2 0 0 1-2 2',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M21 9v1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M3 14v1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M3 9v1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M5 21a2 2 0 0 1-2-2',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M5 3a2 2 0 0 0-2 2',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M7 12h10',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M7 16h6',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M7 8h8',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M9 21h1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M9 3h1',
+        d: 'M3 6C3 4.34315 4.34315 3 6 3M10.5 3H13.5M18 3C19.6569 3 21 4.34315 21 6M21 10.5V13.5M21 18C21 19.6569 19.6569 21 18 21M13.5 21H10.5M6 21C4.34315 21 3 19.6569 3 18M3 13.5V10.5M10 7H14M12 7V17M10 17H14',
       },
     ],
   ],
@@ -508,73 +112,7 @@ const icons = {
     [
       'path',
       {
-        d: 'M5 3a2 2 0 0 0-2 2',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M19 3a2 2 0 0 1 2 2',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M21 19a2 2 0 0 1-2 2',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M5 21a2 2 0 0 1-2-2',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M9 3h1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M9 21h1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M14 3h1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M14 21h1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M3 9v1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M21 9v1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M3 14v1',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M21 14v1',
+        d: 'M3 6C3 4.34315 4.34315 3 6 3M10.5 3H13.5M18 3C19.6569 3 21 4.34315 21 6M21 10.5V13.5M21 18C21 19.6569 19.6569 21 18 21M13.5 21H10.5M6 21C4.34315 21 3 19.6569 3 18M3 13.5V10.5',
       },
     ],
   ],
@@ -582,13 +120,7 @@ const icons = {
     [
       'path',
       {
-        d: 'm5 12 7-7 7 7',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'M12 19V5',
+        d: 'M5 11.8771L11.5875 5.17385C11.8153 4.94205 12.1847 4.94205 12.4125 5.17385L19 11.8771M12 19V5.94129',
       },
     ],
   ],
@@ -596,22 +128,18 @@ const icons = {
     [
       'path',
       {
-        d: 'M12 5v14',
-      },
-    ],
-    [
-      'path',
-      {
-        d: 'm19 12-7 7-7-7',
+        d: 'M5 12.1229L11.5875 18.8261C11.8153 19.058 12.1847 19.058 12.4125 18.8261L19 12.1229M12 5V18.0587',
       },
     ],
   ],
-  'trash-2': [
-    ['path', { d: 'M10 11v6' }],
-    ['path', { d: 'M14 11v6' }],
-    ['path', { d: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6' }],
-    ['path', { d: 'M3 6h18' }],
-    ['path', { d: 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' }],
+  'bin-2': [
+    [
+      'path',
+      {
+        d: 'M10 2H14M4 7H20M6 7H18V19C18 20.6569 16.6569 22 15 22H9C7.34315 22 6 20.6569 6 19V7ZM10 11L10 18M14 11L14 18',
+        fill: 'none',
+      },
+    ],
   ],
 } as const;
 
@@ -631,7 +159,7 @@ export function createSlashIcon(name: NoteEditorIcon): SVGSVGElement {
     'stroke-linejoin': 'round',
     'aria-hidden': 'true',
     focusable: 'false',
-    'data-lucide': name,
+    'data-icon': name,
   };
   for (const [key, value] of Object.entries(attributes)) svg.setAttribute(key, value);
   for (const [tag, attrs] of icons[name]) {

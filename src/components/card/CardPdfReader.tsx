@@ -1,6 +1,6 @@
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme } from '@/lib/theme';
-import { X } from 'lucide-react-native';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { Pressable, Text, View } from 'react-native';
 
 import { PdfPreview } from '@/components/PdfPreview';

@@ -1,6 +1,7 @@
 import { useAppTheme } from '@/lib/theme';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { Pause, Play } from 'lucide-react-native';
+import { Pause } from '@keyline-icons/react-native/fill/icons/pause';
+import { Play } from '@keyline-icons/react-native/fill/icons/play';
 import { memo, useMemo, useState } from 'react';
 import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 
@@ -110,9 +111,9 @@ export const AudioCard = memo(function AudioCard({
         onPress={togglePlayback}
         icon={
           status.playing ? (
-            <Pause size={16} color={themeColors.gray2} fill={themeColors.gray2} />
+            <Pause size={16} color={themeColors.gray2} />
           ) : (
-            <Play size={16} color={themeColors.gray13} fill={themeColors.gray13} />
+            <Play size={16} color={themeColors.gray13} />
           )
         }
       />

@@ -1,18 +1,16 @@
 import { useAppTheme } from '@/lib/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
-import {
-  ArrowLeft,
-  ArrowLeftRight,
-  Circle,
-  CircleX,
-  Cpu,
-  Download,
-  FolderOpen,
-  Languages,
-  Mic,
-  Trash2,
-} from 'lucide-react-native';
+import { ArrowLeft } from '@keyline-icons/react-native/icons/arrow-left';
+import { ArrowLeftRight } from '@keyline-icons/react-native/icons/arrow-left-right';
+import { Bin2 } from '@keyline-icons/react-native/icons/bin-2';
+import { Circle } from '@keyline-icons/react-native/icons/circle';
+import { CircleX } from '@keyline-icons/react-native/icons/circle-x';
+import { Cpu } from '@keyline-icons/react-native/icons/cpu';
+import { Download } from '@keyline-icons/react-native/icons/download';
+import { FolderOpen } from '@keyline-icons/react-native/icons/folder-open';
+import { Language as Languages } from '@keyline-icons/react-native/icons/language';
+import { Mic } from '@keyline-icons/react-native/icons/mic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -216,7 +214,7 @@ export default function SettingsScreen() {
                         isDownloading ? (
                           <CircleX size={20} color={themeColors.gray11} />
                         ) : isDownloaded ? (
-                          <Trash2 size={20} color={themeColors.red1} />
+                          <Bin2 size={20} color={themeColors.red1} />
                         ) : (
                           <Download size={20} color={themeColors.blue2} strokeWidth={2} />
                         )
@@ -291,7 +289,7 @@ export default function SettingsScreen() {
 
           <View className="gap-4 px-8 py-6">
             <View className="flex-row items-center gap-2">
-              <Trash2 size={16} color={themeColors.gray11} />
+              <Bin2 size={16} color={themeColors.gray11} />
               <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
                 <LocalizedText>Archived cards</LocalizedText>
               </Text>
@@ -404,7 +402,7 @@ export default function SettingsScreen() {
                       whisper.isDownloading ? (
                         <CircleX size={20} color={themeColors.gray11} />
                       ) : whisper.isDownloaded ? (
-                        <Trash2 size={20} color={themeColors.red1} />
+                        <Bin2 size={20} color={themeColors.red1} />
                       ) : (
                         <Download size={20} color={themeColors.blue2} strokeWidth={2} />
                       )

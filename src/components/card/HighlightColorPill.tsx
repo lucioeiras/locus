@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import { Pressable, View } from 'react-native';
-import { Eraser } from 'lucide-react-native';
+import { Eraser } from '@keyline-icons/react-native/icons/eraser';
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
 import { translate } from '@/lib/i18n';

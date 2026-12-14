@@ -1,6 +1,10 @@
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
-import { Book, Clapperboard, Gamepad2, Music, Tv } from 'lucide-react-native';
+import { Book } from '@keyline-icons/react-native/icons/book';
+import { Clapperboard } from '@keyline-icons/react-native/icons/clapperboard';
+import { Gamepad } from '@keyline-icons/react-native/icons/gamepad';
+import { MusicNote } from '@keyline-icons/react-native/icons/music-note';
+import { Tv } from '@keyline-icons/react-native/icons/tv';
 import { JSX, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,7 +36,7 @@ const tabs = (
   {
     id: 'music',
     label: 'Music',
-    icon: <Music size={20} color={themeColors.gray13} strokeWidth={2} />,
+    icon: <MusicNote size={20} color={themeColors.gray13} strokeWidth={2} />,
   },
   {
     id: 'movie',
@@ -47,7 +51,7 @@ const tabs = (
   {
     id: 'game',
     label: 'Game',
-    icon: <Gamepad2 size={20} color={themeColors.gray13} strokeWidth={2} />,
+    icon: <Gamepad size={20} color={themeColors.gray13} strokeWidth={2} />,
   },
 ];
 

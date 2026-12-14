@@ -1,6 +1,6 @@
 import { useAppTheme } from '@/lib/theme';
 import { decodeHTML } from 'entities';
-import { FileText } from 'lucide-react-native';
+import { FileText } from '@keyline-icons/react-native/icons/file-text';
 import { memo, useState } from 'react';
 import { Text, View } from 'react-native';
 

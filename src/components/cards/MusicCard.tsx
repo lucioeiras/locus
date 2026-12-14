@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { decodeHTML } from 'entities';
 import { Image as ExpoImage } from 'expo-image';
-import { Disc } from 'lucide-react-native';
+import { Disc } from '@keyline-icons/react-native/icons/disc';
 import { useState } from 'react';
 import { Dimensions, StyleSheet, Text, View } from 'react-native';
 import { VinylRecord } from '../effects/VinylRecord';

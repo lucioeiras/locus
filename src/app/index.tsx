@@ -1,13 +1,11 @@
 import { useAppTheme } from '@/lib/theme';
 import { router, useLocalSearchParams } from 'expo-router';
-import {
-  ArrowLeft,
-  ChevronRight,
-  Cloud,
-  Smartphone,
-  FolderPlus,
-  Trash2,
-} from 'lucide-react-native';
+import { ArrowLeft } from '@keyline-icons/react-native/icons/arrow-left';
+import { Bin2 } from '@keyline-icons/react-native/icons/bin-2';
+import { ChevronRight } from '@keyline-icons/react-native/icons/chevron-right';
+import { Cloud } from '@keyline-icons/react-native/icons/cloud';
+import { FolderPlus } from '@keyline-icons/react-native/icons/folder-plus';
+import { Smartphone } from '@keyline-icons/react-native/icons/smartphone';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -232,7 +230,7 @@ export default function FolderSelectScreen() {
                         className="p-2 rounded-lg active:opacity-60"
                         accessibilityLabel={translate('Remove from recent folders')}
                       >
-                        <Trash2 size={18} color={themeColors.gray7} />
+                        <Bin2 size={18} color={themeColors.gray7} />
                       </Pressable>
                     )}
                     <ChevronRight size={18} color={themeColors.gray7} />

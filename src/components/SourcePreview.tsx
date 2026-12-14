@@ -1,6 +1,8 @@
 import { useAppTheme } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
-import { Bookmark, Music2, X } from 'lucide-react-native';
+import { Bookmark } from '@keyline-icons/react-native/icons/bookmark';
+import { EighthNote } from '@keyline-icons/react-native/icons/eighth-note';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -144,7 +146,7 @@ export function SourcePreview({
             }}
           />
         ) : pendingMusic ? (
-          <Music2 size={compact ? 16 : 24} color={themeColors.gray7} />
+          <EighthNote size={compact ? 16 : 24} color={themeColors.gray7} />
         ) : (
           <Bookmark size={compact ? 16 : 24} color={themeColors.gray7} />
         )}

@@ -8,7 +8,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FlashList, type FlashListRef, type ListRenderItemInfo } from '@shopify/flash-list';
 import { BlurTargetView } from 'expo-blur';
 import { router, useFocusEffect } from 'expo-router';
-import { Plus, TriangleAlert } from 'lucide-react-native';
+import { Plus } from '@keyline-icons/react-native/icons/plus';
+import { TriangleAlert } from '@keyline-icons/react-native/icons/triangle-alert';
 import {
   createContext,
   forwardRef,

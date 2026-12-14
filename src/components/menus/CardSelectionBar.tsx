@@ -1,13 +1,11 @@
 import { useAppTheme } from '@/lib/theme';
-import {
-  Archive,
-  ArchiveRestore,
-  FolderMinus,
-  FolderPlus,
-  Pin,
-  Trash2,
-  X,
-} from 'lucide-react-native';
+import { Archive } from '@keyline-icons/react-native/icons/archive';
+import { Bin2 } from '@keyline-icons/react-native/icons/bin-2';
+import { FolderMinus } from '@keyline-icons/react-native/icons/folder-minus';
+import { FolderPlus } from '@keyline-icons/react-native/icons/folder-plus';
+import { InboxArrowUp } from '@keyline-icons/react-native/icons/inbox-arrow-up';
+import { Pin } from '@keyline-icons/react-native/icons/pin';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -104,7 +102,7 @@ export function CardSelectionBar({
               contentColor={themeColors.gray13}
               icon={
                 archiveActionLabel === 'Unarchive selected cards' ? (
-                  <ArchiveRestore size={24} color={themeColors.gray13} strokeWidth={2} />
+                  <InboxArrowUp size={24} color={themeColors.gray13} strokeWidth={2} />
                 ) : (
                   <Archive size={24} color={themeColors.gray13} strokeWidth={2} />
                 )
@@ -119,7 +117,7 @@ export function CardSelectionBar({
             shadowColor="#EF4444"
             shadowOpacity={hasSelection ? 0.2 : 0}
             icon={
-              <Trash2
+              <Bin2
                 size={24}
                 color={hasSelection ? '#EF4444' : themeColors.gray9}
                 strokeWidth={2}

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Check, ChevronDown, Cpu } from 'lucide-react-native';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { ChevronDown } from '@keyline-icons/react-native/icons/chevron-down';
+import { Cpu } from '@keyline-icons/react-native/icons/cpu';
 import { useAppTheme } from '@/lib/theme';
 import { useLocalization } from '@/lib/i18n';
 import { getAIModelOptions } from '@/lib/ai/modelOptions';

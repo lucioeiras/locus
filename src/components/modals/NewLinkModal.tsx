@@ -1,7 +1,11 @@
 import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
-import { Check, LinkIcon, SquarePen, Type, X } from 'lucide-react-native';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { LinkIcon } from '@keyline-icons/react-native/icons/link';
+import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
+import { Type } from '@keyline-icons/react-native/icons/type';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,

@@ -2,7 +2,12 @@ import { metadataErrorMessage } from '@/lib/network/metadataRequest';
 import { useAutoTagSession } from '@/lib/ai/useAutoTagSession';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
-import { Check, Disc, Search, Music2, SquarePen, X } from 'lucide-react-native';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { Disc } from '@keyline-icons/react-native/icons/disc';
+import { EighthNote } from '@keyline-icons/react-native/icons/eighth-note';
+import { Search } from '@keyline-icons/react-native/icons/search';
+import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -505,7 +510,7 @@ export function NewMusicModal({
                   !isSearching &&
                   !searchError && (
                     <View className="py-12 items-center justify-center">
-                      <Music2 size={32} color={themeColors.gray6} strokeWidth={2} />
+                      <EighthNote size={32} color={themeColors.gray6} strokeWidth={2} />
                       <Text className="font-sans text-sm text-gray7 mt-3">
                         <LocalizedText>No songs or albums found for "</LocalizedText>
                         {query}

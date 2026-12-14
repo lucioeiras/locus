@@ -1,6 +1,7 @@
 import { useAppTheme } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
-import { Disc, Quote } from 'lucide-react-native';
+import { Disc } from '@keyline-icons/react-native/icons/disc';
+import { Quote } from '@keyline-icons/react-native/icons/quote';
 import { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 

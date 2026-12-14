@@ -2,7 +2,7 @@ import { LocalizedText } from '@/components/LocalizedText';
 import { useAppTheme } from '@/lib/theme';
 import { decodeHTML } from 'entities';
 import { Image as ExpoImage } from 'expo-image';
-import { Play } from 'lucide-react-native';
+import { Play } from '@keyline-icons/react-native/fill/icons/play';
 import { cssInterop } from 'nativewind';
 import { TiktokLogoIcon } from 'phosphor-react-native';
 import { Text, View } from 'react-native';
@@ -38,7 +38,7 @@ export function TikTokCard({
       >
         <ExpoImage source={{ uri: thumbnail }} className="w-full h-full" contentFit="cover" />
         <View className="absolute inset-0 bg-black/50 items-center justify-center">
-          <Play size={compact ? 24 : 36} color="#FFFFFF" fill="#FFFFFF" />
+          <Play size={compact ? 24 : 36} color="#FFFFFF" />
         </View>
       </View>
 

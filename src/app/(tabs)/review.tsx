@@ -3,7 +3,8 @@ import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
 import { BlurView } from 'expo-blur';
 import { router, useFocusEffect } from 'expo-router';
-import { Check, X } from 'lucide-react-native';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,

@@ -1,7 +1,9 @@
 import { useAppTheme } from '@/lib/theme';
 import { decodeHTML } from 'entities';
 import { Image as ExpoImage } from 'expo-image';
-import { Clapperboard, Gamepad2, Users } from 'lucide-react-native';
+import { Clapperboard } from '@keyline-icons/react-native/icons/clapperboard';
+import { Gamepad } from '@keyline-icons/react-native/icons/gamepad';
+import { Users } from '@keyline-icons/react-native/icons/users';
 import { ScrollView, Text, View } from 'react-native';
 
 import { cleanRawgDescription } from '@/lib/games/rawg';
@@ -109,7 +111,7 @@ export function CardMediaDetails({ item }: { item: LibraryItem }) {
       {item.type === 'game' && (
         <View className="py-6 px-6 gap-3">
           <View className="flex-row items-center gap-2">
-            <Gamepad2 size={14} color={themeColors.gray11} strokeWidth={2} />
+            <Gamepad size={14} color={themeColors.gray11} strokeWidth={2} />
             <Text className="font-sans-semibold text-sm tracking-wider uppercase text-gray11">
               <LocalizedText>About</LocalizedText>
             </Text>

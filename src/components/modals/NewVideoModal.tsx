@@ -3,7 +3,9 @@ import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme, type ThemeColors } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
 import { useVideoPlayer, type VideoThumbnail } from 'expo-video';
-import { Check, SquarePen, Type } from 'lucide-react-native';
+import { Check } from '@keyline-icons/react-native/icons/check';
+import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
+import { Type } from '@keyline-icons/react-native/icons/type';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,

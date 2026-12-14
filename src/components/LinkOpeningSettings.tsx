@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { ExternalLink } from 'lucide-react-native';
+import { SquareArrowOutUpRight } from '@keyline-icons/react-native/icons/square-arrow-out-up-right';
 
 import { useAppTheme } from '@/lib/theme';
 import { useLocalization } from '@/lib/i18n';
@@ -38,7 +38,7 @@ export function LinkOpeningSettings() {
   return (
     <View className="gap-4 px-8 py-6">
       <View className="flex-row items-center gap-2">
-        <ExternalLink size={16} color={colors.gray11} />
+        <SquareArrowOutUpRight size={16} color={colors.gray11} />
         <Text className="font-sans-semibold text-sm uppercase tracking-wider text-gray11">
           {t('Links')}
         </Text>

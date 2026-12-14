@@ -1,7 +1,12 @@
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme } from '@/lib/theme';
 import { Image as ExpoImage } from 'expo-image';
-import { ArrowLeft, Search, Music2, ListMusic, TriangleAlert, X } from 'lucide-react-native';
+import { ArrowLeft } from '@keyline-icons/react-native/icons/arrow-left';
+import { EighthNote } from '@keyline-icons/react-native/icons/eighth-note';
+import { ListMusic } from '@keyline-icons/react-native/icons/list-music';
+import { Search } from '@keyline-icons/react-native/icons/search';
+import { TriangleAlert } from '@keyline-icons/react-native/icons/triangle-alert';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -210,7 +215,7 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                 />
               ) : (
                 <View className="w-14 h-14 rounded-lg bg-gray4 items-center justify-center">
-                  <Music2 size={25} color={themeColors.gray9} />
+                  <EighthNote size={25} color={themeColors.gray9} />
                 </View>
               )}
               <View className="flex-1 gap-1">
@@ -335,7 +340,7 @@ export function MusicLyricsPicker({ visible, onClose, onSelect }: Props) {
                     />
                   ) : (
                     <View className="w-12 h-12 rounded-md bg-gray4 items-center justify-center">
-                      <Music2 size={22} color={themeColors.gray9} />
+                      <EighthNote size={22} color={themeColors.gray9} />
                     </View>
                   )}
                   <View className="flex-1 gap-1">

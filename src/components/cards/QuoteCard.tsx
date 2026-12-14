@@ -1,6 +1,7 @@
 import { useAppTheme } from '@/lib/theme';
 import { decodeHTML } from 'entities';
-import { LinkIcon, Quote } from 'lucide-react-native';
+import { LinkIcon } from '@keyline-icons/react-native/icons/link';
+import { Quote } from '@keyline-icons/react-native/icons/quote';
 import { Text, View } from 'react-native';
 
 type QuoteProps = {

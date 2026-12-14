@@ -6,7 +6,10 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { openExternalLink } from '@/lib/linkOpening';
-import { Bookmark, SquarePen, Captions, User } from 'lucide-react-native';
+import { Bookmark } from '@keyline-icons/react-native/icons/bookmark';
+import { Captions } from '@keyline-icons/react-native/icons/captions';
+import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
+import { User } from '@keyline-icons/react-native/icons/user';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,

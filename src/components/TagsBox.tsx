@@ -6,29 +6,27 @@ import {
   TiktokLogoIcon,
   YoutubeLogoIcon,
 } from 'phosphor-react-native';
-import {
-  Newspaper,
-  RefreshCw,
-  BookOpen,
-  Bookmark,
-  CircleCheck,
-  Clock,
-  FileText,
-  Clapperboard,
-  Tv,
-  Folder,
-  Gamepad2,
-  Hash,
-  ImageIcon,
-  LinkIcon,
-  Music2,
-  SquarePen,
-  Ban,
-  Quote,
-  Tag,
-  X,
-  Video,
-} from 'lucide-react-native';
+import { Ban } from '@keyline-icons/react-native/icons/ban';
+import { BookOpen } from '@keyline-icons/react-native/icons/book-open';
+import { Bookmark } from '@keyline-icons/react-native/icons/bookmark';
+import { CircleCheck } from '@keyline-icons/react-native/icons/circle-check';
+import { Clapperboard } from '@keyline-icons/react-native/icons/clapperboard';
+import { Clock } from '@keyline-icons/react-native/icons/clock';
+import { EighthNote } from '@keyline-icons/react-native/icons/eighth-note';
+import { FileText } from '@keyline-icons/react-native/icons/file-text';
+import { Folder } from '@keyline-icons/react-native/icons/folder';
+import { Gamepad } from '@keyline-icons/react-native/icons/gamepad';
+import { Hash } from '@keyline-icons/react-native/icons/hash';
+import { ImageIcon } from '@keyline-icons/react-native/icons/image';
+import { LinkIcon } from '@keyline-icons/react-native/icons/link';
+import { Newspaper } from '@keyline-icons/react-native/icons/newspaper';
+import { Quote } from '@keyline-icons/react-native/icons/quote';
+import { RefreshCw } from '@keyline-icons/react-native/icons/refresh-cw';
+import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
+import { Tag } from '@keyline-icons/react-native/icons/tag';
+import { Tv } from '@keyline-icons/react-native/icons/tv';
+import { Video } from '@keyline-icons/react-native/icons/video';
+import { X } from '@keyline-icons/react-native/icons/x';
 import { useRef, useState } from 'react';
 import {
   type LayoutChangeEvent,
@@ -52,7 +50,7 @@ const cardTypeTags = {
   image: { label: 'Image', icon: ImageIcon },
   pdf: { label: 'PDF', icon: FileText },
   video: { label: 'Video', icon: Video },
-  audio: { label: 'Recorded audio', icon: Music2 },
+  audio: { label: 'Recorded audio', icon: EighthNote },
   link: { label: 'Link', icon: LinkIcon },
   article: { label: 'Article', icon: Newspaper },
   youtube: { label: 'YouTube', icon: YoutubeLogoIcon },
@@ -60,10 +58,10 @@ const cardTypeTags = {
   tweet: { label: 'Tweet', icon: TwitterLogoIcon },
   reddit: { label: 'Reddit', icon: RedditLogoIcon },
   book: { label: 'Book', icon: BookOpen },
-  music: { label: 'Music', icon: Music2 },
+  music: { label: 'Music', icon: EighthNote },
   movie: { label: 'Movie', icon: Clapperboard },
   tvshow: { label: 'TV show', icon: Tv },
-  game: { label: 'Game', icon: Gamepad2 },
+  game: { label: 'Game', icon: Gamepad },
 } satisfies Record<
   LibraryItemType,
   { label: string; icon: ComponentType<{ size?: number; color?: string }> }

@@ -2,7 +2,7 @@ import { RelatedCardsPicker } from '@/components/card/RelatedCardsPicker';
 import { useLibraryData } from '@/hooks/useLibrary';
 import { useAppTheme } from '@/lib/theme';
 import { translate, useLocalization } from '@/lib/i18n';
-import { Share2 } from 'lucide-react-native';
+import { Share2 } from '@keyline-icons/react-native/icons/share-2';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Button } from '@/components/Button';

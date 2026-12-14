@@ -1,6 +1,6 @@
 import { useLocalization } from '@/lib/i18n';
 import { useAppTheme, type ThemePreference } from '@/lib/theme';
-import { Sun } from 'lucide-react-native';
+import { Sun } from '@keyline-icons/react-native/icons/sun';
 import { Pressable, Text, View } from 'react-native';
 
 const options: { value: ThemePreference; label: string }[] = [
