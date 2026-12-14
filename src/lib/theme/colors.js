@@ -29,7 +29,8 @@ const dark = {
 const light = {
   gray1: colors.white,
   gray2: colors.white,
-  gray3: colors.zinc[100],
+  // Between zinc-100 and zinc-200: lighter surface that still reads as gray on white.
+  gray3: '#ececef',
   gray4: colors.zinc[300],
   gray5: colors.zinc[400],
   gray6: colors.zinc[500],
