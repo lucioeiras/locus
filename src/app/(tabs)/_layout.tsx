@@ -1,7 +1,8 @@
 import { useAppTheme } from '@/lib/theme';
 import { Tabs } from 'expo-router';
 import type { ComponentType } from 'react';
-import type { ColorValue } from 'react-native';
+import { type ColorValue, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CircleUser as CircleUserFill } from '@keyline-icons/react-native/fill/icons/circle-user';
 import { Folder as FolderFill } from '@keyline-icons/react-native/fill/icons/folder';
 import { GridSquares as GridSquaresFill } from '@keyline-icons/react-native/fill/icons/grid-squares';
@@ -15,15 +16,30 @@ import { ProgressiveBlur } from '@/components/effects/ProgressiveBlur';
 import { FloatingTabOverlayProvider } from '@/components/menus/FloatingTabOverlay';
 import { translate, useLocalization } from '@/lib/i18n';
 
-const iconSize = 28;
+const iconSize = 26;
+const TAB_PILL_WIDTH = 76;
+const TAB_PILL_HEIGHT = 44;
+/** Tab bar height above the bottom safe-area inset. */
+const TAB_BAR_HEIGHT = 56;
 
 type TabIconComponent = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
-/** Selected tab shows Keyline's fill drawing; the rest use the stroke drawing. */
+/**
+ * Icon-only tabs: the selected tab shows Keyline's fill drawing on a rounded
+ * pill; the rest use the stroke drawing with no background.
+ */
 function tabIcon(Stroke: TabIconComponent, Fill: TabIconComponent) {
   return function TabBarIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
     const Icon = focused ? Fill : Stroke;
-    return <Icon size={iconSize} color={color as string} strokeWidth={focused ? 2 : 1.5} />;
+    return (
+      <View
+        testID={focused ? 'tab-pill-active' : undefined}
+        className={`items-center justify-center rounded-full ${focused ? 'bg-gray3' : ''}`}
+        style={{ width: TAB_PILL_WIDTH, height: TAB_PILL_HEIGHT }}
+      >
+        <Icon size={iconSize} color={color as string} strokeWidth={focused ? 2 : 1.5} />
+      </View>
+    );
   };
 }
 
@@ -34,6 +50,7 @@ const ProfileTabIcon = tabIcon(CircleUser, CircleUserFill);
 
 export default function TabLayout() {
   const { colors: themeColors } = useAppTheme();
+  const insets = useSafeAreaInsets();
   useLocalization();
   return (
     <FloatingTabOverlayProvider>
@@ -44,18 +61,24 @@ export default function TabLayout() {
           tabBarActiveTintColor: themeColors.gray13,
           tabBarInactiveTintColor: themeColors.gray7,
           tabBarBackground: () => <ProgressiveBlur height={160} darkLayerOpacity={0.9} />,
+          tabBarShowLabel: false,
           tabBarStyle: {
             position: 'absolute',
             backgroundColor: 'transparent',
             borderTopWidth: 0,
             elevation: 0,
-            paddingTop: 8,
-            paddingHorizontal: 24,
+            height: TAB_BAR_HEIGHT + insets.bottom,
+            paddingTop: 6,
+            paddingBottom: insets.bottom,
+            paddingHorizontal: 16,
           },
-          tabBarLabelStyle: {
-            fontFamily: 'InstrumentSans_700Bold',
-            fontSize: 10,
-            marginTop: 4,
+          tabBarItemStyle: {
+            justifyContent: 'center',
+            alignItems: 'center',
+          },
+          tabBarIconStyle: {
+            width: TAB_PILL_WIDTH,
+            height: TAB_PILL_HEIGHT,
           },
         }}
       >

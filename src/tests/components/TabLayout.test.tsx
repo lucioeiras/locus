@@ -55,13 +55,23 @@ jest.mock('@keyline-icons/react-native/fill/icons/rotate-ccw', () => ({
 
 let mockFocused = false;
 let mockColor = '#ffffff';
+let mockScreenOptions: Record<string, unknown> | undefined;
 
 jest.mock('expo-router', () => {
   const mockCreateElement = jest.requireActual('react').createElement;
   const { View } = jest.requireActual('react-native');
   return {
     Tabs: Object.assign(
-      ({ children }: { children: React.ReactNode }) => mockCreateElement(View, null, children),
+      ({
+        children,
+        screenOptions,
+      }: {
+        children: React.ReactNode;
+        screenOptions?: Record<string, unknown>;
+      }) => {
+        mockScreenOptions = screenOptions;
+        return mockCreateElement(View, null, children);
+      },
       {
         Screen: ({
           options,
@@ -74,6 +84,9 @@ jest.mock('expo-router', () => {
     ),
   };
 });
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 34, left: 0 }),
+}));
 jest.mock('@/components/effects/ProgressiveBlur', () => ({ ProgressiveBlur: () => null }));
 jest.mock('@/components/menus/FloatingTabOverlay', () => ({
   FloatingTabOverlayProvider: ({ children }: { children: React.ReactNode }) => children,
@@ -86,8 +99,23 @@ it.each([false, true])('renders Keyline tab icons with focused=%s', async (focus
   for (const name of ['GridSquares', 'Folder', 'RotateCcw', 'CircleUser']) {
     const icon = view.getByTestId(focused ? `${name}Fill` : name);
     expect(view.queryByTestId(focused ? name : `${name}Fill`)).toBeNull();
-    expect(icon.props.size).toBe(28);
+    expect(icon.props.size).toBe(26);
     expect(icon.props.color).toBe(mockColor);
     expect(icon.props.strokeWidth).toBe(focused ? 2 : 1.5);
   }
+});
+
+it('shows icon-only tabs with a rounded pill behind the selected tab', async () => {
+  mockFocused = true;
+  const focusedView = await render(<TabLayout />);
+  expect(mockScreenOptions?.tabBarShowLabel).toBe(false);
+  expect(mockScreenOptions?.tabBarStyle).toMatchObject({ height: 56 + 34, paddingBottom: 34 });
+  const pills = focusedView.getAllByTestId('tab-pill-active');
+  expect(pills).toHaveLength(4);
+  expect(pills[0].props.className).toContain('bg-gray3');
+  expect(pills[0].props.className).toContain('rounded-full');
+
+  mockFocused = false;
+  const unfocusedView = await render(<TabLayout />);
+  expect(unfocusedView.queryByTestId('tab-pill-active')).toBeNull();
 });

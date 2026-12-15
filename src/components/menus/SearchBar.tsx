@@ -1,6 +1,5 @@
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
-import { BlurView } from 'expo-blur';
 import { Calendar } from '@keyline-icons/react-native/icons/calendar';
 import { Folder } from '@keyline-icons/react-native/icons/folder';
 import { Hash } from '@keyline-icons/react-native/icons/hash';
@@ -18,6 +17,7 @@ import {
   View,
 } from 'react-native';
 
+import { GlassSurface, supportsLiquidGlass } from '@/components/effects/GlassSurface';
 import { translate, useLocalization } from '@/lib/i18n';
 
 export const SEARCH_BAR_VERTICAL_MARGIN = 12;
@@ -51,7 +51,7 @@ export function SearchBar({
   bottomOffset = 0,
   onRowLayout,
 }: SearchBarProps) {
-  const { colors: themeColors, isDark } = useAppTheme();
+  const { colors: themeColors } = useAppTheme();
   useLocalization();
   const inputRef = useRef<TextInput>(null);
 
@@ -82,27 +82,19 @@ export function SearchBar({
       >
         <View
           className="flex-1 rounded-full"
-          style={{
-            shadowColor: '#A1A1AA',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.1,
-            shadowRadius: 10,
-            elevation: 8,
-          }}
+          style={
+            supportsLiquidGlass()
+              ? undefined
+              : {
+                  shadowColor: '#A1A1AA',
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.1,
+                  shadowRadius: 10,
+                  elevation: 8,
+                }
+          }
         >
-          <View
-            className="h-full flex-row items-center overflow-hidden rounded-full border border-gray13/15 px-6 py-4 gap-4"
-            style={{ backgroundColor: colorWithAlpha(themeColors.gray2, '33') }}
-          >
-            <BlurView
-              intensity={48}
-              tint={isDark ? 'dark' : 'light'}
-              blurTarget={blurTarget}
-              blurMethod="dimezisBlurView"
-              pointerEvents="none"
-              style={StyleSheet.absoluteFill}
-            />
-
+          <GlassSurface testID="search-bar-surface" blurTarget={blurTarget} style={styles.surface}>
             <Search size={18} color={themeColors.gray8} strokeWidth={2} />
 
             <View className="flex-1 flex-row flex-nowrap items-center gap-2">
@@ -168,10 +160,21 @@ export function SearchBar({
                 <X size={12} color={themeColors.gray11} strokeWidth={2} />
               </Pressable>
             )}
-          </View>
+          </GlassSurface>
         </View>
         {trailingAction}
       </View>
     </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  surface: {
+    height: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+  },
+});

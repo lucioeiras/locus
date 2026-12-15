@@ -46,7 +46,6 @@ import { BoardDateHeader } from '@/components/board/BoardDateHeader';
 import { BoardHeader } from '@/components/board/BoardHeader';
 import { BoardPinnedItems } from '@/components/board/BoardPinnedItems';
 import { BOARD_FILTER_HEADER_HEIGHT, BoardFilters } from '@/components/board/BoardFilters';
-import { Button } from '@/components/Button';
 import { ItemCard } from '@/components/cards/ItemCard';
 import { ProgressiveBlur } from '@/components/effects/ProgressiveBlur';
 import { LocalizedText } from '@/components/LocalizedText';
@@ -56,6 +55,7 @@ import {
   useFloatingTabOverlay,
 } from '@/components/menus/FloatingTabOverlay';
 import { RestoreToast } from '@/components/menus/RestoreToast';
+import { GlassIconButton } from '@/components/GlassIconButton';
 import { SEARCH_BAR_VERTICAL_MARGIN, SearchBar } from '@/components/menus/SearchBar';
 import { useLibrary } from '@/hooks/useLibrary';
 import { translate, useLocalization } from '@/lib/i18n';
@@ -113,7 +113,7 @@ export default function BoardScreen() {
   };
   const setFloatingTabOverlay = useFloatingTabOverlay();
   const [searchRowHeight, setSearchRowHeight] = useState(56);
-  const searchBarBottom = 40 + insets.bottom;
+  const searchBarBottom = 44 + insets.bottom;
   const {
     isAddMenuOpen,
     captureInput,
@@ -519,14 +519,11 @@ export default function BoardScreen() {
             bottomOffset={searchBarBottom}
             onRowLayout={handleSearchRowLayout}
             trailingAction={
-              <Button
+              <GlassIconButton
                 testID="board-add-button"
                 accessibilityLabel={translate('Add new item')}
                 expanded={isAddMenuOpen}
-                variant="primary"
-                shadowColor={themeColors.gray13}
-                shadowOpacity={0.24}
-                icon={<Plus size={24} color={themeColors.gray2} strokeWidth={2} />}
+                icon={<Plus size={24} color={themeColors.gray13} strokeWidth={2} />}
                 onPress={openAddMenu}
               />
             }
@@ -642,7 +639,6 @@ export default function BoardScreen() {
       recoveryFailed,
       restoring,
       themeColors.gray13,
-      themeColors.gray2,
       isAddMenuOpen,
       captureInput,
       openAddMenu,

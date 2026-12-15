@@ -1,0 +1,93 @@
+import { useAppTheme } from '@/lib/theme';
+import { colorWithAlpha } from '@/lib/theme/palette';
+import { BlurView } from 'expo-blur';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
+import type { ReactNode, RefObject } from 'react';
+import { Platform, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+
+/**
+ * True on iOS 26+, where the system Liquid Glass material is available.
+ * `isLiquidGlassAvailable` caches the native answer, so this is cheap to call.
+ */
+export function supportsLiquidGlass() {
+  if (Platform.OS !== 'ios') return false;
+  try {
+    return isLiquidGlassAvailable();
+  } catch {
+    return false;
+  }
+}
+
+type GlassSurfaceProps = {
+  children?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  /** Liquid Glass reacts to touches (scale/shine) — use on pressable surfaces. */
+  interactive?: boolean;
+  /** Blur target for the Android/older-iOS fallback (see `BlurView.blurTarget`). */
+  blurTarget?: RefObject<View | null>;
+  testID?: string;
+};
+
+/**
+ * Floating "glass" surface. Uses the native Liquid Glass material on iOS 26+
+ * and falls back to a translucent blur with a hairline border elsewhere.
+ * The surface is rounded as a pill; pass layout (padding, size) via `style`.
+ */
+export function GlassSurface({
+  children,
+  style,
+  interactive,
+  blurTarget,
+  testID,
+}: GlassSurfaceProps) {
+  const { colors: themeColors, isDark } = useAppTheme();
+
+  if (supportsLiquidGlass()) {
+    return (
+      <GlassView
+        testID={testID}
+        glassEffectStyle="regular"
+        colorScheme={isDark ? 'dark' : 'light'}
+        isInteractive={interactive}
+        style={[styles.pill, style]}
+      >
+        {children}
+      </GlassView>
+    );
+  }
+
+  return (
+    <View
+      testID={testID}
+      style={[
+        styles.pill,
+        styles.fallback,
+        {
+          backgroundColor: colorWithAlpha(themeColors.gray2, '33'),
+          borderColor: colorWithAlpha(themeColors.gray13, '26'),
+        },
+        style,
+      ]}
+    >
+      <BlurView
+        intensity={48}
+        tint={isDark ? 'dark' : 'light'}
+        blurTarget={blurTarget}
+        blurMethod="dimezisBlurView"
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  pill: {
+    borderRadius: 999,
+  },
+  fallback: {
+    overflow: 'hidden',
+    borderWidth: 1,
+  },
+});
