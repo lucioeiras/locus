@@ -39,10 +39,11 @@ import { getSourceId, type DeletedItemBackup } from '@/lib/library/storage';
 import type { LibraryItem } from '@/lib/library/types';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
+import { TabSlideTransition } from '@/components/effects/TabSlideTransition';
 
 type ReviewQueueState = { sourceId: string; ids: string[] };
 
-export default function ReviewScreen() {
+function ReviewScreen() {
   const { colors: themeColors, isDark } = useAppTheme();
   useLocalization();
   const { source, state, deleteItems, restoreItems } = useLibraryData();
@@ -612,3 +613,11 @@ const BoardBackdrop = memo(
   },
   (previous, next) => previous.sourceId === next.sourceId && previous.items === next.items
 );
+
+export default function ReviewScreenTab() {
+  return (
+    <TabSlideTransition tab="review">
+      <ReviewScreen />
+    </TabSlideTransition>
+  );
+}

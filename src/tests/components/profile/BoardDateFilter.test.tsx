@@ -4,6 +4,10 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { useEffect as mockUseEffect } from 'react';
 import { Pressable as MockPressable, Text as MockText, View as MockView } from 'react-native';
 
+jest.mock('@/components/effects/TabSlideTransition', () => ({
+  TabSlideTransition: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 let mockParams: Record<string, string> = {};
 const mockSetParams = jest.fn();
 const mockPush = jest.fn();

@@ -17,8 +17,9 @@ import { useLibraryData, useLibrarySearchActions } from '@/hooks/useLibrary';
 import { getTagGroups } from '@/lib/library/organize';
 import { getLibraryFolders, getSourceId, saveLibraryFolders } from '@/lib/library/storage';
 import { translate, useLocalization } from '@/lib/i18n';
+import { TabSlideTransition } from '@/components/effects/TabSlideTransition';
 
-export default function OrganizeScreen() {
+function OrganizeScreen() {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
   const { source, state, updateItems } = useLibraryData();
@@ -184,5 +185,13 @@ export default function OrganizeScreen() {
         onCreate={createFolder}
       />
     </SafeAreaView>
+  );
+}
+
+export default function OrganizeScreenTab() {
+  return (
+    <TabSlideTransition tab="folders">
+      <OrganizeScreen />
+    </TabSlideTransition>
   );
 }

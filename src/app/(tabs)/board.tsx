@@ -70,6 +70,7 @@ import { ARCHIVE_RETENTION_STORAGE_KEY } from '@/lib/library/archive';
 import { isLinkableItem, type LinkableItem } from '@/lib/library/links';
 import { buildBoardRows, isDateHeader, type BoardRow } from '@/lib/library/dateGrouping';
 import { type LibraryItem } from '@/lib/library/types';
+import { TabSlideTransition } from '@/components/effects/TabSlideTransition';
 
 type BoardGridContextType = {
   lastIndices: { col0: number; col1: number };
@@ -85,7 +86,7 @@ const BoardGridContext = createContext<BoardGridContextType>({
   reportItemCol: () => {},
 });
 
-export default function BoardScreen() {
+function BoardScreen() {
   const { colors: themeColors } = useAppTheme();
   const { language } = useLocalization();
   const locale = language === 'pt' ? 'pt-BR' : 'en-US';
@@ -882,3 +883,11 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
 });
+
+export default function BoardScreenTab() {
+  return (
+    <TabSlideTransition tab="board">
+      <BoardScreen />
+    </TabSlideTransition>
+  );
+}

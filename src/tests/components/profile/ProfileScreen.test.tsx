@@ -4,6 +4,10 @@ import { localDayKey } from '@/lib/library/activity';
 import type { LibraryItem } from '@/lib/library/types';
 import type { LibraryState } from '@/hooks/useLibrary';
 
+jest.mock('@/components/effects/TabSlideTransition', () => ({
+  TabSlideTransition: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 const mockNavigate = jest.fn(),
   mockPush = jest.fn(),
   mockSearch = jest.fn(),
