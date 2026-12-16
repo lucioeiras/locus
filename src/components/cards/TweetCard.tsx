@@ -1,11 +1,12 @@
 import { Image as ExpoImage } from 'expo-image';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { VideoView } from 'expo-video';
 import { cssInterop } from 'nativewind';
 import { TwitterLogoIcon } from 'phosphor-react-native';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { LocalizedText } from '@/components/LocalizedText';
+import { useCoordinatedVideoPlayer } from '@/lib/media/videoPlayback';
 import { useAppTheme } from '@/lib/theme';
 import { decodeHTML } from 'entities';
 
@@ -20,7 +21,7 @@ function TweetVideoPlayer({
   aspectRatio?: number;
   isDetail?: boolean;
 }) {
-  const player = useVideoPlayer(videoUrl, (p) => {
+  const player = useCoordinatedVideoPlayer(videoUrl, (p) => {
     p.loop = false;
   });
 

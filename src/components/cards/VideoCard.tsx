@@ -1,11 +1,12 @@
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { VideoView } from 'expo-video';
 import { Play } from '@keyline-icons/react-native/fill/icons/play';
 import { memo, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { translate } from '@/lib/i18n';
+import { useCoordinatedVideoPlayer } from '@/lib/media/videoPlayback';
 
 export const VideoCard = memo(function VideoCard({ uri, title }: { uri: string; title?: string }) {
-  const player = useVideoPlayer(uri, (instance) => {
+  const player = useCoordinatedVideoPlayer(uri, (instance) => {
     instance.loop = false;
   });
   const [aspectRatio, setAspectRatio] = useState(16 / 9);
