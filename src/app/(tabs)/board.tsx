@@ -529,7 +529,7 @@ export default function BoardScreen() {
                 expanded={isAddMenuOpen}
                 tintColor={themeColors.gray13}
                 size={SEARCH_BAR_HEIGHT}
-                icon={<Plus size={22} color={themeColors.gray2} strokeWidth={2} />}
+                icon={<Plus size={28} color={themeColors.gray2} strokeWidth={2} />}
                 onPress={openAddMenu}
               />
             }

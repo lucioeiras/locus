@@ -1,5 +1,6 @@
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
+import { CircleX as CircleXFill } from '@keyline-icons/react-native/fill/icons/circle-x';
 import { Calendar } from '@keyline-icons/react-native/icons/calendar';
 import { Folder } from '@keyline-icons/react-native/icons/folder';
 import { Hash } from '@keyline-icons/react-native/icons/hash';
@@ -155,11 +156,11 @@ export function SearchBar({
               <Pressable
                 onPress={handleClear}
                 hitSlop={10}
-                className="p-1.5 rounded-full bg-gray5 items-center justify-center active:opacity-70"
+                className="items-center justify-center active:opacity-70"
                 accessibilityLabel={translate('Clear search')}
                 accessibilityRole="button"
               >
-                <X size={12} color={themeColors.gray11} strokeWidth={2} />
+                <CircleXFill size={20} color={themeColors.gray7} />
               </Pressable>
             )}
           </GlassSurface>
