@@ -79,7 +79,7 @@ export function useNewRelatedCards(visible: boolean, enabled = true) {
           itemId="__new_card__"
           items={items}
           selectedIds={selectedIds}
-          searchItems={(query) => searchItems({ searchQuery: query })}
+          searchItems={(query, options) => searchItems({ searchQuery: query }, options)}
           onSave={async (ids) => setSelectedIds(ids)}
           onClose={() => setOpen(false)}
         />

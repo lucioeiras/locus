@@ -1082,7 +1082,7 @@ export function CardDetailContent({
           itemId={item.id}
           items={libraryItems}
           selectedIds={getRelatedItems(item, libraryItems).map((card) => card.id)}
-          searchItems={(query) => searchItems({ searchQuery: query })}
+          searchItems={(query, options) => searchItems({ searchQuery: query }, options)}
           onSave={(ids) => setRelatedItems(item.id, ids)}
           onClose={() => setIsRelatedPickerOpen(false)}
         />
