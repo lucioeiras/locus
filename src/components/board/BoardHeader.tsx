@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { ArrowLeftRight } from '@keyline-icons/react-native/icons/arrow-left-right';
 import { View } from 'react-native';
 
-import { Button } from '@/components/Button';
+import { GlassIconButton } from '@/components/GlassIconButton';
 import { translate } from '@/lib/i18n';
 import { useAppTheme } from '@/lib/theme';
 
@@ -26,13 +26,13 @@ export function BoardHeader({
       style={{ top }}
     >
       <View className="absolute left-0">
-        <Button
+        <GlassIconButton
           testID="board-switch-space-button"
           accessibilityLabel={translate('Switch space. Current space: %{name}', {
             name: currentSpace,
           })}
-          size="small"
-          icon={<ArrowLeftRight size={20} />}
+          size={44}
+          icon={<ArrowLeftRight size={20} color={colors.gray13} />}
           onPress={onSwitchSpace}
         />
       </View>

@@ -14,6 +14,12 @@ export type TabName = (typeof TAB_ORDER)[number];
 
 export const TAB_SLIDE_DISTANCE = 24;
 export const TAB_SLIDE_DURATION = 340;
+/**
+ * Parked tabs fade to this, not 0: UIKit skips the Liquid Glass effect on views
+ * whose effective opacity is ≤ 0.02 and never reinstalls it (see expo-glass-effect
+ * GlassView.swift), so glass buttons in a parked tab would lose their glass.
+ */
+export const TAB_PARKED_OPACITY = 0.05;
 
 let lastFocusedTab: TabName | null = null;
 const focusListeners = new Set<(focused: TabName) => void>();
@@ -57,14 +63,14 @@ export function TabSlideTransition({ tab, children }: { tab: TabName; children: 
   const reduceMotion = useReducedMotion();
   const startsParked = !reduceMotion && lastFocusedTab !== null && lastFocusedTab !== tab;
   const translateX = useSharedValue(startsParked ? restingOffset(tab, lastFocusedTab!) : 0);
-  const opacity = useSharedValue(startsParked ? 0 : 1);
+  const opacity = useSharedValue(startsParked ? TAB_PARKED_OPACITY : 1);
 
   useEffect(() => {
     if (reduceMotion) return;
     const park = (focused: TabName) => {
       if (focused === tab) return;
       translateX.set(restingOffset(tab, focused));
-      opacity.set(0);
+      opacity.set(TAB_PARKED_OPACITY);
     };
     focusListeners.add(park);
     return () => {

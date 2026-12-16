@@ -39,7 +39,7 @@ import {
   View,
 } from 'react-native';
 
-import { Button } from '@/components/Button';
+import { GlassIconButton } from '@/components/GlassIconButton';
 import { DROPDOWN_ROW_CLASS, DropdownPanel } from '@/components/menus/DropdownPanel';
 import { translate, useLocalization } from '@/lib/i18n';
 import { CARD_TYPE_LABELS } from '@/lib/library/activity';
@@ -228,14 +228,14 @@ export function BoardFilters({
         />
       )}
       <View className="absolute right-4" style={{ top }}>
-        <Button
+        <GlassIconButton
           testID="board-filter-button"
           accessibilityLabel={translate('Filters')}
           expanded={isOpen}
           selected={hasActiveFilter}
-          selectedColor={colors.gray13}
-          size="small"
-          icon={<ListFilter size={20} />}
+          tintColor={hasActiveFilter ? colors.gray13 : undefined}
+          size={44}
+          icon={<ListFilter size={20} color={hasActiveFilter ? colors.gray2 : colors.gray13} />}
           onPress={() => {
             if (isOpen) {
               close();

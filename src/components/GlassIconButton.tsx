@@ -9,6 +9,7 @@ type GlassIconButtonProps = {
   onPress: () => void;
   testID?: string;
   expanded?: boolean;
+  selected?: boolean;
   disabled?: boolean;
   /** Tints the glass, e.g. the dark primary add button. */
   tintColor?: string;
@@ -23,6 +24,7 @@ export function GlassIconButton({
   onPress,
   testID,
   expanded,
+  selected,
   disabled = false,
   tintColor,
   size = 48,
@@ -42,6 +44,7 @@ export function GlassIconButton({
           accessibilityState={{
             disabled,
             ...(expanded === undefined ? {} : { expanded }),
+            ...(selected === undefined ? {} : { selected }),
           }}
           className="items-center justify-center rounded-full active:opacity-70 disabled:opacity-50"
           style={{ width: size, height: size }}
