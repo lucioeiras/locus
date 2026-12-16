@@ -1,5 +1,5 @@
 import { useAppTheme } from '@/lib/theme';
-import { useVideoPlayer } from 'expo-video';
+import { useCoordinatedVideoPlayer } from '@/lib/media/videoPlayback';
 import { Pause } from '@keyline-icons/react-native/fill/icons/pause';
 import { Play } from '@keyline-icons/react-native/fill/icons/play';
 import { useEffect, useState } from 'react';
@@ -22,7 +22,7 @@ export function MusicPreviewPlayer({
   const { colors: themeColors } = useAppTheme();
   useLocalization();
   const [isPlaying, setIsPlaying] = useState(false);
-  const player = useVideoPlayer(previewUrl, (p) => {
+  const player = useCoordinatedVideoPlayer(previewUrl, (p) => {
     p.loop = false;
   });
 
