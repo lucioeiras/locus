@@ -624,6 +624,8 @@ const portugueseCatalog = {
   'Keep everything you want to revisit here': 'Guarde aqui tudo o que quiser revisitar',
   'Try again': 'Tentar novamente',
   'New Folder': 'Nova pasta',
+  'Group cards by tag. Each folder shows every card tagged with its name.':
+    'Agrupe cartões por tag. Cada pasta mostra todos os cartões marcados com o nome dela.',
   Keep: 'Manter',
   Restore: 'Restaurar',
   'Add to note': 'Adicionar à nota',
