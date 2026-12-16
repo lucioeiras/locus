@@ -98,7 +98,7 @@ export function SearchBar({
           }
         >
           <GlassSurface testID="search-bar-surface" blurTarget={blurTarget} style={styles.surface}>
-            <Search size={18} color={themeColors.gray8} strokeWidth={2} />
+            <Search size={18} color={themeColors.gray10} strokeWidth={2} />
 
             <View className="flex-1 flex-row flex-nowrap items-center gap-2">
               {filters.map((filter) => {
@@ -143,7 +143,7 @@ export function SearchBar({
                 placeholder={translate(filters.length > 0 ? 'Search within...' : placeholder)}
                 accessibilityLabel={translate(placeholder)}
                 placeholderTextColor={themeColors.gray7}
-                className="min-w-0 flex-1 font-sans text-lg text-gray13 leading-tight"
+                className="min-w-0 flex-1 font-sans text-xl text-gray13 leading-tight"
                 returnKeyType="search"
                 multiline={false}
                 scrollEnabled

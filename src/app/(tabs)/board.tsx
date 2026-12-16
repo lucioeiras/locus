@@ -117,7 +117,7 @@ export default function BoardScreen() {
   };
   const setFloatingTabOverlay = useFloatingTabOverlay();
   const [searchRowHeight, setSearchRowHeight] = useState(SEARCH_BAR_HEIGHT);
-  const searchBarBottom = 54 + insets.bottom;
+  const searchBarBottom = 48 + insets.bottom;
   const {
     isAddMenuOpen,
     captureInput,
@@ -570,7 +570,7 @@ export default function BoardScreen() {
           <CardSelectionBar
             visible={isEditing}
             selectedCount={selectedCardIds.size}
-            bottomOffset={72 + insets.bottom}
+            bottomOffset={60 + insets.bottom}
             onDelete={handleDeleteSelected}
             onAddToFolder={() => setIsFolderPickerOpen(true)}
             removeFromFolderLabel={

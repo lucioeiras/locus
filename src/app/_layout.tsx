@@ -136,6 +136,7 @@ function RootNavigator() {
       >
         <Stack.Screen name="index" options={{ animation: 'none' }} />
         <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
+        <Stack.Screen name="add" options={{ animation: 'none' }} />
         <Stack.Screen name="handle-share" />
         <Stack.Screen name="settings" />
         <Stack.Screen
