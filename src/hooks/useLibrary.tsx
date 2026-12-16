@@ -16,6 +16,7 @@ import type { ArchiveRetentionDays } from '@/lib/library/archive';
 import { ARCHIVE_RETENTION_STORAGE_KEY, getExpiredArchivedIds } from '@/lib/library/archive';
 import { LibraryAssetContext } from '@/lib/library/assetContext';
 import { getDistinctTags, searchCachedItemIds, type ItemIndexFilter } from '@/lib/library/cache';
+import { fuzzySearchItems } from '@/lib/library/fuzzySearch';
 import { getPinnedItems, MAX_PINNED_ITEMS } from '@/lib/library/pinned';
 import {
   addAudioToLibrary,
@@ -802,15 +803,31 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
       return new Map<string, LibraryItem>();
     return new Map(loaded.state.result.items.map((item) => [item.id, item]));
   }, [loaded, source]);
+  const loadedItems = useMemo(
+    () => (itemsById.size > 0 && loaded?.state.status === 'ready' ? loaded.state.result.items : []),
+    [itemsById, loaded]
+  );
   const searchItems = useCallback(
     (filter: ItemIndexFilter) => {
       const targetSource = source ?? { kind: 'local' as const, name: 'App Library' };
-      return searchCachedItemIds(getSourceId(targetSource), filter).flatMap((id) => {
+      const exact = searchCachedItemIds(getSourceId(targetSource), filter).flatMap((id) => {
         const item = itemsById.get(id);
         return item ? [item] : [];
       });
+      if (!filter.searchQuery?.trim()) return exact;
+      // Exact matches first, then cards that only match with typos or without accents.
+      const exactIds = new Set(exact.map((item) => item.id));
+      const approximate = fuzzySearchItems(loadedItems, filter.searchQuery)
+        .map((match) => match.item)
+        .filter(
+          (item) =>
+            !exactIds.has(item.id) &&
+            (!filter.type || item.type === filter.type) &&
+            (!filter.tag || item.tags?.includes(filter.tag))
+        );
+      return [...exact, ...approximate];
     },
-    [source, itemsById]
+    [source, itemsById, loadedItems]
   );
 
   const value: LibraryDataValue = {

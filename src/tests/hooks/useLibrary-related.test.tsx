@@ -171,3 +171,29 @@ it('reuses loaded cards for index matches and preserves SQL result order', async
   expect(matches).toEqual([b, a]);
   expect(matches[0]).toBe(b);
 });
+
+it('appends typo-tolerant matches after the SQL matches, respecting the type filter', async () => {
+  const article: LibraryItem = {
+    ...a,
+    id: 'c',
+    type: 'link',
+    url: 'https://example.com',
+    siteTitle: 'Programação funcional',
+    description: '',
+    favicon: '',
+  };
+  const draft: LibraryItem = { ...a, id: 'd', text: 'Rascunho sobre programação' };
+  jest.mocked(loadLibrary).mockResolvedValue(result([a, article, draft]));
+  await open();
+  jest.mocked(searchCachedItemIds).mockReturnValue(['a']);
+
+  expect(library.searchItems({ searchQuery: 'programacao' }).map((item) => item.id)).toEqual([
+    'a',
+    'c',
+    'd',
+  ]);
+  expect(
+    library.searchItems({ searchQuery: 'progrmaação', type: 'note' }).map((item) => item.id)
+  ).toEqual(['a', 'd']);
+  expect(library.searchItems({ type: 'note' }).map((item) => item.id)).toEqual(['a']);
+});
