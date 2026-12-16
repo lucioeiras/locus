@@ -24,6 +24,8 @@ import { translate, useLocalization } from '@/lib/i18n';
 export const SEARCH_BAR_VERTICAL_MARGIN = 12;
 /** Height of the search pill; the board's add button matches it. */
 export const SEARCH_BAR_HEIGHT = 48;
+/** On iOS, matches the native tab bar's side inset (21pt) so both line up. */
+export const SEARCH_BAR_HORIZONTAL_MARGIN = Platform.OS === 'ios' ? 21 : 16;
 
 type SearchFilter = {
   kind: 'tag' | 'folder' | 'date';
@@ -79,8 +81,11 @@ export function SearchBar({
       }}
     >
       <View
-        className="mx-4 w-auto flex-row items-center gap-3"
-        style={{ marginVertical: SEARCH_BAR_VERTICAL_MARGIN }}
+        className="w-auto flex-row items-center gap-3"
+        style={{
+          marginVertical: SEARCH_BAR_VERTICAL_MARGIN,
+          marginHorizontal: SEARCH_BAR_HORIZONTAL_MARGIN,
+        }}
         onLayout={onRowLayout}
       >
         <View
