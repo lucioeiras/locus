@@ -624,6 +624,8 @@ const portugueseCatalog = {
   'Keep everything you want to revisit here': 'Guarde aqui tudo o que quiser revisitar',
   'Try again': 'Tentar novamente',
   'New Folder': 'Nova pasta',
+  'Create a folder to keep related cards together.':
+    'Crie uma pasta para reunir cartões relacionados.',
   Keep: 'Manter',
   Restore: 'Restaurar',
   'Add to note': 'Adicionar à nota',

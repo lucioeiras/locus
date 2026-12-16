@@ -13,6 +13,7 @@ import {
 } from '@/components/menus/FloatingTabOverlay';
 import { NewFolderModal } from '@/components/modals/NewFolderModal';
 import { FolderTile } from '@/components/organize/FolderTile';
+import { FoldersEmptyState } from '@/components/organize/FoldersEmptyState';
 import { useLibraryData, useLibrarySearchActions } from '@/hooks/useLibrary';
 import { getTagGroups } from '@/lib/library/organize';
 import { getLibraryFolders, getSourceId, saveLibraryFolders } from '@/lib/library/storage';
@@ -38,7 +39,8 @@ function OrganizeScreen() {
     [tagGroups]
   );
   const sourceId = getSourceId(source);
-  const folderNames = saved?.source === sourceId ? saved.names : [];
+  const isFolderListLoaded = saved?.source === sourceId;
+  const folderNames = isFolderListLoaded ? saved.names : [];
 
   useFocusEffect(
     useCallback(() => {
@@ -165,19 +167,26 @@ function OrganizeScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-gray2" edges={['top', 'left', 'right']}>
-      <ScrollView contentContainerClassName="px-6 pb-32 pt-8" showsVerticalScrollIndicator={false}>
-        <View className="flex-row flex-wrap">
-          {folderNames.map((name) => (
-            <FolderTile
-              key={`tag:${name}`}
-              title={name}
-              items={itemsByTag.get(name) ?? []}
-              onPress={() => openFolder('tag', name)}
-              onLongPress={() => confirmDeleteFolder(name)}
-            />
-          ))}
-        </View>
-      </ScrollView>
+      {isFolderListLoaded && folderNames.length === 0 ? (
+        <FoldersEmptyState />
+      ) : (
+        <ScrollView
+          contentContainerClassName="px-6 pb-32 pt-8"
+          showsVerticalScrollIndicator={false}
+        >
+          <View className="flex-row flex-wrap">
+            {folderNames.map((name) => (
+              <FolderTile
+                key={`tag:${name}`}
+                title={name}
+                items={itemsByTag.get(name) ?? []}
+                onPress={() => openFolder('tag', name)}
+                onLongPress={() => confirmDeleteFolder(name)}
+              />
+            ))}
+          </View>
+        </ScrollView>
+      )}
 
       <NewFolderModal
         visible={isCreateOpen}
