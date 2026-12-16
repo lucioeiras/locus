@@ -1,7 +1,7 @@
 import { useAppTheme } from '@/lib/theme';
 import { Button } from '@/components/Button';
 import { ThemedModal } from '@/components/ThemedModal';
-import { BlurTargetView, BlurView } from 'expo-blur';
+import { BlurTargetView } from 'expo-blur';
 import {
   ActivityIndicator,
   Platform,
@@ -21,7 +21,6 @@ import { Plus } from '@keyline-icons/react-native/icons/plus';
 import { RotateCw } from '@keyline-icons/react-native/icons/rotate-cw';
 import { Sliders2Horizontal } from '@keyline-icons/react-native/icons/sliders-2-horizontal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colorWithAlpha } from '@/lib/theme/palette';
 import type { ArticleItem } from '@/lib/library/types';
 import type { ArticleReadingBlock } from '@/lib/library/types';
 import { LocalizedText } from '@/components/LocalizedText';
@@ -54,6 +53,7 @@ import {
   saveArticleReaderPreferences,
   type ArticleReaderPreferences,
 } from '@/lib/articleReaderPreferences';
+import { GlassSurface } from '@/components/effects/GlassSurface';
 
 type Props = {
   article: ArticleItem;
@@ -477,32 +477,23 @@ export function ArticleReaderModal({
               />
             )}
             {highlightFailed && !selection.feedback && (
-              <View
-                className="overflow-hidden rounded-xl px-3 py-2"
-                style={{ backgroundColor: colorWithAlpha(colors.gray2, '33') }}
-              >
-                <BlurView
-                  intensity={48}
-                  tint={isDark ? 'dark' : 'light'}
-                  pointerEvents="none"
-                  style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-                />
+              <GlassSurface opaque style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
                 <Text accessibilityRole="alert" className="shrink font-sans text-gray13">
                   {translate('Could not save highlight. Please try again.')}
                 </Text>
-              </View>
+              </GlassSurface>
             )}
             {selection.feedback && (
-              <View
-                className="flex-row items-center gap-2 overflow-hidden rounded-xl px-3 py-2"
-                style={{ backgroundColor: colorWithAlpha(colors.gray2, '33') }}
+              <GlassSurface
+                opaque
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  paddingHorizontal: 14,
+                  paddingVertical: 8,
+                }}
               >
-                <BlurView
-                  intensity={48}
-                  tint={isDark ? 'dark' : 'light'}
-                  pointerEvents="none"
-                  style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-                />
                 {selection.feedback === 'saved' && (
                   <Check size={16} color={colors.gray13} accessible={false} />
                 )}
@@ -517,7 +508,7 @@ export function ArticleReaderModal({
                       : 'Note saved'
                   )}
                 </Text>
-              </View>
+              </GlassSurface>
             )}
             {(selection.text || selection.saving) && (
               <View className="flex-row gap-2">
@@ -590,22 +581,20 @@ export function ArticleReaderModal({
           />
         )}
         {settingsOpen && (
-          <View
+          <GlassSurface
             accessibilityLabel={translate('Reading appearance')}
-            className="absolute right-5 z-40 overflow-hidden rounded-3xl border border-gray5 p-5 shadow-lg"
+            opaque
             style={{
+              position: 'absolute',
+              right: 20,
+              zIndex: 40,
+              borderRadius: 24,
+              overflow: 'hidden',
+              padding: 20,
               width: Math.min(windowWidth - 40, 360),
               top: insets.top + READER_HEADER_HEIGHT + 8,
-              elevation: 8,
-              backgroundColor: colorWithAlpha(colors.gray3, '77'),
             }}
           >
-            <BlurView
-              intensity={75}
-              tint={isDark ? 'dark' : 'light'}
-              pointerEvents="none"
-              style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-            />
             <Text className="mb-5 font-sans-semibold text-gray11">
               <LocalizedText>Reading appearance</LocalizedText>
             </Text>
@@ -712,7 +701,7 @@ export function ArticleReaderModal({
                 </Pressable>
               ))}
             </View>
-          </View>
+          </GlassSurface>
         )}
         {html && (
           <ArticleReaderDOM

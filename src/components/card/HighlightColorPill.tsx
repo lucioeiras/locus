@@ -1,10 +1,9 @@
-import { BlurView } from 'expo-blur';
 import { Pressable, View } from 'react-native';
 import { Eraser } from '@keyline-icons/react-native/icons/eraser';
 import { useAppTheme } from '@/lib/theme';
-import { colorWithAlpha } from '@/lib/theme/palette';
 import { translate } from '@/lib/i18n';
 import { HIGHLIGHT_COLORS, HIGHLIGHT_SWATCHES, type HighlightColor } from '@/lib/articleHighlights';
+import { GlassSurface } from '@/components/effects/GlassSurface';
 
 const COLOR_LABELS: Record<HighlightColor, string> = {
   yellow: 'Yellow',
@@ -43,23 +42,18 @@ type Props = {
 
 /** Floating pill with marker-pen colors, as in Reading Mode's highlight action. */
 export function HighlightColorPill({ selected, onSelect, onRemove }: Props) {
-  const { colors, isDark } = useAppTheme();
+  const { colors } = useAppTheme();
   return (
-    <View
+    <GlassSurface
       accessibilityLabel={translate('Highlight colors')}
-      className="flex-row items-center self-center overflow-hidden rounded-full"
       style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'center',
         gap: GAP,
         padding: PADDING,
-        backgroundColor: colorWithAlpha(colors.gray3, 'CC'),
       }}
     >
-      <BlurView
-        intensity={60}
-        tint={isDark ? 'dark' : 'light'}
-        pointerEvents="none"
-        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-      />
       {HIGHLIGHT_COLORS.map((color) => {
         const isSelected = selected === color;
         return (
@@ -98,6 +92,6 @@ export function HighlightColorPill({ selected, onSelect, onRemove }: Props) {
           <Eraser size={20} color={colors.gray13} />
         </Pressable>
       )}
-    </View>
+    </GlassSurface>
   );
 }

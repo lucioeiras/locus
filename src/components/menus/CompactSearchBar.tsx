@@ -1,12 +1,11 @@
 import { useAppTheme } from '@/lib/theme';
-import { colorWithAlpha } from '@/lib/theme/palette';
-import { BlurView } from 'expo-blur';
 import { Search } from '@keyline-icons/react-native/icons/search';
 import { X } from '@keyline-icons/react-native/icons/x';
 import { type RefObject, useRef } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { translate, useLocalization } from '@/lib/i18n';
+import { GlassSurface } from '@/components/effects/GlassSurface';
 
 export const COMPACT_SEARCH_BAR_HEIGHT = 48;
 
@@ -28,7 +27,7 @@ export function CompactSearchBar({
   inputRef,
   blurTarget,
 }: CompactSearchBarProps) {
-  const { colors: themeColors, isDark } = useAppTheme();
+  const { colors: themeColors } = useAppTheme();
   useLocalization();
   const ownRef = useRef<TextInput>(null);
   const ref = inputRef ?? ownRef;
@@ -45,18 +44,16 @@ export function CompactSearchBar({
         elevation: 8,
       }}
     >
-      <View
-        className="h-full flex-row items-center gap-3 overflow-hidden rounded-full border border-gray13/15 px-5"
-        style={{ backgroundColor: colorWithAlpha(themeColors.gray2, '33') }}
+      <GlassSurface
+        blurTarget={blurTarget}
+        style={{
+          height: '100%',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          paddingHorizontal: 20,
+        }}
       >
-        <BlurView
-          intensity={48}
-          tint={isDark ? 'dark' : 'light'}
-          blurTarget={blurTarget}
-          blurMethod="dimezisBlurView"
-          pointerEvents="none"
-          style={StyleSheet.absoluteFill}
-        />
         <Search size={16} color={themeColors.gray8} strokeWidth={2} />
         <TextInput
           ref={ref}
@@ -85,7 +82,7 @@ export function CompactSearchBar({
             <X size={12} color={themeColors.gray11} strokeWidth={2} />
           </Pressable>
         )}
-      </View>
+      </GlassSurface>
     </View>
   );
 }

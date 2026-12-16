@@ -1,94 +1,68 @@
 import { useAppTheme } from '@/lib/theme';
-import { Tabs } from 'expo-router';
-import type { ComponentType } from 'react';
-import type { ColorValue } from 'react-native';
-import { CircleUser as CircleUserFill } from '@keyline-icons/react-native/fill/icons/circle-user';
-import { Folder as FolderFill } from '@keyline-icons/react-native/fill/icons/folder';
-import { GridSquares as GridSquaresFill } from '@keyline-icons/react-native/fill/icons/grid-squares';
-import { RotateCcw as RotateCcwFill } from '@keyline-icons/react-native/fill/icons/rotate-ccw';
-import { CircleUser } from '@keyline-icons/react-native/icons/circle-user';
-import { Folder } from '@keyline-icons/react-native/icons/folder';
-import { GridSquares } from '@keyline-icons/react-native/icons/grid-squares';
-import { RotateCcw } from '@keyline-icons/react-native/icons/rotate-ccw';
+import { NativeTabs } from 'expo-router/unstable-native-tabs';
 
-import { ProgressiveBlur } from '@/components/effects/ProgressiveBlur';
 import { FloatingTabOverlayProvider } from '@/components/menus/FloatingTabOverlay';
 import { translate, useLocalization } from '@/lib/i18n';
 
-const iconSize = 28;
+/**
+ * Keyline drawings pre-rendered to PNGs (scripts/generate-tab-icons.mjs): thin
+ * gray stroke when idle, fill when selected. They are pre-colored and drawn as
+ * `original` because iOS 26's Liquid Glass tab bar ignores the idle tint of
+ * template images (idle icons came out black). NativeTabs only takes images.
+ */
+const idleIcons = {
+  board: require('../../../assets/images/tabs/grid-squares.png'),
+  folders: require('../../../assets/images/tabs/folder.png'),
+  review: require('../../../assets/images/tabs/rotate-ccw.png'),
+  profile: require('../../../assets/images/tabs/circle-user.png'),
+} as const;
 
-type TabIconComponent = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+const selectedIcons = {
+  light: {
+    board: require('../../../assets/images/tabs/grid-squares-fill.png'),
+    folders: require('../../../assets/images/tabs/folder-fill.png'),
+    review: require('../../../assets/images/tabs/rotate-ccw-fill.png'),
+    profile: require('../../../assets/images/tabs/circle-user-fill.png'),
+  },
+  dark: {
+    board: require('../../../assets/images/tabs/grid-squares-fill-dark.png'),
+    folders: require('../../../assets/images/tabs/folder-fill-dark.png'),
+    review: require('../../../assets/images/tabs/rotate-ccw-fill-dark.png'),
+    profile: require('../../../assets/images/tabs/circle-user-fill-dark.png'),
+  },
+} as const;
 
-/** Selected tab shows Keyline's fill drawing; the rest use the stroke drawing. */
-function tabIcon(Stroke: TabIconComponent, Fill: TabIconComponent) {
-  return function TabBarIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
-    const Icon = focused ? Fill : Stroke;
-    return <Icon size={iconSize} color={color as string} strokeWidth={focused ? 2 : 1.5} />;
-  };
-}
+const tabs = [
+  { name: 'board', title: 'Board' },
+  { name: 'folders', title: 'Folders' },
+  { name: 'review', title: 'Review' },
+  { name: 'profile', title: 'Profile' },
+] as const;
 
-const BoardTabIcon = tabIcon(GridSquares, GridSquaresFill);
-const FoldersTabIcon = tabIcon(Folder, FolderFill);
-const ReviewTabIcon = tabIcon(RotateCcw, RotateCcwFill);
-const ProfileTabIcon = tabIcon(CircleUser, CircleUserFill);
-
+/** System tab bar (Liquid Glass on iOS 26, Material on Android), icon-only. */
 export default function TabLayout() {
-  const { colors: themeColors } = useAppTheme();
+  const { colors: themeColors, isDark } = useAppTheme();
+  const selected = selectedIcons[isDark ? 'dark' : 'light'];
   useLocalization();
   return (
     <FloatingTabOverlayProvider>
-      <Tabs
-        initialRouteName="board"
-        screenOptions={{
-          headerShown: false,
-          tabBarActiveTintColor: themeColors.gray13,
-          tabBarInactiveTintColor: themeColors.gray7,
-          tabBarBackground: () => <ProgressiveBlur height={160} darkLayerOpacity={0.9} />,
-          tabBarStyle: {
-            position: 'absolute',
-            backgroundColor: 'transparent',
-            borderTopWidth: 0,
-            elevation: 0,
-            paddingTop: 8,
-            paddingHorizontal: 24,
-          },
-          tabBarLabelStyle: {
-            fontFamily: 'InstrumentSans_700Bold',
-            fontSize: 10,
-            marginTop: 4,
-          },
-        }}
+      <NativeTabs
+        tintColor={themeColors.gray13}
+        iconColor={{ default: themeColors.gray7, selected: themeColors.gray13 }}
+        labelVisibilityMode="unlabeled"
+        disableIndicator={false}
+        indicatorColor={themeColors.gray3}
       >
-        <Tabs.Screen
-          name="board"
-          options={{
-            title: translate('Board'),
-            tabBarIcon: BoardTabIcon,
-          }}
-        />
-        <Tabs.Screen
-          name="folders"
-          options={{
-            title: translate('Folders'),
-            tabBarIcon: FoldersTabIcon,
-          }}
-        />
-        <Tabs.Screen
-          name="review"
-          options={{
-            title: translate('Review'),
-            tabBarIcon: ReviewTabIcon,
-          }}
-        />
-        <Tabs.Screen name="add" options={{ href: null }} />
-        <Tabs.Screen
-          name="profile"
-          options={{
-            title: translate('Profile'),
-            tabBarIcon: ProfileTabIcon,
-          }}
-        />
-      </Tabs>
+        {tabs.map(({ name, title }) => (
+          <NativeTabs.Trigger key={name} name={name} accessibilityLabel={translate(title)}>
+            <NativeTabs.Trigger.Icon
+              src={{ default: idleIcons[name], selected: selected[name] }}
+              renderingMode="original"
+            />
+            <NativeTabs.Trigger.Label hidden>{translate(title)}</NativeTabs.Trigger.Label>
+          </NativeTabs.Trigger>
+        ))}
+      </NativeTabs>
     </FloatingTabOverlayProvider>
   );
 }

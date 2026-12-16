@@ -30,7 +30,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { Button } from '@/components/Button';
 import { ItemCard } from '@/components/cards/ItemCard';
-import { useFloatingTabOverlay } from '@/components/menus/FloatingTabOverlay';
+import { useFloatingTabOverlay, useTabBarTop } from '@/components/menus/FloatingTabOverlay';
 import { RestoreToast } from '@/components/menus/RestoreToast';
 import { useLibraryData } from '@/hooks/useLibrary';
 import { advanceReviewQueue, createReviewQueue, getReviewSwipeAction } from '@/lib/library/review';
@@ -39,15 +39,17 @@ import { getSourceId, type DeletedItemBackup } from '@/lib/library/storage';
 import type { LibraryItem } from '@/lib/library/types';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
+import { TabSlideTransition } from '@/components/effects/TabSlideTransition';
 
 type ReviewQueueState = { sourceId: string; ids: string[] };
 
-export default function ReviewScreen() {
+function ReviewScreen() {
   const { colors: themeColors, isDark } = useAppTheme();
   useLocalization();
   const { source, state, deleteItems, restoreItems } = useLibraryData();
   const setFloatingTabOverlay = useFloatingTabOverlay();
   const insets = useSafeAreaInsets();
+  const tabBarTop = useTabBarTop();
   const { width: windowWidth } = useWindowDimensions();
   const sourceId = getSourceId(source);
   const items = useMemo(
@@ -366,7 +368,7 @@ export default function ReviewScreen() {
               {
                 justifyContent: 'flex-end',
                 alignItems: 'center',
-                paddingBottom: 92 + insets.bottom,
+                paddingBottom: 43 + insets.bottom,
               },
             ]}
           >
@@ -424,7 +426,7 @@ export default function ReviewScreen() {
       />
 
       <SafeAreaView className="flex-1 bg-transparent" edges={['top', 'left', 'right']}>
-        <View className="flex-1 px-12" style={{ paddingBottom: 92 + insets.bottom }}>
+        <View className="flex-1 px-12" style={{ paddingBottom: 43 + insets.bottom }}>
           {state.status === 'loading' && (
             <View className="flex-1 items-center justify-center">
               <ActivityIndicator
@@ -566,7 +568,7 @@ export default function ReviewScreen() {
           persistent={recoveryFailed || pendingDeletes.length > 0}
           restoring={restoring}
           count={(restoreBackup?.length ?? 0) + pendingDeletes.length}
-          bottomOffset={160 + insets.bottom}
+          bottomOffset={tabBarTop + 111}
           onRestore={() => void handleRestore()}
           onDismiss={handleDismissToast}
         />
@@ -611,3 +613,11 @@ const BoardBackdrop = memo(
   },
   (previous, next) => previous.sourceId === next.sourceId && previous.items === next.items
 );
+
+export default function ReviewScreenTab() {
+  return (
+    <TabSlideTransition tab="review">
+      <ReviewScreen />
+    </TabSlideTransition>
+  );
+}

@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Appearance, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Appearance,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 import { AppThemeProvider, THEME_STORAGE_KEY, useAppTheme } from '@/lib/theme';
 import { palettes, parseThemePreference, resolveTheme, themeVariables } from '@/lib/theme/palette';
@@ -11,6 +19,18 @@ import { MarkdownNote } from '@/components/card/MarkdownNote';
 import { NewFolderModal } from '@/components/modals/NewFolderModal';
 import { ActivityCalendar } from '@/components/profile/ActivityCalendar';
 import { setActiveLanguage } from '@/lib/i18n/locale';
+
+/** Paint of the nearest ancestor surface (buttons sit on glass: tint, or solid fallback). */
+function surfaceColor(node: { props: Record<string, unknown>; parent: unknown } | null) {
+  let current = node;
+  while (current) {
+    const style = StyleSheet.flatten(current.props.style as ViewStyle | undefined);
+    const color = current.props.tintColor ?? style?.backgroundColor;
+    if (color) return color;
+    current = current.parent as typeof current;
+  }
+  return undefined;
+}
 
 let mockScheme: string | null = 'light';
 jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
@@ -249,19 +269,17 @@ it('updates buttons, markdown, modal surfaces, and form placeholders without rem
   ).toBe(palettes.light.gray2);
   // Close the native modal to interact with the underlying settings.
   await fireEvent.press(view.getByLabelText('Close'));
-  expect(
-    StyleSheet.flatten(view.getByRole('button', { name: 'Primary action' }).props.style)
-      .backgroundColor
-  ).toBe(palettes.light.gray13);
+  expect(surfaceColor(view.getByRole('button', { name: 'Primary action' }))).toBe(
+    palettes.light.gray13
+  );
   expect(view.getByTestId('markdown-heading-1').props.style.color).toBe(palettes.light.gray13);
   expect(view.getByTestId('activity-day-count-2026-01-01').props.className).toContain(
     'text-gray13'
   );
   await fireEvent.press(view.getByRole('radio', { name: 'Dark' }));
-  expect(
-    StyleSheet.flatten(view.getByRole('button', { name: 'Primary action' }).props.style)
-      .backgroundColor
-  ).toBe(palettes.dark.gray13);
+  expect(surfaceColor(view.getByRole('button', { name: 'Primary action' }))).toBe(
+    palettes.dark.gray13
+  );
   expect(view.getByTestId('markdown-heading-1').props.style.color).toBe(palettes.dark.gray13);
   await fireEvent.press(view.getByText('Open modal'));
   expect(view.getByLabelText('Folder name').props.placeholderTextColor).toBe(palettes.dark.gray7);

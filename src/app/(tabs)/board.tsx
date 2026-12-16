@@ -46,7 +46,6 @@ import { BoardDateHeader } from '@/components/board/BoardDateHeader';
 import { BoardHeader } from '@/components/board/BoardHeader';
 import { BoardPinnedItems } from '@/components/board/BoardPinnedItems';
 import { BOARD_FILTER_HEADER_HEIGHT, BoardFilters } from '@/components/board/BoardFilters';
-import { Button } from '@/components/Button';
 import { ItemCard } from '@/components/cards/ItemCard';
 import { ProgressiveBlur } from '@/components/effects/ProgressiveBlur';
 import { LocalizedText } from '@/components/LocalizedText';
@@ -54,9 +53,15 @@ import { CardSelectionBar } from '@/components/menus/CardSelectionBar';
 import {
   clearOverlayIfCurrent,
   useFloatingTabOverlay,
+  useTabBarTop,
 } from '@/components/menus/FloatingTabOverlay';
 import { RestoreToast } from '@/components/menus/RestoreToast';
-import { SEARCH_BAR_VERTICAL_MARGIN, SearchBar } from '@/components/menus/SearchBar';
+import { GlassIconButton } from '@/components/GlassIconButton';
+import {
+  SEARCH_BAR_HEIGHT,
+  SEARCH_BAR_VERTICAL_MARGIN,
+  SearchBar,
+} from '@/components/menus/SearchBar';
 import { useLibrary } from '@/hooks/useLibrary';
 import { translate, useLocalization } from '@/lib/i18n';
 import { CARD_TYPE_LABELS, parseDayKey } from '@/lib/library/activity';
@@ -65,6 +70,7 @@ import { ARCHIVE_RETENTION_STORAGE_KEY } from '@/lib/library/archive';
 import { isLinkableItem, type LinkableItem } from '@/lib/library/links';
 import { buildBoardRows, isDateHeader, type BoardRow } from '@/lib/library/dateGrouping';
 import { type LibraryItem } from '@/lib/library/types';
+import { TabSlideTransition } from '@/components/effects/TabSlideTransition';
 
 type BoardGridContextType = {
   lastIndices: { col0: number; col1: number };
@@ -80,7 +86,7 @@ const BoardGridContext = createContext<BoardGridContextType>({
   reportItemCol: () => {},
 });
 
-export default function BoardScreen() {
+function BoardScreen() {
   const { colors: themeColors } = useAppTheme();
   const { language } = useLocalization();
   const locale = language === 'pt' ? 'pt-BR' : 'en-US';
@@ -105,6 +111,7 @@ export default function BoardScreen() {
   } = useLibrary();
   const searchBlurTargetRef = useRef<View>(null);
   const insets = useSafeAreaInsets();
+  const tabBarTop = useTabBarTop();
   const headerTop = Math.max(64, insets.top + 8);
   const headerBottom = headerTop + BOARD_FILTER_HEADER_HEIGHT;
   const openSpacePicker = () => {
@@ -112,8 +119,9 @@ export default function BoardScreen() {
     router.push({ pathname: '/', params: { switchSpace: '1' } });
   };
   const setFloatingTabOverlay = useFloatingTabOverlay();
-  const [searchRowHeight, setSearchRowHeight] = useState(56);
-  const searchBarBottom = 40 + insets.bottom;
+  const [searchRowHeight, setSearchRowHeight] = useState(SEARCH_BAR_HEIGHT);
+  // Search pill's bottom edge sits 10pt above the tab bar (row has a 12pt margin).
+  const searchBarBottom = tabBarTop - 2;
   const {
     isAddMenuOpen,
     captureInput,
@@ -519,14 +527,13 @@ export default function BoardScreen() {
             bottomOffset={searchBarBottom}
             onRowLayout={handleSearchRowLayout}
             trailingAction={
-              <Button
+              <GlassIconButton
                 testID="board-add-button"
                 accessibilityLabel={translate('Add new item')}
                 expanded={isAddMenuOpen}
-                variant="primary"
-                shadowColor={themeColors.gray13}
-                shadowOpacity={0.24}
-                icon={<Plus size={24} color={themeColors.gray2} strokeWidth={2} />}
+                tintColor={themeColors.gray13}
+                size={SEARCH_BAR_HEIGHT}
+                icon={<Plus size={28} color={themeColors.gray2} strokeWidth={2} />}
                 onPress={openAddMenu}
               />
             }
@@ -567,7 +574,7 @@ export default function BoardScreen() {
           <CardSelectionBar
             visible={isEditing}
             selectedCount={selectedCardIds.size}
-            bottomOffset={60 + insets.bottom}
+            bottomOffset={tabBarTop + 11}
             onDelete={handleDeleteSelected}
             onAddToFolder={() => setIsFolderPickerOpen(true)}
             removeFromFolderLabel={
@@ -587,7 +594,7 @@ export default function BoardScreen() {
             persistent={recoveryFailed}
             restoring={restoring}
             count={restoreBackup?.length ?? 0}
-            bottomOffset={130 + insets.bottom}
+            bottomOffset={tabBarTop + 81}
             onRestore={handleRestore}
             onDismiss={handleDismissToast}
           />
@@ -615,7 +622,7 @@ export default function BoardScreen() {
       searchRowHeight,
       handleSearchRowLayout,
       insets.top,
-      insets.bottom,
+      tabBarTop,
       activeFolderKind,
       locale,
       folderLabel,
@@ -876,3 +883,11 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
 });
+
+export default function BoardScreenTab() {
+  return (
+    <TabSlideTransition tab="board">
+      <BoardScreen />
+    </TabSlideTransition>
+  );
+}

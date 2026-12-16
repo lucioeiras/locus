@@ -1,6 +1,6 @@
 import { useAppTheme } from '@/lib/theme';
 import { colorWithAlpha } from '@/lib/theme/palette';
-import { BlurView } from 'expo-blur';
+import { CircleX as CircleXFill } from '@keyline-icons/react-native/fill/icons/circle-x';
 import { Calendar } from '@keyline-icons/react-native/icons/calendar';
 import { Folder } from '@keyline-icons/react-native/icons/folder';
 import { Hash } from '@keyline-icons/react-native/icons/hash';
@@ -18,9 +18,14 @@ import {
   View,
 } from 'react-native';
 
+import { GlassSurface, supportsLiquidGlass } from '@/components/effects/GlassSurface';
 import { translate, useLocalization } from '@/lib/i18n';
 
 export const SEARCH_BAR_VERTICAL_MARGIN = 12;
+/** Height of the search pill; the board's add button matches it. */
+export const SEARCH_BAR_HEIGHT = 48;
+/** On iOS, matches the native tab bar's side inset (21pt) so both line up. */
+export const SEARCH_BAR_HORIZONTAL_MARGIN = Platform.OS === 'ios' ? 21 : 14;
 
 type SearchFilter = {
   kind: 'tag' | 'folder' | 'date';
@@ -51,7 +56,7 @@ export function SearchBar({
   bottomOffset = 0,
   onRowLayout,
 }: SearchBarProps) {
-  const { colors: themeColors, isDark } = useAppTheme();
+  const { colors: themeColors } = useAppTheme();
   useLocalization();
   const inputRef = useRef<TextInput>(null);
 
@@ -76,34 +81,29 @@ export function SearchBar({
       }}
     >
       <View
-        className="mx-4 w-auto flex-row items-center gap-3"
-        style={{ marginVertical: SEARCH_BAR_VERTICAL_MARGIN }}
+        className="w-auto flex-row items-center gap-3"
+        style={{
+          marginVertical: SEARCH_BAR_VERTICAL_MARGIN,
+          marginHorizontal: SEARCH_BAR_HORIZONTAL_MARGIN,
+        }}
         onLayout={onRowLayout}
       >
         <View
           className="flex-1 rounded-full"
-          style={{
-            shadowColor: '#A1A1AA',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.1,
-            shadowRadius: 10,
-            elevation: 8,
-          }}
+          style={
+            supportsLiquidGlass()
+              ? undefined
+              : {
+                  shadowColor: '#A1A1AA',
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.1,
+                  shadowRadius: 10,
+                  elevation: 8,
+                }
+          }
         >
-          <View
-            className="h-full flex-row items-center overflow-hidden rounded-full border border-gray13/15 px-6 py-4 gap-4"
-            style={{ backgroundColor: colorWithAlpha(themeColors.gray2, '33') }}
-          >
-            <BlurView
-              intensity={48}
-              tint={isDark ? 'dark' : 'light'}
-              blurTarget={blurTarget}
-              blurMethod="dimezisBlurView"
-              pointerEvents="none"
-              style={StyleSheet.absoluteFill}
-            />
-
-            <Search size={18} color={themeColors.gray8} strokeWidth={2} />
+          <GlassSurface testID="search-bar-surface" blurTarget={blurTarget} style={styles.surface}>
+            <Search size={18} color={themeColors.gray10} strokeWidth={2} />
 
             <View className="flex-1 flex-row flex-nowrap items-center gap-2">
               {filters.map((filter) => {
@@ -148,7 +148,7 @@ export function SearchBar({
                 placeholder={translate(filters.length > 0 ? 'Search within...' : placeholder)}
                 accessibilityLabel={translate(placeholder)}
                 placeholderTextColor={themeColors.gray7}
-                className="min-w-0 flex-1 font-sans text-2xl text-gray13 leading-tight"
+                className="min-w-0 flex-1 font-sans text-xl text-gray13 leading-tight"
                 returnKeyType="search"
                 multiline={false}
                 scrollEnabled
@@ -161,17 +161,28 @@ export function SearchBar({
               <Pressable
                 onPress={handleClear}
                 hitSlop={10}
-                className="p-1.5 rounded-full bg-gray5 items-center justify-center active:opacity-70"
+                className="items-center justify-center active:opacity-70"
                 accessibilityLabel={translate('Clear search')}
                 accessibilityRole="button"
               >
-                <X size={12} color={themeColors.gray11} strokeWidth={2} />
+                <CircleXFill size={20} color={themeColors.gray7} />
               </Pressable>
             )}
-          </View>
+          </GlassSurface>
         </View>
         {trailingAction}
       </View>
     </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  surface: {
+    minHeight: SEARCH_BAR_HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 6,
+  },
+});

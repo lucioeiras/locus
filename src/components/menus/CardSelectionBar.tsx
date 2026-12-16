@@ -11,6 +11,7 @@ import { Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { LocalizedText } from '@/components/LocalizedText';
 import { translate, useLocalization } from '@/lib/i18n';
+import { GlassSurface } from '@/components/effects/GlassSurface';
 
 type CardSelectionBarProps = {
   visible: boolean;
@@ -59,6 +60,31 @@ export function CardSelectionBar({
       }}
     >
       <View className="items-center gap-3">
+        <GlassSurface
+          testID="card-selection-count"
+          opaque
+          style={{ paddingHorizontal: 16, paddingVertical: 8 }}
+        >
+          <Text className="font-sans-medium text-base text-gray13">
+            {hasSelection ? (
+              <>
+                <Text className="text-gray13 font-sans-bold">
+                  {selectedCount}
+                  {'  '}
+                </Text>
+                <Text className="text-gray9 font-sans-semibold">
+                  {' '}
+                  <LocalizedText>selected</LocalizedText>
+                </Text>
+              </>
+            ) : (
+              <Text className="text-gray9">
+                <LocalizedText>Select cards</LocalizedText>
+              </Text>
+            )}
+          </Text>
+        </GlassSurface>
+
         <View className="flex-row items-center gap-2">
           <Button
             accessibilityLabel={translate('Cancel selection')}
@@ -127,25 +153,6 @@ export function CardSelectionBar({
             onPress={onDelete}
           />
         </View>
-
-        <Text className="font-sans-medium text-base text-gray13">
-          {hasSelection ? (
-            <>
-              <Text className="text-gray13 font-sans-bold">
-                {selectedCount}
-                {'  '}
-              </Text>
-              <Text className="text-gray9 font-sans-semibold">
-                {' '}
-                <LocalizedText>selected</LocalizedText>
-              </Text>
-            </>
-          ) : (
-            <Text className="text-gray9">
-              <LocalizedText>Select cards</LocalizedText>
-            </Text>
-          )}
-        </Text>
       </View>
     </View>
   );

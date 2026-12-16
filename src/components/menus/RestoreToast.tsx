@@ -1,9 +1,9 @@
 import { useAppTheme } from '@/lib/theme';
-import { colorWithAlpha } from '@/lib/theme/palette';
 import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { GlassSurface } from '@/components/effects/GlassSurface';
 import { translate, useLocalization } from '@/lib/i18n';
 
 type RestoreToastProps = {
@@ -79,9 +79,19 @@ export function RestoreToast({
         paddingHorizontal: 16,
       }}
     >
-      <View
-        className="relative w-full flex-row flex-wrap items-center justify-center gap-3 overflow-hidden rounded-full border border-gray13/10 px-2 py-2 justify-between"
-        style={{ backgroundColor: colorWithAlpha(themeColors.gray3, 'e0') }}
+      <GlassSurface
+        opaque
+        style={{
+          position: 'relative',
+          width: '100%',
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          padding: 8,
+          overflow: 'hidden',
+        }}
       >
         <Text
           className="px-2 font-sans-medium text-base text-gray10 ml-2"
@@ -110,7 +120,7 @@ export function RestoreToast({
             style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }}
           />
         )}
-      </View>
+      </GlassSurface>
     </View>
   );
 }

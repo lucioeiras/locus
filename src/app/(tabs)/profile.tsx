@@ -13,8 +13,9 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurTargetView } from 'expo-blur';
 import { ScreenHeader, SCREEN_HEADER_HEIGHT } from '@/components/ScreenHeader';
+import { TabSlideTransition } from '@/components/effects/TabSlideTransition';
 
-export default function ProfileScreen() {
+function ProfileScreen() {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
   const { state, source, refresh } = useLibraryData();
@@ -113,5 +114,13 @@ export default function ProfileScreen() {
         }
       />
     </View>
+  );
+}
+
+export default function ProfileScreenTab() {
+  return (
+    <TabSlideTransition tab="profile">
+      <ProfileScreen />
+    </TabSlideTransition>
   );
 }

@@ -6,6 +6,10 @@ import { FloatingTabOverlayProvider } from '@/components/menus/FloatingTabOverla
 import type { LibraryState } from '@/hooks/useLibrary';
 import type { LibraryItem } from '@/lib/library/types';
 
+jest.mock('@/components/effects/TabSlideTransition', () => ({
+  TabSlideTransition: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 const mockPush = jest.fn();
 const mockDeleteItems = jest.fn();
 const mockRestoreItems = jest.fn();

@@ -3,12 +3,13 @@ import { router, useFocusEffect } from 'expo-router';
 import { Plus } from '@keyline-icons/react-native/icons/plus';
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import {
   clearOverlayIfCurrent,
   useFloatingTabOverlay,
+  useTabBarTop,
 } from '@/components/menus/FloatingTabOverlay';
 import { NewFolderModal } from '@/components/modals/NewFolderModal';
 import { FolderTile } from '@/components/organize/FolderTile';
@@ -16,8 +17,9 @@ import { useLibraryData, useLibrarySearchActions } from '@/hooks/useLibrary';
 import { getTagGroups } from '@/lib/library/organize';
 import { getLibraryFolders, getSourceId, saveLibraryFolders } from '@/lib/library/storage';
 import { translate, useLocalization } from '@/lib/i18n';
+import { TabSlideTransition } from '@/components/effects/TabSlideTransition';
 
-export default function OrganizeScreen() {
+function OrganizeScreen() {
   const { colors: themeColors } = useAppTheme();
   useLocalization();
   const { source, state, updateItems } = useLibraryData();
@@ -28,7 +30,7 @@ export default function OrganizeScreen() {
   } | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const setFloatingTabOverlay = useFloatingTabOverlay();
-  const insets = useSafeAreaInsets();
+  const tabBarTop = useTabBarTop();
   const items = useMemo(() => (state.status === 'ready' ? state.result.items : []), [state]);
   const tagGroups = useMemo(() => getTagGroups(items), [items]);
   const itemsByTag = useMemo(
@@ -47,7 +49,7 @@ export default function OrganizeScreen() {
             position: 'absolute',
             left: 0,
             right: 0,
-            bottom: 64 + insets.bottom,
+            bottom: tabBarTop + 15,
             alignItems: 'center',
           }}
         >
@@ -64,7 +66,7 @@ export default function OrganizeScreen() {
       setFloatingTabOverlay(overlay);
 
       return () => setFloatingTabOverlay((current) => clearOverlayIfCurrent(current, overlay));
-    }, [insets.bottom, saved?.source, setFloatingTabOverlay, sourceId, themeColors.gray13])
+    }, [tabBarTop, saved?.source, setFloatingTabOverlay, sourceId, themeColors.gray13])
   );
 
   useFocusEffect(
@@ -183,5 +185,13 @@ export default function OrganizeScreen() {
         onCreate={createFolder}
       />
     </SafeAreaView>
+  );
+}
+
+export default function OrganizeScreenTab() {
+  return (
+    <TabSlideTransition tab="folders">
+      <OrganizeScreen />
+    </TabSlideTransition>
   );
 }
