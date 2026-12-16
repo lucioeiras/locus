@@ -7,7 +7,7 @@ import {
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
   default: { View: 'View' },
-  Easing: { out: () => undefined, cubic: undefined },
+  Easing: { bezier: () => undefined },
   useAnimatedStyle: () => ({}),
   useReducedMotion: () => false,
   useSharedValue: (value: number) => ({ value, get: () => value, set: () => undefined }),

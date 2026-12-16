@@ -12,8 +12,8 @@ import Animated, {
 export const TAB_ORDER = ['board', 'folders', 'review', 'profile'] as const;
 export type TabName = (typeof TAB_ORDER)[number];
 
-export const TAB_SLIDE_DISTANCE = 40;
-export const TAB_SLIDE_DURATION = 220;
+export const TAB_SLIDE_DISTANCE = 24;
+export const TAB_SLIDE_DURATION = 380;
 
 let lastFocusedTab: TabName | null = null;
 
@@ -50,9 +50,10 @@ export function TabSlideTransition({ tab, children }: { tab: TabName; children: 
     useCallback(() => {
       const offset = takeTabSlideOffset(tab);
       if (offset === 0 || reduceMotion) return;
-      const config = { duration: TAB_SLIDE_DURATION, easing: Easing.out(Easing.cubic) };
+      // Long, soft ease-out: a short, quick slide reads as the screen shaking.
+      const config = { duration: TAB_SLIDE_DURATION, easing: Easing.bezier(0.22, 1, 0.36, 1) };
       translateX.set(offset);
-      opacity.set(0.4);
+      opacity.set(0);
       translateX.set(withTiming(0, config));
       opacity.set(withTiming(1, config));
     }, [tab, reduceMotion, translateX, opacity])
