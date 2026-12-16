@@ -56,7 +56,11 @@ import {
 } from '@/components/menus/FloatingTabOverlay';
 import { RestoreToast } from '@/components/menus/RestoreToast';
 import { GlassIconButton } from '@/components/GlassIconButton';
-import { SEARCH_BAR_VERTICAL_MARGIN, SearchBar } from '@/components/menus/SearchBar';
+import {
+  SEARCH_BAR_HEIGHT,
+  SEARCH_BAR_VERTICAL_MARGIN,
+  SearchBar,
+} from '@/components/menus/SearchBar';
 import { useLibrary } from '@/hooks/useLibrary';
 import { translate, useLocalization } from '@/lib/i18n';
 import { CARD_TYPE_LABELS, parseDayKey } from '@/lib/library/activity';
@@ -112,7 +116,7 @@ export default function BoardScreen() {
     router.push({ pathname: '/', params: { switchSpace: '1' } });
   };
   const setFloatingTabOverlay = useFloatingTabOverlay();
-  const [searchRowHeight, setSearchRowHeight] = useState(56);
+  const [searchRowHeight, setSearchRowHeight] = useState(SEARCH_BAR_HEIGHT);
   const searchBarBottom = 44 + insets.bottom;
   const {
     isAddMenuOpen,
@@ -524,7 +528,8 @@ export default function BoardScreen() {
                 accessibilityLabel={translate('Add new item')}
                 expanded={isAddMenuOpen}
                 tintColor={themeColors.gray13}
-                icon={<Plus size={24} color={themeColors.gray2} strokeWidth={2} />}
+                size={SEARCH_BAR_HEIGHT}
+                icon={<Plus size={22} color={themeColors.gray2} strokeWidth={2} />}
                 onPress={openAddMenu}
               />
             }

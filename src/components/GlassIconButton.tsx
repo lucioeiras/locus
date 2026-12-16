@@ -12,6 +12,8 @@ type GlassIconButtonProps = {
   disabled?: boolean;
   /** Tints the glass, e.g. the dark primary add button. */
   tintColor?: string;
+  /** Diameter of the round button. */
+  size?: number;
 };
 
 /** Round icon button on a Liquid Glass surface (blur fallback off iOS 26). */
@@ -23,6 +25,7 @@ export function GlassIconButton({
   expanded,
   disabled = false,
   tintColor,
+  size = 48,
 }: GlassIconButtonProps) {
   return (
     <View
@@ -40,7 +43,8 @@ export function GlassIconButton({
             disabled,
             ...(expanded === undefined ? {} : { expanded }),
           }}
-          className="items-center justify-center rounded-full p-4 active:opacity-70 disabled:opacity-50"
+          className="items-center justify-center rounded-full active:opacity-70 disabled:opacity-50"
+          style={{ width: size, height: size }}
         >
           {icon}
         </Pressable>

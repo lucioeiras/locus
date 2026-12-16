@@ -86,6 +86,7 @@ describe('GlassIconButton', () => {
     );
     const pressable = view.getByRole('button', { name: 'Add new item' });
     expect(pressable.props.accessibilityState).toMatchObject({ expanded: false, disabled: false });
+    expect(StyleSheet.flatten(pressable.props.style)).toMatchObject({ width: 48, height: 48 });
     await fireEvent.press(view.getByTestId('add'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });

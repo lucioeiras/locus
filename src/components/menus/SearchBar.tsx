@@ -21,6 +21,8 @@ import { GlassSurface, supportsLiquidGlass } from '@/components/effects/GlassSur
 import { translate, useLocalization } from '@/lib/i18n';
 
 export const SEARCH_BAR_VERTICAL_MARGIN = 12;
+/** Height of the search pill; the board's add button matches it. */
+export const SEARCH_BAR_HEIGHT = 48;
 
 type SearchFilter = {
   kind: 'tag' | 'folder' | 'date';
@@ -170,11 +172,11 @@ export function SearchBar({
 
 const styles = StyleSheet.create({
   surface: {
-    height: '100%',
+    minHeight: SEARCH_BAR_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
-    paddingHorizontal: 24,
-    paddingVertical: 16,
+    gap: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 6,
   },
 });
