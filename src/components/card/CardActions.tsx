@@ -12,13 +12,12 @@ import { SquareArrowOutUpRight } from '@keyline-icons/react-native/icons/square-
 import { SquarePen } from '@keyline-icons/react-native/icons/square-pen';
 import { Upload } from '@keyline-icons/react-native/icons/upload';
 
-import { BlurView } from 'expo-blur';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { translate, useLocalization } from '@/lib/i18n';
-import { colorWithAlpha } from '@/lib/theme/palette';
 
 import type { LibraryItem } from '@/lib/library/types';
+import { GlassSurface } from '@/components/effects/GlassSurface';
 
 /** Height of the actions pill; the detail screen centers it on the section boundary. */
 export const CARD_ACTIONS_PILL_HEIGHT = 56;
@@ -58,7 +57,7 @@ export function CardActions({
   isTranscribingAudio = false,
   showTranscribeAudio,
 }: CardActionsProps) {
-  const { colors: themeColors, isDark } = useAppTheme();
+  const { colors: themeColors } = useAppTheme();
   useLocalization();
   const isLink = ['link', 'article', 'youtube', 'tiktok', 'tweet', 'reddit'].includes(item.type);
   const isArticle = item.type === 'article';
@@ -187,28 +186,17 @@ export function CardActions({
   ];
 
   return (
-    <View
+    <GlassSurface
       testID="card-actions-pill"
-      className="flex-row items-center gap-2 self-center overflow-hidden rounded-full border border-gray4"
-      style={{ height: CARD_ACTIONS_PILL_HEIGHT, paddingHorizontal: 16 }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        alignSelf: 'center',
+        height: CARD_ACTIONS_PILL_HEIGHT,
+        paddingHorizontal: 16,
+      }}
     >
-      <BlurView
-        intensity={48}
-        tint={isDark ? 'dark' : 'light'}
-        pointerEvents="none"
-        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-      />
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          top: 0,
-          right: 0,
-          bottom: 0,
-          left: 0,
-          backgroundColor: colorWithAlpha(themeColors.gray2, '99'),
-        }}
-      />
       {actions.map((action) => (
         <Pressable
           key={action.accessibilityLabel}
@@ -221,6 +209,6 @@ export function CardActions({
           {action.icon}
         </Pressable>
       ))}
-    </View>
+    </GlassSurface>
   );
 }

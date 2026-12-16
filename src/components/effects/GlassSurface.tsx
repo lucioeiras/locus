@@ -3,7 +3,14 @@ import { colorWithAlpha } from '@/lib/theme/palette';
 import { BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import type { ReactNode, RefObject } from 'react';
-import { Platform, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import {
+  Platform,
+  type StyleProp,
+  StyleSheet,
+  View,
+  type ViewProps,
+  type ViewStyle,
+} from 'react-native';
 
 /**
  * True on iOS 26+, where the system Liquid Glass material is available.
@@ -18,7 +25,7 @@ export function supportsLiquidGlass() {
   }
 }
 
-type GlassSurfaceProps = {
+type GlassSurfaceProps = Omit<ViewProps, 'style' | 'children'> & {
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   /** Liquid Glass reacts to touches (scale/shine) — use on pressable surfaces. */
@@ -27,7 +34,6 @@ type GlassSurfaceProps = {
   tintColor?: string;
   /** Blur target for the Android/older-iOS fallback (see `BlurView.blurTarget`). */
   blurTarget?: RefObject<View | null>;
-  testID?: string;
 };
 
 /**
@@ -41,14 +47,14 @@ export function GlassSurface({
   interactive,
   tintColor,
   blurTarget,
-  testID,
+  ...viewProps
 }: GlassSurfaceProps) {
   const { colors: themeColors, isDark } = useAppTheme();
 
   if (supportsLiquidGlass()) {
     return (
       <GlassView
-        testID={testID}
+        {...viewProps}
         glassEffectStyle="regular"
         colorScheme={isDark ? 'dark' : 'light'}
         isInteractive={interactive}
@@ -62,7 +68,7 @@ export function GlassSurface({
 
   if (tintColor) {
     return (
-      <View testID={testID} style={[styles.pill, { backgroundColor: tintColor }, style]}>
+      <View {...viewProps} style={[styles.pill, { backgroundColor: tintColor }, style]}>
         {children}
       </View>
     );
@@ -70,7 +76,7 @@ export function GlassSurface({
 
   return (
     <View
-      testID={testID}
+      {...viewProps}
       style={[
         styles.pill,
         styles.fallback,

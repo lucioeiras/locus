@@ -1,9 +1,7 @@
-import { BlurView } from 'expo-blur';
 import type { RefObject } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { useAppTheme } from '@/lib/theme';
-import { colorWithAlpha } from '@/lib/theme/palette';
+import { GlassSurface, supportsLiquidGlass } from '@/components/effects/GlassSurface';
 
 export const DROPDOWN_ROW_CLASS =
   'min-h-12 flex-row items-center rounded-full px-4 py-3 active:bg-gray4';
@@ -15,34 +13,29 @@ export function DropdownPanel({
   blurTarget,
   ...props
 }: ViewProps & { blurTarget?: RefObject<View | null> }) {
-  const { colors, isDark } = useAppTheme();
-
+  // Positioning classes (e.g. `absolute right-4`) stay on a plain wrapper,
+  // since NativeWind classes don't reach the native glass view.
   return (
     <View
       {...props}
       accessibilityRole="menu"
-      className={`overflow-hidden rounded-[26px] border border-gray4 ${className}`}
-      style={[
-        styles.panel,
-        { backgroundColor: colorWithAlpha(colors.gray3, isDark ? 'B3' : 'A6') },
-        style,
-      ]}
+      className={className}
+      style={[supportsLiquidGlass() ? undefined : styles.panel, style]}
     >
-      <BlurView
-        intensity={88}
-        tint={isDark ? 'dark' : 'light'}
-        blurTarget={blurTarget}
-        blurMethod={blurTarget ? 'dimezisBlurView' : undefined}
-        pointerEvents="none"
-        style={StyleSheet.absoluteFill}
-      />
-      {children}
+      <GlassSurface blurTarget={blurTarget} style={styles.surface}>
+        {children}
+      </GlassSurface>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  surface: {
+    borderRadius: 26,
+    overflow: 'hidden',
+  },
   panel: {
+    borderRadius: 26,
     elevation: 10,
     shadowColor: '#000000',
     shadowOpacity: 0.12,
