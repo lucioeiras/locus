@@ -1,8 +1,8 @@
 /**
  * Renders the Keyline tab icons to PNGs for the native tab bar (NativeTabs
  * takes image sources, not React components). Output: assets/images/tabs/
- * `<name>.png`, `@2x`, `@3x` for the stroke (default) and `-fill` (selected)
- * drawings, black on transparent so iOS can tint them as template images.
+ * `<name>.png`, `@2x`, `@3x` for the stroke (idle) drawing and `-fill` /
+ * `-fill-dark` (selected, light/dark theme) drawings.
  *
  * Run with: bun scripts/generate-tab-icons.mjs
  */
@@ -51,23 +51,32 @@ async function load(path, name) {
 
 mkdirSync(OUT_DIR, { recursive: true });
 
+/**
+ * iOS 26's Liquid Glass tab bar ignores the idle tint of template images, so the
+ * icons are pre-colored and drawn as `original`: idle is the theme's gray7
+ * (zinc-500 in both themes), selected is gray13 (zinc-950 light, white dark).
+ */
+const VARIANTS = [
+  { suffix: '', path: 'icons', color: '#71717a', strokeWidth: 1.5 },
+  { suffix: '-fill', path: 'fill/icons', color: '#09090b' },
+  { suffix: '-fill-dark', path: 'fill/icons', color: '#ffffff' },
+];
+
 for (const name of ICONS) {
-  for (const [variant, path] of [
-    ['', 'icons'],
-    ['-fill', 'fill/icons'],
-  ]) {
+  for (const { suffix, path, color, strokeWidth } of VARIANTS) {
     const Icon = await load(path, name);
-    const svg = renderToStaticMarkup(createElement(Icon, { size: 24, color: '#000000' }))
+    const props = strokeWidth ? { size: 24, color, strokeWidth } : { size: 24, color };
+    const svg = renderToStaticMarkup(createElement(Icon, props))
       .replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
-      .replaceAll('currentColor', '#000000');
+      .replaceAll('currentColor', color);
     for (const scale of [1, 2, 3]) {
       const png = new Resvg(svg, { fitTo: { mode: 'width', value: POINT_SIZE * scale } })
         .render()
         .asPng();
-      const suffix = scale === 1 ? '' : `@${scale}x`;
-      writeFileSync(join(OUT_DIR, `${name}${variant}${suffix}.png`), png);
+      const scaleSuffix = scale === 1 ? '' : `@${scale}x`;
+      writeFileSync(join(OUT_DIR, `${name}${suffix}${scaleSuffix}.png`), png);
     }
   }
 }
 
-console.log(`Wrote ${ICONS.length * 2 * 3} tab icons to ${OUT_DIR}`);
+console.log(`Wrote ${ICONS.length * VARIANTS.length * 3} tab icons to ${OUT_DIR}`);

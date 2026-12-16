@@ -58,7 +58,7 @@ it('shows icon-only tabs with stroke and fill Keyline images', async () => {
   const icons = view.getAllByTestId('trigger-icon');
   expect(icons).toHaveLength(4);
   for (const icon of icons) {
-    expect(icon.props.renderingMode).toBe('template');
+    expect(icon.props.renderingMode).toBe('original');
     expect(icon.props.src.default).toBeDefined();
     expect(icon.props.src.selected).toBeDefined();
     expect(icon.props.src.selected).not.toBe(icon.props.src.default);
