@@ -53,6 +53,7 @@ import { CardSelectionBar } from '@/components/menus/CardSelectionBar';
 import {
   clearOverlayIfCurrent,
   useFloatingTabOverlay,
+  useTabBarTop,
 } from '@/components/menus/FloatingTabOverlay';
 import { RestoreToast } from '@/components/menus/RestoreToast';
 import { GlassIconButton } from '@/components/GlassIconButton';
@@ -109,6 +110,7 @@ export default function BoardScreen() {
   } = useLibrary();
   const searchBlurTargetRef = useRef<View>(null);
   const insets = useSafeAreaInsets();
+  const tabBarTop = useTabBarTop();
   const headerTop = Math.max(64, insets.top + 8);
   const headerBottom = headerTop + BOARD_FILTER_HEADER_HEIGHT;
   const openSpacePicker = () => {
@@ -117,7 +119,8 @@ export default function BoardScreen() {
   };
   const setFloatingTabOverlay = useFloatingTabOverlay();
   const [searchRowHeight, setSearchRowHeight] = useState(SEARCH_BAR_HEIGHT);
-  const searchBarBottom = 48 + insets.bottom;
+  // Search pill's bottom edge sits 10pt above the tab bar (row has a 12pt margin).
+  const searchBarBottom = tabBarTop - 2;
   const {
     isAddMenuOpen,
     captureInput,
@@ -570,7 +573,7 @@ export default function BoardScreen() {
           <CardSelectionBar
             visible={isEditing}
             selectedCount={selectedCardIds.size}
-            bottomOffset={60 + insets.bottom}
+            bottomOffset={tabBarTop + 11}
             onDelete={handleDeleteSelected}
             onAddToFolder={() => setIsFolderPickerOpen(true)}
             removeFromFolderLabel={
@@ -590,7 +593,7 @@ export default function BoardScreen() {
             persistent={recoveryFailed}
             restoring={restoring}
             count={restoreBackup?.length ?? 0}
-            bottomOffset={130 + insets.bottom}
+            bottomOffset={tabBarTop + 81}
             onRestore={handleRestore}
             onDismiss={handleDismissToast}
           />
@@ -618,7 +621,7 @@ export default function BoardScreen() {
       searchRowHeight,
       handleSearchRowLayout,
       insets.top,
-      insets.bottom,
+      tabBarTop,
       activeFolderKind,
       locale,
       folderLabel,

@@ -102,6 +102,7 @@ jest.mock('react-native-sortables', () => {
 });
 jest.mock('@/components/menus/FloatingTabOverlay', () => ({
   useFloatingTabOverlay: () => mockOverlay,
+  useTabBarTop: () => 83,
 }));
 jest.mock('@shopify/flash-list', () => ({
   FlashList: (() => {
