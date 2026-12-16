@@ -17,7 +17,7 @@ import { FloatingTabOverlayProvider } from '@/components/menus/FloatingTabOverla
 import { translate, useLocalization } from '@/lib/i18n';
 
 const iconSize = 26;
-const TAB_PILL_WIDTH = 76;
+const TAB_PILL_WIDTH = 64;
 const TAB_PILL_HEIGHT = 44;
 /** Tab bar height above the bottom safe-area inset. */
 const TAB_BAR_HEIGHT = 56;
@@ -37,7 +37,7 @@ function tabIcon(Stroke: TabIconComponent, Fill: TabIconComponent) {
         className={`items-center justify-center rounded-full ${focused ? 'bg-gray3' : ''}`}
         style={{ width: TAB_PILL_WIDTH, height: TAB_PILL_HEIGHT }}
       >
-        <Icon size={iconSize} color={color as string} strokeWidth={focused ? 2 : 1.5} />
+        <Icon size={iconSize} color={color as string} strokeWidth={2} />
       </View>
     );
   };
@@ -70,7 +70,7 @@ export default function TabLayout() {
             height: TAB_BAR_HEIGHT + insets.bottom,
             paddingTop: 6,
             paddingBottom: insets.bottom,
-            paddingHorizontal: 16,
+            paddingHorizontal: 40,
           },
           tabBarItemStyle: {
             justifyContent: 'center',

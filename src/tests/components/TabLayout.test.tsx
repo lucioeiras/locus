@@ -101,7 +101,7 @@ it.each([false, true])('renders Keyline tab icons with focused=%s', async (focus
     expect(view.queryByTestId(focused ? name : `${name}Fill`)).toBeNull();
     expect(icon.props.size).toBe(26);
     expect(icon.props.color).toBe(mockColor);
-    expect(icon.props.strokeWidth).toBe(focused ? 2 : 1.5);
+    expect(icon.props.strokeWidth).toBe(2);
   }
 });
 
