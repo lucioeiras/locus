@@ -87,6 +87,9 @@ export function Button({
         flexGrow: 0,
         flexShrink: 0,
         flexBasis: 'auto',
+        // Dim the whole button (glass included) when disabled; 0.5 keeps the glass
+        // effect above UIKit's low-opacity cutoff.
+        opacity: disabled ? 0.5 : 1,
         // Liquid Glass draws its own depth; keep the custom shadow for the fallback.
         shadowColor: shadowColor ?? themeColors.gray13,
         shadowOffset: { width: 0, height: 4 },
@@ -100,7 +103,7 @@ export function Button({
           testID={testID}
           onPress={onPress}
           disabled={disabled}
-          className={`flex-row items-center justify-center rounded-full active:opacity-80 disabled:opacity-50 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : isMedium ? 'gap-2' : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : isMedium ? 'px-4 py-4' : 'px-6 py-4') : isSmall ? 'p-3' : isMedium ? 'p-3.5' : 'p-4'}`}
+          className={`flex-row items-center justify-center rounded-full active:opacity-80 ${isSmall ? (compact ? 'gap-1.5' : 'gap-2') : isMedium ? 'gap-2' : 'gap-3'} ${text ? (isSmall ? (compact ? 'px-3 py-2' : 'px-4 py-3') : isMedium ? 'px-4 py-4' : 'px-6 py-4') : isSmall ? 'p-3' : isMedium ? 'p-3.5' : 'p-4'}`}
           accessibilityRole={accessibilityRole}
           accessibilityLabel={accessibilityLabel}
           accessibilityState={{

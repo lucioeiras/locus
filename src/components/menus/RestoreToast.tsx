@@ -80,6 +80,7 @@ export function RestoreToast({
       }}
     >
       <GlassSurface
+        opaque
         style={{
           position: 'relative',
           width: '100%',

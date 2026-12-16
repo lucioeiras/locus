@@ -22,7 +22,7 @@ export function DropdownPanel({
       className={className}
       style={[supportsLiquidGlass() ? undefined : styles.panel, style]}
     >
-      <GlassSurface blurTarget={blurTarget} style={styles.surface}>
+      <GlassSurface blurTarget={blurTarget} opaque style={styles.surface}>
         {children}
       </GlassSurface>
     </View>
@@ -31,6 +31,7 @@ export function DropdownPanel({
 
 const styles = StyleSheet.create({
   surface: {
+    flexShrink: 1,
     borderRadius: 26,
     overflow: 'hidden',
   },

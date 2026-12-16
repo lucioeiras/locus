@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, type ViewStyle } from 'react-native';
 
 import { GlassIconButton } from '@/components/GlassIconButton';
 import { GlassSurface, supportsLiquidGlass } from '@/components/effects/GlassSurface';
@@ -63,6 +63,15 @@ describe('GlassSurface', () => {
       backgroundColor: '#111111',
     });
     expect(fallback.queryByTestId('blur')).toBeNull();
+  });
+
+  it('uses a more opaque fallback backing for text panels', async () => {
+    mockLiquidGlass = false;
+    const plain = await render(<GlassSurface testID="plain" />);
+    const opaque = await render(<GlassSurface testID="opaque" opaque />);
+    const bg = (node: { props: Record<string, unknown> }) =>
+      StyleSheet.flatten(node.props.style as ViewStyle).backgroundColor;
+    expect(bg(opaque.getByTestId('opaque'))).not.toBe(bg(plain.getByTestId('plain')));
   });
 
   it('falls back when the native module is missing', () => {

@@ -477,7 +477,7 @@ export function ArticleReaderModal({
               />
             )}
             {highlightFailed && !selection.feedback && (
-              <GlassSurface style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
+              <GlassSurface opaque style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
                 <Text accessibilityRole="alert" className="shrink font-sans text-gray13">
                   {translate('Could not save highlight. Please try again.')}
                 </Text>
@@ -485,6 +485,7 @@ export function ArticleReaderModal({
             )}
             {selection.feedback && (
               <GlassSurface
+                opaque
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
@@ -582,6 +583,7 @@ export function ArticleReaderModal({
         {settingsOpen && (
           <GlassSurface
             accessibilityLabel={translate('Reading appearance')}
+            opaque
             style={{
               position: 'absolute',
               right: 20,

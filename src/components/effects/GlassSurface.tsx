@@ -34,6 +34,11 @@ type GlassSurfaceProps = Omit<ViewProps, 'style' | 'children'> & {
   tintColor?: string;
   /** Blur target for the Android/older-iOS fallback (see `BlurView.blurTarget`). */
   blurTarget?: RefObject<View | null>;
+  /**
+   * Fallback only: a more opaque backing for panels and toasts with text, which
+   * would be hard to read on the light blur (Android has no blur without a target).
+   */
+  opaque?: boolean;
 };
 
 /**
@@ -47,6 +52,7 @@ export function GlassSurface({
   interactive,
   tintColor,
   blurTarget,
+  opaque = false,
   ...viewProps
 }: GlassSurfaceProps) {
   const { colors: themeColors, isDark } = useAppTheme();
@@ -81,7 +87,9 @@ export function GlassSurface({
         styles.pill,
         styles.fallback,
         {
-          backgroundColor: colorWithAlpha(themeColors.gray2, '33'),
+          backgroundColor: opaque
+            ? colorWithAlpha(themeColors.gray3, 'E6')
+            : colorWithAlpha(themeColors.gray2, '33'),
           borderColor: colorWithAlpha(themeColors.gray13, '26'),
         },
         style,

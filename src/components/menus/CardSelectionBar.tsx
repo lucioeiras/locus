@@ -131,6 +131,7 @@ export function CardSelectionBar({
 
         <GlassSurface
           testID="card-selection-count"
+          opaque
           style={{ paddingHorizontal: 16, paddingVertical: 8 }}
         >
           <Text className="font-sans-medium text-base text-gray13">
