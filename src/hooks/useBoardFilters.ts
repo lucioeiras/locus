@@ -5,6 +5,8 @@ import { filterArchivedItems, isArchived } from '@/lib/library/archive';
 import type { LibraryItemType } from '@/lib/library/types';
 import type { LibraryContextValue } from './useLibrary';
 import type { useBoardCapture } from './useBoardCapture';
+import { useSettledValue } from './useSettledValue';
+import { APPROXIMATE_SEARCH_DELAY_MS } from '@/lib/library/fuzzySearch';
 
 type Route = Partial<
   Pick<ReturnType<typeof useBoardCapture>, 'folderKind' | 'folderKey' | 'addedOn' | 'activityToken'>
@@ -56,6 +58,9 @@ export function useBoardFilters({
   }, []);
   const handleSearchChange = useCallback((text: string) => setSearchQuery(text), [setSearchQuery]);
   const isSearching = searchQuery.trim().length > 0;
+  // Exact matches show on every keystroke; typo matches once typing pauses.
+  const settledQuery = useSettledValue(searchQuery, APPROXIMATE_SEARCH_DELAY_MS);
+  const approximate = settledQuery === searchQuery;
   const folderId = `${sourceKey}:${activeFolderKind ? `${activeFolderKind}:${activeFolderKey}` : ''}:${activityToken ?? ''}`;
   const activeType = searchType ?? (selectedType?.folderId === folderId ? selectedType.type : null);
   const hasActiveFilter =
@@ -79,10 +84,13 @@ export function useBoardFilters({
     if (!hasActiveFilter) return filterArchivedItems(state.result.items, showArchived);
     const matches =
       activeType || (isSearching && !searchType)
-        ? searchItems({
-            ...(activeType ? { type: activeType } : {}),
-            ...(isSearching && !searchType ? { searchQuery } : {}),
-          })
+        ? searchItems(
+            {
+              ...(activeType ? { type: activeType } : {}),
+              ...(isSearching && !searchType ? { searchQuery } : {}),
+            },
+            { approximate }
+          )
         : state.result.items;
     return matches.filter(
       (item) =>
@@ -101,6 +109,7 @@ export function useBoardFilters({
     searchType,
     searchTag,
     searchItems,
+    approximate,
     activeFolderKind,
     activeFolderKey,
     showArchived,

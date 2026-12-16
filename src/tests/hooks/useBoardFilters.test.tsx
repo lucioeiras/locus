@@ -83,3 +83,25 @@ it('ignores invalid date filters and resets local selection on source changes', 
   expect(view.result.current.activeType).toBeNull();
   expect(view.result.current.showArchived).toBe(false);
 });
+
+it('asks for typo matches only once typing pauses', async () => {
+  jest.useFakeTimers();
+  try {
+    const searchItems = jest.fn(
+      (_filter: { searchQuery?: string }, options?: { approximate?: boolean }) =>
+        options?.approximate === false ? [] : [cards[1]]
+    );
+    const view = await renderHook(
+      (searchQuery: string) => useBoardFilters({ ...base, searchItems, searchQuery }),
+      { initialProps: '' }
+    );
+    await view.rerender('Nte');
+    expect(searchItems).toHaveBeenLastCalledWith({ searchQuery: 'Nte' }, { approximate: false });
+    expect(view.result.current.displayedItems).toEqual([]);
+    await act(async () => jest.advanceTimersByTime(150));
+    expect(searchItems).toHaveBeenLastCalledWith({ searchQuery: 'Nte' }, { approximate: true });
+    expect(view.result.current.displayedItems.map((card) => card.id)).toEqual(['two']);
+  } finally {
+    jest.useRealTimers();
+  }
+});

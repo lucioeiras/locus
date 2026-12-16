@@ -1,3 +1,5 @@
+import { useSettledValue } from '@/hooks/useSettledValue';
+import { APPROXIMATE_SEARCH_DELAY_MS } from '@/lib/library/fuzzySearch';
 import { ThemedModal as Modal } from '@/components/ThemedModal';
 import { useAppTheme } from '@/lib/theme';
 import { FlashList } from '@shopify/flash-list';
@@ -23,7 +25,7 @@ type Props = {
   itemId: string;
   items: LibraryItem[];
   selectedIds: string[];
-  searchItems: (query: string) => LibraryItem[];
+  searchItems: (query: string, options?: { approximate?: boolean }) => LibraryItem[];
   onSave: (ids: string[]) => Promise<void>;
   onClose: () => void;
 };
@@ -45,9 +47,14 @@ export function RelatedCardsPicker({
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  // Exact matches on every keystroke; typo matches once typing pauses.
+  const approximate = useSettledValue(query, APPROXIMATE_SEARCH_DELAY_MS) === query;
   const searchIds = useMemo(
-    () => (query.trim() ? new Set(searchItems(query.trim()).map((item) => item.id)) : null),
-    [query, searchItems]
+    () =>
+      query.trim()
+        ? new Set(searchItems(query.trim(), { approximate }).map((item) => item.id))
+        : null,
+    [query, searchItems, approximate]
   );
   const availableIds = new Set(items.filter((item) => item.id !== itemId).map((item) => item.id));
   const selectedIdsToSave = [...selected].filter((id) => availableIds.has(id));

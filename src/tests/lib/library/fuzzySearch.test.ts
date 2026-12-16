@@ -2,6 +2,7 @@ import {
   allowedTypos,
   editDistance,
   fuzzySearchItems,
+  letterMask,
   matchWord,
   normalizeSearchText,
   tokenizeSearchText,
@@ -41,6 +42,20 @@ describe('normalizeSearchText / tokenizeSearchText', () => {
 
   it('returns no words for blank input', () => {
     expect(tokenizeSearchText('  ,. ')).toEqual([]);
+  });
+});
+
+describe('letterMask', () => {
+  it('sets one bit per distinct letter', () => {
+    expect(letterMask('abc')).toBe(0b111);
+    expect(letterMask('aaa')).toBe(letterMask('a'));
+    expect(letterMask('ba')).toBe(letterMask('ab'));
+  });
+
+  it('never rules out a word that is within the typo limit', () => {
+    const items = [note('x', 'arquitetura'), note('y', 'livros')];
+    expect(fuzzySearchItems(items, 'arqitetrua').map((m) => m.item.id)).toEqual(['x']);
+    expect(fuzzySearchItems(items, 'lirvo').map((m) => m.item.id)).toEqual(['y']);
   });
 });
 

@@ -12,10 +12,17 @@ import type { LibraryItem } from './types';
  * query word matched one of its words.
  */
 
+/** Pause in typing before typo-tolerant matches join the exact ones. */
+export const APPROXIMATE_SEARCH_DELAY_MS = 150;
+
 type FuzzyIndex = {
   items: LibraryItem[];
-  /** Normalized word -> indexes (into `items`) of the cards that contain it. */
-  vocabulary: Map<string, number[]>;
+  /** Distinct normalized words of the library. */
+  words: string[];
+  /** Letter signature of each word (see `letterMask`), aligned with `words`. */
+  masks: Uint32Array;
+  /** Indexes (into `items`) of the cards containing each word, aligned with `words`. */
+  cards: number[][];
   /** Query word -> best typos per card, reused while the user keeps typing. */
   wordMatches: Map<string, Map<number, number>>;
 };
@@ -46,6 +53,34 @@ export function tokenizeSearchText(value: string): string[] {
   return normalizeSearchText(value)
     .split(WORD_SEPARATORS)
     .filter((word) => word.length > 0);
+}
+
+/**
+ * One bit per letter/digit present in the word. A word within `n` edits of
+ * the query can lack at most `n` of the query's distinct letters, so comparing
+ * masks rules out most of the vocabulary before the edit distance runs.
+ */
+export function letterMask(word: string): number {
+  let mask = 0;
+  for (let i = 0; i < word.length; i += 1) {
+    const code = word.charCodeAt(i);
+    let bit: number;
+    if (code >= 97 && code <= 122) bit = code - 97;
+    else if (code >= 48 && code <= 57) bit = 26 + ((code - 48) % 5);
+    else bit = 31;
+    mask |= 1 << bit;
+  }
+  return mask >>> 0;
+}
+
+function countBits(value: number): number {
+  let count = 0;
+  let rest = value >>> 0;
+  while (rest) {
+    rest &= rest - 1;
+    count += 1;
+  }
+  return count;
 }
 
 /** Typos tolerated for a query word: none for short words, then 1, then 2. */
@@ -119,23 +154,34 @@ export function matchWord(queryWord: string, word: string): number | null {
 }
 
 function buildIndex(items: LibraryItem[]): FuzzyIndex {
-  const vocabulary = new Map<string, number[]>();
+  const cardsByWord = new Map<string, number[]>();
   items.forEach((item, index) => {
     const { title, text, note, url, tags } = getItemSearchFields(item);
-    const words = new Set<string>();
+    const seen = new Set<string>();
     for (const field of [title, text, note, url, ...tags]) {
       if (!field) continue;
       for (const word of tokenizeSearchText(field)) {
-        if (word.length >= MIN_WORD_LENGTH) words.add(word);
+        if (word.length >= MIN_WORD_LENGTH) seen.add(word);
       }
     }
-    for (const word of words) {
-      const cards = vocabulary.get(word);
+    for (const word of seen) {
+      const cards = cardsByWord.get(word);
       if (cards) cards.push(index);
-      else vocabulary.set(word, [index]);
+      else cardsByWord.set(word, [index]);
     }
   });
-  return { items, vocabulary, wordMatches: new Map() };
+  const words = [...cardsByWord.keys()];
+  const masks = new Uint32Array(words.length);
+  words.forEach((word, i) => {
+    masks[i] = letterMask(word);
+  });
+  return {
+    items,
+    words,
+    masks,
+    cards: words.map((word) => cardsByWord.get(word) ?? []),
+    wordMatches: new Map(),
+  };
 }
 
 const indexCache = new WeakMap<LibraryItem[], FuzzyIndex>();
@@ -156,10 +202,20 @@ function matchVocabulary(index: FuzzyIndex, queryWord: string): Map<number, numb
   const cached = index.wordMatches.get(queryWord);
   if (cached) return cached;
   const best = new Map<number, number>();
-  for (const [word, cards] of index.vocabulary) {
-    const typos = matchWord(queryWord, word);
+  const max = allowedTypos(queryWord.length);
+  const queryMask = letterMask(queryWord);
+  const { words, masks, cards } = index;
+  for (let i = 0; i < words.length; i += 1) {
+    const word = words[i];
+    let typos: number | null;
+    if (word.includes(queryWord)) typos = 0;
+    // Cheap rejections before the edit distance: too short, or too many
+    // of the query's letters missing from the word.
+    else if (max === 0 || word.length < queryWord.length - max) continue;
+    else if (countBits(queryMask & ~masks[i]) > max) continue;
+    else typos = matchWord(queryWord, word);
     if (typos === null) continue;
-    for (const card of cards) {
+    for (const card of cards[i]) {
       const current = best.get(card);
       if (current === undefined || typos < current) best.set(card, typos);
     }

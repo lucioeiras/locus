@@ -200,7 +200,14 @@ export type LibraryContextValue = {
   setItemsPinned: (itemIds: string[], pinned: boolean) => Promise<boolean>;
   setRelatedItems: (itemId: string, relatedIds: string[]) => Promise<void>;
   getTags: () => { tag: string; count: number }[];
-  searchItems: (filter: ItemIndexFilter) => import('@/lib/library/types').LibraryItem[];
+  /**
+   * Cards matching the filter: exact index matches first, then (unless
+   * `approximate` is false) cards that only match with typos or without accents.
+   */
+  searchItems: (
+    filter: ItemIndexFilter,
+    options?: { approximate?: boolean }
+  ) => import('@/lib/library/types').LibraryItem[];
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   searchTag: string | null;
@@ -808,13 +815,13 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     [itemsById, loaded]
   );
   const searchItems = useCallback(
-    (filter: ItemIndexFilter) => {
+    (filter: ItemIndexFilter, options?: { approximate?: boolean }) => {
       const targetSource = source ?? { kind: 'local' as const, name: 'App Library' };
       const exact = searchCachedItemIds(getSourceId(targetSource), filter).flatMap((id) => {
         const item = itemsById.get(id);
         return item ? [item] : [];
       });
-      if (!filter.searchQuery?.trim()) return exact;
+      if (!filter.searchQuery?.trim() || options?.approximate === false) return exact;
       // Exact matches first, then cards that only match with typos or without accents.
       const exactIds = new Set(exact.map((item) => item.id));
       const approximate = fuzzySearchItems(loadedItems, filter.searchQuery)
