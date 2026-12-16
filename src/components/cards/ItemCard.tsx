@@ -268,9 +268,9 @@ export const ItemCard = memo(function ItemCard({
               ...(fixedHeight ? { height: fixedHeight } : {}),
               ...(isSelected
                 ? {
-                    shadowColor: '#3b82f6',
+                    shadowColor: '#000000',
                     shadowOffset: { width: 0, height: 6 },
-                    shadowOpacity: 0.4,
+                    shadowOpacity: 0.18,
                     shadowRadius: 8,
                     elevation: 8,
                   }
@@ -308,7 +308,7 @@ export const ItemCard = memo(function ItemCard({
         <View
           testID="item-card-selection-outline"
           pointerEvents="none"
-          className="absolute inset-0 rounded-xl border-[3px] border-blue-500 z-10"
+          className="absolute inset-0 rounded-xl border-[3px] border-gray13 z-10"
         />
       )}
 
@@ -316,12 +316,10 @@ export const ItemCard = memo(function ItemCard({
         <View className="absolute top-5 right-5 z-20">
           <View
             className={`w-6 h-6 rounded-full items-center justify-center ${
-              isSelected
-                ? 'bg-blue-500 border-2 border-blue-500'
-                : 'bg-gray3 border-2 border-gray13'
+              isSelected ? 'bg-gray13 border-2 border-gray13' : 'bg-gray3 border-2 border-gray13'
             }`}
           >
-            {isSelected && <Check size={12} color="#FFFFFF" strokeWidth={2} />}
+            {isSelected && <Check size={12} color={themeColors.gray2} strokeWidth={2.5} />}
           </View>
         </View>
       )}

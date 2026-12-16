@@ -300,6 +300,9 @@ describe('ItemCard', () => {
     const { getByTestId } = await render(<ItemCard item={item} isEditing isSelected />);
 
     expect(getByTestId('item-card-selection-outline').props.className).toContain('rounded-xl');
+    // Selection follows the black-and-white UI, not the old blue accent.
+    expect(getByTestId('item-card-selection-outline').props.className).toContain('border-gray13');
+    expect(getByTestId('item-card-selection-outline').props.className).not.toContain('blue');
   });
 
   it('makes multi-image tweets interactive inside the tweet card', async () => {
