@@ -62,9 +62,7 @@ describe('Folders screen', () => {
     await renderScreen();
 
     expect(await screen.findByText('No folders yet')).toBeTruthy();
-    expect(
-      screen.getByText('Group cards by tag. Each folder shows every card tagged with its name.')
-    ).toBeTruthy();
+    expect(screen.getByText('Create a folder to keep related cards together.')).toBeTruthy();
   });
 
   it('shows folders instead of the empty state when folders exist', async () => {

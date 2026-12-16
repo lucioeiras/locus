@@ -31,8 +31,8 @@ export function FoldersEmptyState() {
       <Text className="text-center font-sans-semibold text-lg text-gray13">
         {translate('No folders yet')}
       </Text>
-      <Text className="mt-2 text-center font-sans text-base text-gray9">
-        {translate('Group cards by tag. Each folder shows every card tagged with its name.')}
+      <Text className="mt-2 max-w-[260px] text-center font-sans text-base text-gray9">
+        {translate('Create a folder to keep related cards together.')}
       </Text>
     </View>
   );
