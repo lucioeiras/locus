@@ -12,21 +12,44 @@ import { Folder } from '@keyline-icons/react-native/icons/folder';
 import { GridSquares } from '@keyline-icons/react-native/icons/grid-squares';
 import { RotateCcw } from '@keyline-icons/react-native/icons/rotate-ccw';
 
+import { GlassSurface } from '@/components/effects/GlassSurface';
 import { ProgressiveBlur } from '@/components/effects/ProgressiveBlur';
 import { FloatingTabOverlayProvider } from '@/components/menus/FloatingTabOverlay';
 import { translate, useLocalization } from '@/lib/i18n';
 
 const iconSize = 26;
-const TAB_PILL_WIDTH = 64;
+const TAB_PILL_WIDTH = 72;
 const TAB_PILL_HEIGHT = 44;
-/** Tab bar height above the bottom safe-area inset. */
-const TAB_BAR_HEIGHT = 56;
+/** Gap between the glass capsule's edge and the active pill. */
+const CAPSULE_INSET = 6;
+const CAPSULE_HEIGHT = TAB_PILL_HEIGHT + CAPSULE_INSET * 2;
+const CAPSULE_SIDE_MARGIN = 32;
+const TAB_BAR_TOP_PADDING = 8;
+
+/** Liquid Glass capsule that holds the tabs, over the bottom fade. */
+function TabBarBackground() {
+  return (
+    <>
+      <ProgressiveBlur height={160} darkLayerOpacity={0.9} />
+      <GlassSurface
+        testID="tab-bar-capsule"
+        style={{
+          position: 'absolute',
+          top: TAB_BAR_TOP_PADDING,
+          left: CAPSULE_SIDE_MARGIN,
+          right: CAPSULE_SIDE_MARGIN,
+          height: CAPSULE_HEIGHT,
+        }}
+      />
+    </>
+  );
+}
 
 type TabIconComponent = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
 /**
- * Icon-only tabs: the selected tab shows Keyline's fill drawing on a rounded
- * pill; the rest use the stroke drawing with no background.
+ * Icon-only tabs inside a glass capsule: the selected tab shows Keyline's fill
+ * drawing on a rounded pill; the rest use the stroke drawing with no background.
  */
 function tabIcon(Stroke: TabIconComponent, Fill: TabIconComponent) {
   return function TabBarIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
@@ -60,17 +83,17 @@ export default function TabLayout() {
           headerShown: false,
           tabBarActiveTintColor: themeColors.gray13,
           tabBarInactiveTintColor: themeColors.gray7,
-          tabBarBackground: () => <ProgressiveBlur height={160} darkLayerOpacity={0.9} />,
+          tabBarBackground: TabBarBackground,
           tabBarShowLabel: false,
           tabBarStyle: {
             position: 'absolute',
             backgroundColor: 'transparent',
             borderTopWidth: 0,
             elevation: 0,
-            height: TAB_BAR_HEIGHT + insets.bottom,
-            paddingTop: 6,
+            height: TAB_BAR_TOP_PADDING + CAPSULE_HEIGHT + insets.bottom,
+            paddingTop: TAB_BAR_TOP_PADDING,
             paddingBottom: insets.bottom,
-            paddingHorizontal: 40,
+            paddingHorizontal: CAPSULE_SIDE_MARGIN + CAPSULE_INSET,
           },
           tabBarItemStyle: {
             justifyContent: 'center',

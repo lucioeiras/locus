@@ -109,7 +109,7 @@ it('shows icon-only tabs with a rounded pill behind the selected tab', async () 
   mockFocused = true;
   const focusedView = await render(<TabLayout />);
   expect(mockScreenOptions?.tabBarShowLabel).toBe(false);
-  expect(mockScreenOptions?.tabBarStyle).toMatchObject({ height: 56 + 34, paddingBottom: 34 });
+  expect(mockScreenOptions?.tabBarStyle).toMatchObject({ height: 8 + 56 + 34, paddingBottom: 34 });
   const pills = focusedView.getAllByTestId('tab-pill-active');
   expect(pills).toHaveLength(4);
   expect(pills[0].props.className).toContain('bg-gray3');
@@ -118,4 +118,11 @@ it('shows icon-only tabs with a rounded pill behind the selected tab', async () 
   mockFocused = false;
   const unfocusedView = await render(<TabLayout />);
   expect(unfocusedView.queryByTestId('tab-pill-active')).toBeNull();
+});
+
+it('draws the tabs on a glass capsule', async () => {
+  await render(<TabLayout />);
+  const Background = mockScreenOptions?.tabBarBackground as () => React.ReactElement;
+  const background = await render(<Background />);
+  expect(background.getByTestId('tab-bar-capsule')).toBeTruthy();
 });

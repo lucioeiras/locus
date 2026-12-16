@@ -117,7 +117,7 @@ export default function BoardScreen() {
   };
   const setFloatingTabOverlay = useFloatingTabOverlay();
   const [searchRowHeight, setSearchRowHeight] = useState(SEARCH_BAR_HEIGHT);
-  const searchBarBottom = 44 + insets.bottom;
+  const searchBarBottom = 54 + insets.bottom;
   const {
     isAddMenuOpen,
     captureInput,
