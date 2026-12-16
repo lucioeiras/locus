@@ -23,6 +23,8 @@ type GlassSurfaceProps = {
   style?: StyleProp<ViewStyle>;
   /** Liquid Glass reacts to touches (scale/shine) — use on pressable surfaces. */
   interactive?: boolean;
+  /** Tints the glass (e.g. a dark primary action). The fallback paints it solid. */
+  tintColor?: string;
   /** Blur target for the Android/older-iOS fallback (see `BlurView.blurTarget`). */
   blurTarget?: RefObject<View | null>;
   testID?: string;
@@ -37,6 +39,7 @@ export function GlassSurface({
   children,
   style,
   interactive,
+  tintColor,
   blurTarget,
   testID,
 }: GlassSurfaceProps) {
@@ -49,10 +52,19 @@ export function GlassSurface({
         glassEffectStyle="regular"
         colorScheme={isDark ? 'dark' : 'light'}
         isInteractive={interactive}
+        tintColor={tintColor}
         style={[styles.pill, style]}
       >
         {children}
       </GlassView>
+    );
+  }
+
+  if (tintColor) {
+    return (
+      <View testID={testID} style={[styles.pill, { backgroundColor: tintColor }, style]}>
+        {children}
+      </View>
     );
   }
 

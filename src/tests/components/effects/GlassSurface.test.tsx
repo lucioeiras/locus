@@ -52,6 +52,19 @@ describe('GlassSurface', () => {
     });
   });
 
+  it('tints the native glass, and paints the fallback solid', async () => {
+    mockLiquidGlass = true;
+    const glass = await render(<GlassSurface testID="s" tintColor="#111111" />);
+    expect(glass.getByTestId('s').props.tintColor).toBe('#111111');
+
+    mockLiquidGlass = false;
+    const fallback = await render(<GlassSurface testID="s" tintColor="#111111" />);
+    expect(StyleSheet.flatten(fallback.getByTestId('s').props.style)).toMatchObject({
+      backgroundColor: '#111111',
+    });
+    expect(fallback.queryByTestId('blur')).toBeNull();
+  });
+
   it('falls back when the native module is missing', () => {
     mockLiquidGlass = new Error('no native module');
     expect(supportsLiquidGlass()).toBe(false);

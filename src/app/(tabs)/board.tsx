@@ -523,7 +523,8 @@ export default function BoardScreen() {
                 testID="board-add-button"
                 accessibilityLabel={translate('Add new item')}
                 expanded={isAddMenuOpen}
-                icon={<Plus size={24} color={themeColors.gray13} strokeWidth={2} />}
+                tintColor={themeColors.gray13}
+                icon={<Plus size={24} color={themeColors.gray2} strokeWidth={2} />}
                 onPress={openAddMenu}
               />
             }
@@ -639,6 +640,7 @@ export default function BoardScreen() {
       recoveryFailed,
       restoring,
       themeColors.gray13,
+      themeColors.gray2,
       isAddMenuOpen,
       captureInput,
       openAddMenu,

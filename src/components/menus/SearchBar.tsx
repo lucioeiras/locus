@@ -140,7 +140,7 @@ export function SearchBar({
                 placeholder={translate(filters.length > 0 ? 'Search within...' : placeholder)}
                 accessibilityLabel={translate(placeholder)}
                 placeholderTextColor={themeColors.gray7}
-                className="min-w-0 flex-1 font-sans text-2xl text-gray13 leading-tight"
+                className="min-w-0 flex-1 font-sans text-lg text-gray13 leading-tight"
                 returnKeyType="search"
                 multiline={false}
                 scrollEnabled

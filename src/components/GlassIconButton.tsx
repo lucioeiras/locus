@@ -10,6 +10,8 @@ type GlassIconButtonProps = {
   testID?: string;
   expanded?: boolean;
   disabled?: boolean;
+  /** Tints the glass, e.g. the dark primary add button. */
+  tintColor?: string;
 };
 
 /** Round icon button on a Liquid Glass surface (blur fallback off iOS 26). */
@@ -20,10 +22,13 @@ export function GlassIconButton({
   testID,
   expanded,
   disabled = false,
+  tintColor,
 }: GlassIconButtonProps) {
   return (
-    <View style={supportsLiquidGlass() ? undefined : styles.shadow}>
-      <GlassSurface interactive>
+    <View
+      style={supportsLiquidGlass() ? undefined : tintColor ? styles.tintedShadow : styles.shadow}
+    >
+      <GlassSurface interactive tintColor={tintColor}>
         <Pressable
           testID={testID}
           onPress={onPress}
@@ -52,5 +57,13 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 10,
     elevation: 8,
+  },
+  tintedShadow: {
+    borderRadius: 999,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.24,
+    shadowRadius: 8,
+    elevation: 6,
   },
 });
