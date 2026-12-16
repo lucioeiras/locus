@@ -39,6 +39,8 @@ function TabBarBackground() {
           left: CAPSULE_SIDE_MARGIN,
           right: CAPSULE_SIDE_MARGIN,
           height: CAPSULE_HEIGHT,
+          // ProgressiveBlur sits at zIndex 10; keep the capsule above its fade.
+          zIndex: 11,
         }}
       />
     </>
@@ -96,6 +98,7 @@ export default function TabLayout() {
             paddingHorizontal: CAPSULE_SIDE_MARGIN + CAPSULE_INSET,
           },
           tabBarItemStyle: {
+            padding: 0,
             justifyContent: 'center',
             alignItems: 'center',
           },

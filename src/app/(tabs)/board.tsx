@@ -570,7 +570,7 @@ export default function BoardScreen() {
           <CardSelectionBar
             visible={isEditing}
             selectedCount={selectedCardIds.size}
-            bottomOffset={60 + insets.bottom}
+            bottomOffset={72 + insets.bottom}
             onDelete={handleDeleteSelected}
             onAddToFolder={() => setIsFolderPickerOpen(true)}
             removeFromFolderLabel={
