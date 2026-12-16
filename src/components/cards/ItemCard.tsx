@@ -319,7 +319,7 @@ export const ItemCard = memo(function ItemCard({
               isSelected ? 'bg-gray13 border-2 border-gray13' : 'bg-gray3 border-2 border-gray13'
             }`}
           >
-            {isSelected && <Check size={12} color={themeColors.gray2} strokeWidth={2.5} />}
+            {isSelected && <Check size={16} color={themeColors.gray2} strokeWidth={3} />}
           </View>
         </View>
       )}
