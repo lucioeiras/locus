@@ -7,7 +7,10 @@ const dark = {
   gray4: colors.zinc[800],
   gray5: colors.zinc[700],
   gray6: colors.zinc[600],
-  gray7: colors.zinc[500],
+  // Muted text, placeholders and idle tab icons. Between zinc-500 and zinc-400:
+  // zinc-500 read too faded on dark surfaces (3.7:1 on gray3), this is ~5.2:1
+  // while staying a step below gray8 so the hierarchy holds.
+  gray7: '#8a8a93',
   gray8: colors.zinc[400],
   gray9: colors.zinc[400],
   gray10: colors.zinc[300],

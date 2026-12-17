@@ -1,8 +1,9 @@
 /**
  * Renders the Keyline tab icons to PNGs for the native tab bar (NativeTabs
  * takes image sources, not React components). Output: assets/images/tabs/
- * `<name>.png`, `@2x`, `@3x` for the stroke (idle) drawing and `-fill` /
- * `-fill-dark` (selected, light/dark theme) drawings.
+ * `<name>.png`, `@2x`, `@3x` for the stroke (idle) drawing, `-dark` for the
+ * idle drawing in the dark theme, and `-fill` / `-fill-dark` (selected,
+ * light/dark theme) drawings.
  *
  * Run with: bun scripts/generate-tab-icons.mjs
  */
@@ -54,10 +55,11 @@ mkdirSync(OUT_DIR, { recursive: true });
 /**
  * iOS 26's Liquid Glass tab bar ignores the idle tint of template images, so the
  * icons are pre-colored and drawn as `original`: idle is the theme's gray7
- * (zinc-500 in both themes), selected is gray13 (zinc-950 light, white dark).
+ * (zinc-500 light, #8a8a93 dark), selected is gray13 (zinc-950 light, white dark).
  */
 const VARIANTS = [
   { suffix: '', path: 'icons', color: '#71717a', strokeWidth: 1.5 },
+  { suffix: '-dark', path: 'icons', color: '#8a8a93', strokeWidth: 1.5 },
   { suffix: '-fill', path: 'fill/icons', color: '#09090b' },
   { suffix: '-fill-dark', path: 'fill/icons', color: '#ffffff' },
 ];

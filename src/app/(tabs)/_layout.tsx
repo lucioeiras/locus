@@ -11,10 +11,18 @@ import { translate, useLocalization } from '@/lib/i18n';
  * template images (idle icons came out black). NativeTabs only takes images.
  */
 const idleIcons = {
-  board: require('../../../assets/images/tabs/grid-squares.png'),
-  folders: require('../../../assets/images/tabs/folder.png'),
-  review: require('../../../assets/images/tabs/rotate-ccw.png'),
-  profile: require('../../../assets/images/tabs/circle-user.png'),
+  light: {
+    board: require('../../../assets/images/tabs/grid-squares.png'),
+    folders: require('../../../assets/images/tabs/folder.png'),
+    review: require('../../../assets/images/tabs/rotate-ccw.png'),
+    profile: require('../../../assets/images/tabs/circle-user.png'),
+  },
+  dark: {
+    board: require('../../../assets/images/tabs/grid-squares-dark.png'),
+    folders: require('../../../assets/images/tabs/folder-dark.png'),
+    review: require('../../../assets/images/tabs/rotate-ccw-dark.png'),
+    profile: require('../../../assets/images/tabs/circle-user-dark.png'),
+  },
 } as const;
 
 const selectedIcons = {
@@ -42,7 +50,9 @@ const tabs = [
 /** System tab bar (Liquid Glass on iOS 26, Material on Android), icon-only. */
 export default function TabLayout() {
   const { colors: themeColors, isDark } = useAppTheme();
-  const selected = selectedIcons[isDark ? 'dark' : 'light'];
+  const scheme = isDark ? 'dark' : 'light';
+  const idle = idleIcons[scheme];
+  const selected = selectedIcons[scheme];
   useLocalization();
   return (
     <FloatingTabOverlayProvider>
@@ -52,11 +62,13 @@ export default function TabLayout() {
         labelVisibilityMode="unlabeled"
         disableIndicator={false}
         indicatorColor={themeColors.gray3}
+        // iOS 26+: the Liquid Glass bar shrinks while scrolling down, expands back up.
+        minimizeBehavior="onScrollDown"
       >
         {tabs.map(({ name, title }) => (
           <NativeTabs.Trigger key={name} name={name} accessibilityLabel={translate(title)}>
             <NativeTabs.Trigger.Icon
-              src={{ default: idleIcons[name], selected: selected[name] }}
+              src={{ default: idle[name], selected: selected[name] }}
               renderingMode="original"
             />
             <NativeTabs.Trigger.Label hidden>{translate(title)}</NativeTabs.Trigger.Label>
