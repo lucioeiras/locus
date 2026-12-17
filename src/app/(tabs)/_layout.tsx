@@ -62,6 +62,8 @@ export default function TabLayout() {
         labelVisibilityMode="unlabeled"
         disableIndicator={false}
         indicatorColor={themeColors.gray3}
+        // iOS 26+: the Liquid Glass bar shrinks while scrolling down, expands back up.
+        minimizeBehavior="onScrollDown"
       >
         {tabs.map(({ name, title }) => (
           <NativeTabs.Trigger key={name} name={name} accessibilityLabel={translate(title)}>

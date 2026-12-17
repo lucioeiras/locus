@@ -92,3 +92,8 @@ it('uses lighter idle icons in dark mode, matching the dark idle tint', async ()
   mockDark = false;
   darkIdle.forEach((src, index) => expect(src).not.toBe(lightIdle[index]));
 });
+
+it('minimizes the tab bar while scrolling down (iOS 26)', async () => {
+  await render(<TabLayout />);
+  expect(mockTabsProps?.minimizeBehavior).toBe('onScrollDown');
+});
