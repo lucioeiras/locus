@@ -89,6 +89,11 @@ function contrastWithWhite(color: string) {
   return 1.05 / (luminance(color) + 0.05);
 }
 
+function contrast(a: string, b: string) {
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+}
+
 describe('theme resolution', () => {
   it('uses a white board canvas with visibly gray card surfaces and stronger separators', () => {
     expect(palettes.light.gray2.toLowerCase()).toMatch(/^#fff(?:fff)?$/);
@@ -96,6 +101,11 @@ describe('theme resolution', () => {
     expect(contrastWithWhite(palettes.light.gray4)).toBeGreaterThan(1.45);
     expect(contrastWithWhite(palettes.light.gray5)).toBeGreaterThan(2.5);
     expect(contrastWithWhite(palettes.light.gray6)).toBeGreaterThan(4.5);
+  });
+
+  it('keeps dark muted text (placeholders, idle tabs) readable but below gray8', () => {
+    expect(contrast(palettes.dark.gray7, palettes.dark.gray3)).toBeGreaterThan(5);
+    expect(luminance(palettes.dark.gray7)).toBeLessThan(luminance(palettes.dark.gray8));
   });
 
   it.each([null, undefined, '', 'invalid', {}, 42])(

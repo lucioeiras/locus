@@ -30,6 +30,16 @@ jest.mock('expo-router/unstable-native-tabs', () => {
     ),
   };
 });
+let mockDark = false;
+jest.mock('@/lib/theme', () => {
+  const { palettes } = jest.requireActual('@/lib/theme/palette');
+  return {
+    useAppTheme: () => ({
+      colors: mockDark ? palettes.dark : palettes.light,
+      isDark: mockDark,
+    }),
+  };
+});
 jest.mock('@/components/menus/FloatingTabOverlay', () => ({
   FloatingTabOverlayProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -70,4 +80,15 @@ it('tints the selected tab darker than the idle ones', async () => {
   const iconColor = mockTabsProps?.iconColor as { default: string; selected: string };
   expect(iconColor.selected).toBe(mockTabsProps?.tintColor);
   expect(iconColor.default).not.toBe(iconColor.selected);
+});
+
+it('uses lighter idle icons in dark mode, matching the dark idle tint', async () => {
+  const light = await render(<TabLayout />);
+  const lightIdle = light.getAllByTestId('trigger-icon').map((icon) => icon.props.src.default);
+  light.unmount();
+  mockDark = true;
+  const dark = await render(<TabLayout />);
+  const darkIdle = dark.getAllByTestId('trigger-icon').map((icon) => icon.props.src.default);
+  mockDark = false;
+  darkIdle.forEach((src, index) => expect(src).not.toBe(lightIdle[index]));
 });
